@@ -1,9 +1,9 @@
 # Build output
-dist/
-.astro/
+/dist/
+/.astro/
 
 # Dependencies
-node_modules/
+/node_modules/
 
 # Logs
 *.log
@@ -14,8 +14,8 @@ node_modules/
 !.env.example
 
 # Local runtime data (SQLite database, WAL/SHM files, backups)
-data/
-backups/
+/data/
+/backups/
 *.db
 *.db-shm
 *.db-wal
@@ -23,9 +23,9 @@ backups/
 *.sqlite3
 
 # Test output
-coverage/
-playwright-report/
-test-results/
+/coverage/
+/playwright-report/
+/test-results/
 
 # OS / editor
 .DS_Store

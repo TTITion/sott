@@ -1,18 +1,31 @@
+# Version control and editors
 .git
+.gitignore
 .astro
-.github
-node_modules
-dist
-data
-backups
+
+# CI configuration
+/.github
+
+# Dependencies and build output
+/node_modules
+/dist
+
+# Local runtime data
+/data
+/backups
 *.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite3
 *.log
 .env
 .env.*
 !.env.example
-research
-tests
-playwright-report
-test-results
+
+# Tests, reports and research scratch folders
+/tests
+/research
+/playwright-report
+/test-results
+/coverage
