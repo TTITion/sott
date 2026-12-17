@@ -83,20 +83,27 @@ check(
   'GET /api/health returns 200 {ok:true}',
 );
 
-const pageEn = await request('/');
+const pageEn = await request('/en');
 check(
   pageEn.response.status === 200 &&
     pageEn.text.includes('<html lang="en"') &&
     pageEn.text.includes('RainZen'),
-  'English page is prerendered with lang="en"',
+  'English page is prerendered at /en with lang="en"',
 );
 
-const pageZh = await request('/zh');
+const pageZh = await request('/');
 check(
   pageZh.response.status === 200 &&
     pageZh.text.includes('<html lang="zh-CN"') &&
     pageZh.text.includes('竹林听雨'),
-  'Chinese page is prerendered with lang="zh-CN"',
+  'Chinese default page is prerendered at / with lang="zh-CN"',
+);
+
+const pageZhAlias = await request('/zh');
+check(
+  pageZhAlias.response.status === 200 &&
+    pageZhAlias.text.includes('<html lang="zh-CN"'),
+  'Chinese alias page is prerendered at /zh',
 );
 
 // --- Registration validation ---------------------------------------------
