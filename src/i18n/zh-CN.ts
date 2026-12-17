@@ -88,7 +88,7 @@ export const zhCN = {
   },
   language: {
     label: '语言',
-    switchToEnglish: 'Switch to English',
+    switchToEnglish: '切换到英文',
     switchToChinese: '切换到中文',
     shortEnglish: 'EN',
     shortChinese: '中文',
@@ -142,7 +142,7 @@ export const zhCN = {
     added: '已添加',
   },
   starter: {
-    trigger: '播放一个组合',
+    trigger: '播放组合',
     description: '选择一个组合，然后按需调整声音。',
     yourMixes: '我的组合',
     savedMix: '已保存组合',

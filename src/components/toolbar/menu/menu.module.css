@@ -9,10 +9,14 @@
     color: var(--color-foreground);
     pointer-events: auto;
     cursor: pointer;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
+    background-color: var(--glass-background);
+    border: 1px solid var(--glass-border);
     border-radius: 50%;
-    transition: 0.2s;
+    box-shadow: var(--glass-highlight), var(--glass-shadow);
+    backdrop-filter: var(--glass-blur);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
 
     &:focus-visible {
       outline: 2px solid var(--color-focus);
@@ -21,7 +25,8 @@
 
     &:hover,
     &:focus-visible {
-      background-color: var(--color-surface-hover);
+      background-color: var(--glass-background-hover);
+      border-color: var(--glass-border-hover);
     }
   }
 }

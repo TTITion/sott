@@ -41,6 +41,20 @@
   --color-inverted-background-hover: #f4b860;
   --color-inverted-foreground: #0a1220;
 
+  /* Frosted glass controls */
+  --glass-background: rgb(22 36 58 / 58%);
+  --glass-background-hover: rgb(31 52 82 / 78%);
+  --glass-border: rgb(255 245 230 / 16%);
+  --glass-border-hover: rgb(255 245 230 / 30%);
+  --glass-highlight: inset 0 1px 0 rgb(255 245 230 / 14%);
+  --glass-shadow: 0 12px 32px rgb(0 0 0 / 34%);
+  --glass-blur: blur(18px) saturate(140%);
+  --glass-gold-background: rgb(234 166 63 / 80%);
+  --glass-gold-background-hover: rgb(244 184 96 / 92%);
+  --glass-gold-border: rgb(255 245 230 / 36%);
+  --glass-gold-foreground: #0a1220;
+  --glass-gold-shadow: 0 12px 32px rgb(234 166 63 / 26%);
+
   /* Supporting accents */
   --color-teal: var(--rz-teal);
   --color-gold: var(--rz-gold);
@@ -70,6 +84,18 @@
   --color-inverted-background: var(--rz-gold);
   --color-inverted-background-hover: #f4b860;
   --color-inverted-foreground: #0a1220;
+
+  --glass-background: rgb(253 248 238 / 66%);
+  --glass-background-hover: rgb(255 250 241 / 86%);
+  --glass-border: rgb(22 36 58 / 12%);
+  --glass-border-hover: rgb(22 36 58 / 22%);
+  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 60%);
+  --glass-shadow: 0 12px 30px rgb(22 36 58 / 12%);
+  --glass-gold-background: rgb(234 166 63 / 82%);
+  --glass-gold-background-hover: rgb(244 184 96 / 94%);
+  --glass-gold-border: rgb(255 255 255 / 45%);
+  --glass-gold-foreground: #0a1220;
+  --glass-gold-shadow: 0 12px 28px rgb(201 138 46 / 22%);
 
   --color-positive: #1f7a6c;
   --color-danger: #b95932;

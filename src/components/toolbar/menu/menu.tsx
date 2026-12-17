@@ -10,6 +10,7 @@ import {
   SourceItem,
   SettingsItem,
   ThemeItem,
+  LanguageItem,
   PresetsItem,
   ShortcutsItem,
   SleepTimerItem,
@@ -157,6 +158,8 @@ export function Menu() {
                     initial="hidden"
                     variants={variants}
                   >
+                    <LanguageItem />
+                    <Divider />
                     <PresetsItem open={() => open('presets')} />
                     <ShareItem open={() => open('shareLink')} />
                     <ShuffleItem />
