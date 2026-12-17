@@ -79,23 +79,23 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.1.2**:
+Releases are driven by version tags. The current version is **0.1.3**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.1.2
+docker pull ghcr.io/ttition/rainzen:0.1.3
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
-  ghcr.io/ttition/rainzen:0.1.2
+  ghcr.io/ttition/rainzen:0.1.3
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.2` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.3` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.1.3 -m "RainZen 0.1.3"
-git push origin v0.1.3
+git tag -a v0.1.4 -m "RainZen 0.1.4"
+git push origin v0.1.4
 ```
 
 The image bakes `SITE_URL` at build time from the repository variable of the same name (default `http://localhost:8080`); before tagging a release for a real domain, set the variable under **Settings → Secrets and variables → Actions → Variables** (or re-run the workflow for that tag).

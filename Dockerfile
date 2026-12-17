@@ -18,7 +18,22 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm run build
 
-FROM node:24-alpine AS runtime
+# The bundled server only imports bcryptjs and better-sqlite3 at runtime.
+# Install those production dependencies for the target platform in a separate
+# stage so the final image carries neither pnpm nor the Astro/Vite toolchain.
+FROM --platform=$TARGETPLATFORM node:24-alpine AS prod-deps
+
+WORKDIR /app
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN npm install -g pnpm@10.18.0 \
+  && pnpm install --prod --frozen-lockfile --ignore-scripts \
+  && ARCH="$(node -p 'process.arch')" \
+  && find node_modules -path '*better-sqlite3/prebuilds/*' -type f ! -name "linuxmusl-${ARCH}.node" -delete \
+  && find node_modules -type d \( -path '*better-sqlite3/deps' -o -path '*better-sqlite3/src' \) -prune -exec rm -rf {} + \
+  && rm -rf /root/.local/share/pnpm /root/.cache
+
+FROM --platform=$TARGETPLATFORM node:24-alpine AS runtime
 
 WORKDIR /app
 
@@ -27,19 +42,15 @@ ENV DATA_DIR=/app/data
 ENV HOST=0.0.0.0
 ENV PORT=8080
 
-RUN npm install -g pnpm@10.18.0 \
-  && addgroup -S -g 1001 nodejs \
-  && adduser -S -u 1001 -G nodejs rainzen
+RUN addgroup -S -g 1001 nodejs \
+  && adduser -S -u 1001 -G nodejs rainzen \
+  && mkdir -p /app/data /app/node_modules/.astro/sessions \
+  && chown -R rainzen:nodejs /app/data /app/node_modules
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --prod --frozen-lockfile --ignore-scripts \
-  && pnpm store prune
-
-COPY --from=build /app/dist ./dist
-COPY scripts ./scripts
-COPY src/data/sound-ids.ts ./src/data/sound-ids.ts
-
-RUN mkdir -p /app/data && chown -R rainzen:nodejs /app
+COPY --from=prod-deps --chown=rainzen:nodejs /app/node_modules ./node_modules
+COPY --from=build --chown=rainzen:nodejs /app/dist ./dist
+COPY --from=build --chown=rainzen:nodejs /app/scripts ./scripts
+COPY --from=build --chown=rainzen:nodejs /app/src/data/sound-ids.ts ./src/data/sound-ids.ts
 
 USER rainzen
 
