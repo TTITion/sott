@@ -18,7 +18,7 @@ name: rainzen
 
 services:
   rainzen:
-    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.1.3}
+    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.1.4}
     container_name: rainzen
     restart: unless-stopped
     ports:
@@ -26,6 +26,10 @@ services:
     environment:
       # Public URL users open. Use https:// behind a TLS reverse proxy.
       SITE_URL: ${SITE_URL:-http://localhost:8080}
+      # IANA timezone for container and log timestamps (e.g. UTC, Europe/Berlin).
+      TZ: ${TZ:-Asia/Shanghai}
+      # Log level: debug, info, warn or error.
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       # Set to false after creating accounts to close public registration.
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       # Login session lifetime in days (clamped to 1-365).

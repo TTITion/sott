@@ -41,16 +41,21 @@ ENV NODE_ENV=production
 ENV DATA_DIR=/app/data
 ENV HOST=0.0.0.0
 ENV PORT=8080
+ENV TZ=Asia/Shanghai
+ENV LOG_LEVEL=info
 
-RUN addgroup -S -g 1001 nodejs \
+RUN apk add --no-cache tzdata \
+  && addgroup -S -g 1001 nodejs \
   && adduser -S -u 1001 -G nodejs rainzen \
-  && mkdir -p /app/data /app/node_modules/.astro/sessions \
-  && chown -R rainzen:nodejs /app/data /app/node_modules
+  && mkdir -p /app/data /app/node_modules/.astro/sessions /app/src/lib/server \
+  && chown -R rainzen:nodejs /app/data /app/node_modules /app/src
 
 COPY --from=prod-deps --chown=rainzen:nodejs /app/node_modules ./node_modules
 COPY --from=build --chown=rainzen:nodejs /app/dist ./dist
 COPY --from=build --chown=rainzen:nodejs /app/scripts ./scripts
+COPY --from=build --chown=rainzen:nodejs /app/server.mjs ./server.mjs
 COPY --from=build --chown=rainzen:nodejs /app/src/data/sound-ids.ts ./src/data/sound-ids.ts
+COPY --from=build --chown=rainzen:nodejs /app/src/lib/server/logging.js ./src/lib/server/logging.js
 
 USER rainzen
 
@@ -60,4 +65,4 @@ VOLUME ["/app/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 8080) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["node", "./server.mjs"]

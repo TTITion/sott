@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import type { APIRoute } from 'astro';
 
-import { validateMixName } from '@/lib/server/auth';
+import { countSnapshotSounds } from '@/lib/mix';
+import { getClientIp, validateMixName } from '@/lib/server/auth';
 import { createMix, listMixes } from '@/lib/server/db';
 import {
   AppError,
@@ -10,6 +11,7 @@ import {
   jsonResponse,
   readJsonObject,
 } from '@/lib/server/http';
+import { errorDetails, logger } from '@/lib/server/logger';
 import {
   encodeSnapshot,
   toApiMix,
@@ -27,7 +29,10 @@ export const GET: APIRoute = ({ cookies }) => {
         try {
           return toApiMix(row);
         } catch (error) {
-          console.error(`[api] Skipping unreadable mix ${row.id}:`, error);
+          logger.error('mix.unreadable', {
+            error: errorDetails(error),
+            mixId: row.id,
+          });
           return null;
         }
       })
@@ -61,6 +66,14 @@ export const POST: APIRoute = async ({ cookies, request }) => {
       id: crypto.randomUUID(),
       name,
       snapshot: encodeSnapshot(snapshot),
+      userId: user.id,
+    });
+
+    logger.info('mix.create', {
+      ip: getClientIp(request),
+      mixId: row.id,
+      name: row.name,
+      soundCount: countSnapshotSounds(snapshot),
       userId: user.id,
     });
 

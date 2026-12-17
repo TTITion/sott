@@ -29,6 +29,8 @@ import {
   type PublicUser,
 } from './db';
 import { AppError } from './http';
+import { resolveClientIp } from './logging.js';
+import { errorDetails, logger } from './logger';
 
 export function validateUsername(value: unknown): string {
   if (typeof value !== 'string') throw new AppError('INVALID_USERNAME', 400);
@@ -123,7 +125,9 @@ export function revokeSession(token: string | undefined): void {
   try {
     deleteSession(hashSessionToken(token));
   } catch (error) {
-    console.error('[auth] Could not revoke session:', error);
+    logger.error('auth.session.revoke_failed', {
+      error: errorDetails(error),
+    });
   }
 }
 
@@ -134,7 +138,9 @@ export function getUserFromSessionToken(
   try {
     return getSessionUser(hashSessionToken(token));
   } catch (error) {
-    console.error('[auth] Could not read session:', error);
+    logger.error('auth.session.read_failed', {
+      error: errorDetails(error),
+    });
     return null;
   }
 }
@@ -144,18 +150,17 @@ export function getSessionCookieName(): string {
 }
 
 export function getClientIp(request: Request): string {
-  if (!isTrustedProxyEnabled()) return 'local';
-
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first.slice(0, 100);
+  if (process.env.RAINZEN_TRUSTED_CLIENT_IP === '1') {
+    const managedIp = request.headers.get('x-rainzen-client-ip')?.trim();
+    if (managedIp) return managedIp.slice(0, 100);
   }
 
-  const realIp = request.headers.get('x-real-ip')?.trim();
-  if (realIp) return realIp.slice(0, 100);
-
-  return 'local';
+  return resolveClientIp({
+    forwardedFor: request.headers.get('x-forwarded-for') ?? undefined,
+    realIp: request.headers.get('x-real-ip') ?? undefined,
+    remoteAddress: 'local',
+    trustProxy: isTrustedProxyEnabled(),
+  });
 }
 
 function assertUnderLimit(key: string, max: number, windowMs: number): void {

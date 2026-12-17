@@ -1,4 +1,5 @@
 import { JSON_BODY_LIMIT_BYTES } from './config';
+import { errorDetails, logger } from './logger';
 
 export type ErrorCode =
   | 'FORBIDDEN_ORIGIN'
@@ -70,7 +71,7 @@ export function handleApiError(error: unknown): Response {
     return errorResponse(error.code, error.status, error.headers);
   }
 
-  console.error('[api] Unexpected error:', error);
+  logger.error('api.error', { error: errorDetails(error) });
   return errorResponse('INTERNAL', 500);
 }
 

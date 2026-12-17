@@ -1,7 +1,7 @@
 {
   "name": "rainzen",
   "type": "module",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -25,7 +25,8 @@
     "smoke:api": "node scripts/smoke-api.mjs",
     "backup": "node scripts/backup-db.mjs",
     "migrate:wheesys": "node scripts/migrate-wheesys-db.mjs",
-    "reset:password": "node scripts/reset-password.mjs"
+    "reset:password": "node scripts/reset-password.mjs",
+    "start:prod": "node ./server.mjs"
   },
   "dependencies": {
     "bcryptjs": "3.0.3",

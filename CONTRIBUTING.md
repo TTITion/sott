@@ -20,7 +20,7 @@ pnpm build                # production build (prerender + server + PWA)
 For changes to authentication, the database, or mix endpoints, also run the API smoke test against a local build:
 
 ```bash
-DATA_DIR=./data-local SITE_URL=http://127.0.0.1:4321 HOST=127.0.0.1 PORT=4321 node dist/server/entry.mjs &
+DATA_DIR=./data-local SITE_URL=http://127.0.0.1:4321 HOST=127.0.0.1 PORT=4321 node server.mjs > server.log 2>&1 &
 SMOKE_BASE_URL=http://127.0.0.1:4321 pnpm smoke:api
 ```
 

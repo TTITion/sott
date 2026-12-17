@@ -37,6 +37,7 @@ Dark night mode is the default theme. A warm rice-paper light theme is still ava
 - **Generators & players** — binaural beats, isochronic tones, music radio (Radio Browser), and Lofi YouTube player.
 - **PWA** with offline caching for the app and sound library, plus dark/light/system themes.
 - **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.
+- **Structured container logs** — JSON lines for HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes; timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
 
 ## Quick start (local development)
 
@@ -53,8 +54,10 @@ Production build:
 
 ```bash
 pnpm build
-HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
+HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node ./server.mjs
 ```
+
+The production entrypoint `server.mjs` serves the built app and writes structured JSON logs to stdout/stderr (see [Container logs](#container-logs)).
 
 ## Self-hosting with Docker
 
@@ -70,27 +73,27 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.1.3`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.1.4`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.1.3**:
+Releases are driven by version tags. The current version is **0.1.4**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.1.3
+docker pull ghcr.io/ttition/rainzen:0.1.4
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
-  ghcr.io/ttition/rainzen:0.1.3
+  ghcr.io/ttition/rainzen:0.1.4
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.3` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.4` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.1.4 -m "RainZen 0.1.4"
-git push origin v0.1.4
+git tag -a v0.1.5 -m "RainZen 0.1.5"
+git push origin v0.1.5
 ```
 
 ### Build from source with Docker Compose
@@ -110,12 +113,12 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.1.3` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.1.4` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
 | Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
 | Healthcheck | `GET /api/health` every 30s | Built-in check with a 20s start period, 5s timeout and 3 retries; `/api/health` verifies database connectivity. |
-| Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./dist/server/entry.mjs`; `NODE_ENV=production` is set in the image. |
+| Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./server.mjs` (structured JSON logs + Node standalone server); `NODE_ENV=production` is set in the image. |
 
 **Build-time arguments** (used only when building with `Dockerfile`; already baked into GHCR images):
 
@@ -129,13 +132,15 @@ curl http://localhost:8080/api/health
 | Variable | Default | Description |
 |---|---|---|
 | `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime to enable automatic `Secure` cookies when it starts with `https://`, and as the expected-origin fallback for same-origin checks. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
+| `TZ` | `Asia/Shanghai` | IANA timezone for container time and all structured log timestamps, such as `UTC`, `Europe/Berlin` or `America/New_York`. Invalid values fall back to `Asia/Shanghai` with a `server.timezone.invalid` warning. Set it in `.env` (`TZ=Europe/Berlin`) or as `TZ` under `environment` in Compose. |
+| `LOG_LEVEL` | `info` | Minimum structured log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors are written to stderr. |
 | `DATA_DIR` | `/app/data` | Directory containing the SQLite database. If changed, mount the persistent volume at the new path. |
 | `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database file path override; also honoured by the admin scripts. Keep it inside the mounted volume if changed. |
 | `HOST` | `0.0.0.0` | Bind address inside the container. Keep `0.0.0.0` so published ports work. |
 | `PORT` | `8080` | Internal listen port; update the port mapping if changed (the healthcheck follows `PORT` automatically). |
 | `ALLOW_REGISTRATION` | `true` | Enables `POST /api/auth/register`. Set to `false` (`0`, `no`, `off` also accepted) after creating accounts to close public registration; existing accounts can still log in. |
 | `SESSION_TTL_DAYS` | `30` | Login session lifetime in days, clamped to 1–365. |
-| `TRUST_PROXY` | `true` | Trust `X-Forwarded-For`, `X-Real-IP` and `X-Forwarded-Proto` from a reverse proxy for client IP detection and forwarded-origin handling. Keep `true` behind a reverse proxy you control that overwrites these headers; set `false` when directly exposed. With `false`, all clients share the single `local` IP bucket for rate limiting. |
+| `TRUST_PROXY` | `true` | Trust `X-Forwarded-For`, `X-Real-IP` and `X-Forwarded-Proto` from a reverse proxy for client IP detection, rate limiting, logs and forwarded-origin handling. Keep `true` behind a reverse proxy you control that overwrites these headers; set `false` when directly exposed (forwarded headers are then ignored and the direct socket address is used for IP logs and rate limits). |
 | `COOKIE_SECURE` | derived from `SITE_URL` | Forces the session cookie `Secure` flag (`true`/`false`). Leave unset for automatic behaviour (enabled when `SITE_URL` starts with `https://`); avoid setting an empty value. |
 | `BCRYPT_COST` | `12` | bcrypt cost factor from 4 to 15; invalid or out-of-range values fall back to 12 (4 under tests). Higher values slow registration/login but strengthen password hashes. |
 | `MAX_MIXES_PER_USER` | `100` | Maximum number of saved cloud mixes per account, clamped to 1–1000. |
@@ -146,6 +151,42 @@ curl http://localhost:8080/api/health
 Set a `RATE_LIMIT_*` variable to `0` (or a negative value) to disable that specific check. Admin scripts additionally read `RAINZEN_DB_PATH` and, for `reset-password`, `RAINZEN_NEW_PASSWORD`; they are never needed by the running server. `SMOKE_BASE_URL` is only used by the local smoke-test script.
 
 For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) that overwrites forwarding headers, forward to container port `8080`, and keep `SITE_URL=https://…` plus `TRUST_PROXY=true`. To use a custom domain with the prebuilt image, set the repository variable `SITE_URL` before publishing a tag (or build yourself with `docker build --build-arg SITE_URL=https://…`); passing runtime `SITE_URL` alone only updates runtime cookie/origin behaviour, not the prerendered canonical/OG URLs.
+
+### Container logs
+
+The production server writes one JSON object per line to stdout/stderr, so logs work with `docker logs`, `docker compose logs`, and log collectors:
+
+```bash
+docker compose -f docker-compose.example.yml logs -f rainzen
+# or
+docker logs -f rainzen
+```
+
+Example lines:
+
+```json
+{"time":"2026-12-17T11:32:30.123+08:00","level":"info","event":"server.start","host":"0.0.0.0","port":8080,"timeZone":"Asia/Shanghai","logLevel":"info","trustProxy":true}
+{"time":"2026-12-17T11:32:35.456+08:00","level":"info","event":"http.request","method":"GET","path":"/zh","status":200,"durationMs":5,"ip":"203.0.113.10","userAgent":"Mozilla/5.0 ..."}
+{"time":"2026-12-17T11:32:40.789+08:00","level":"info","event":"auth.login.success","ip":"203.0.113.10","userId":1,"username":"alice"}
+{"time":"2026-12-17T11:32:44.012+08:00","level":"warn","event":"auth.login.failure","ip":"203.0.113.10","reason":"INVALID_CREDENTIALS","username":"alice"}
+```
+
+| Event | Level | Key fields |
+|---|---|---|
+| `server.start`, `server.stop` | info | `host`, `port`, `timeZone`, `logLevel`, `trustProxy`; stop includes `signal` |
+| `http.request` | info (health checks: debug) | `method`, `path`, `status`, `durationMs`, `ip`, `userAgent`; static assets are skipped and `aborted` is added if the client disconnects early |
+| `http.error`, `api.error` | error | `error`; HTTP errors also include `method`, `path`, `ip` |
+| `auth.register.success` | info | `userId`, `username`, `ip` |
+| `auth.register.failure` | warn | `ip`, `username` (when supplied), `reason` |
+| `auth.login.success` | info | `userId`, `username`, `ip` |
+| `auth.login.failure` | warn | `ip`, `username` (when supplied), `reason` |
+| `auth.logout`, `auth.logout.failure` | info / warn | `ip`, `userId`, `username` / `ip`, `reason` |
+| `mix.create`, `mix.update`, `mix.delete` | info | `userId`, `mixId`, `ip` plus `name`, `soundCount`, `nameChanged`, `snapshotChanged` |
+| `mix.unreadable`, `auth.session.*` | error | `error` and the related account or mix identifier |
+
+- Query strings, request bodies, passwords and session tokens are never logged. IP addresses come from the direct socket or, when `TRUST_PROXY=true`, from the first `X-Forwarded-For` / `X-Real-IP` header supplied by your proxy.
+- Timestamps default to `Asia/Shanghai`; change `TZ` to any IANA timezone (for example `TZ=Europe/Berlin` or `TZ=UTC`) in `.env` or Compose and restart. Invalid names fall back to `Asia/Shanghai`.
+- `LOG_LEVEL=debug` adds `/api/health` access logs, which are hidden at the default `info` level so container healthchecks do not flood the log.
 
 ## Accounts, privacy and data
 
@@ -222,6 +263,7 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 |---|---|
 | `pnpm dev` | Astro dev server. |
 | `pnpm build` | Prerender English/Chinese pages and build the Node server bundle + PWA. |
+| `pnpm start:prod` | Run the built production server with structured JSON logs (after `pnpm build`). |
 | `pnpm typecheck` | `astro check` (Astro + TypeScript). |
 | `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, i18n parity). |
 | `pnpm check` | Biome lint/format check. |

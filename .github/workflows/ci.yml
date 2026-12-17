@@ -41,7 +41,7 @@ jobs:
           HOST="127.0.0.1" \
           PORT="4321" \
           BCRYPT_COST="4" \
-          node dist/server/entry.mjs > server.log 2>&1 &
+          node server.mjs > server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID' EXIT
           for i in $(seq 1 30); do
@@ -49,6 +49,21 @@ jobs:
             sleep 1
           done
           SMOKE_BASE_URL="http://127.0.0.1:4321" pnpm smoke:api
+
+      - name: Check structured JSON logs
+        run: |
+          grep -q '"event":"server.start"' server.log
+          grep -q '"timeZone":"Asia/Shanghai"' server.log
+          grep -q '+08:00"' server.log
+          grep -q '"event":"http.request"' server.log
+          grep -q '"event":"auth.register.success"' server.log
+          grep -q '"event":"auth.register.failure"' server.log
+          grep -q '"event":"auth.login.success"' server.log
+          grep -q '"event":"auth.login.failure"' server.log
+          if grep -q '"path":"/api/health"' server.log; then
+            echo "health check should be debug-only at default log level"
+            exit 1
+          fi
 
   docker:
     runs-on: ubuntu-latest

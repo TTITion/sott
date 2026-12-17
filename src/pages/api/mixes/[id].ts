@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 
-import { validateMixName } from '@/lib/server/auth';
+import { getClientIp, validateMixName } from '@/lib/server/auth';
 import { deleteMix, getMix, updateMix } from '@/lib/server/db';
 import {
   AppError,
@@ -9,6 +9,7 @@ import {
   jsonResponse,
   readJsonObject,
 } from '@/lib/server/http';
+import { logger } from '@/lib/server/logger';
 import {
   encodeSnapshot,
   toApiMix,
@@ -64,6 +65,15 @@ export const PATCH: APIRoute = async ({ cookies, params, request }) => {
       userId: user.id,
     });
 
+    logger.info('mix.update', {
+      ip: getClientIp(request),
+      mixId: row.id,
+      name: row.name,
+      nameChanged: name !== undefined,
+      snapshotChanged: snapshot !== undefined,
+      userId: user.id,
+    });
+
     return jsonResponse({ mix: toApiMix(row) });
   } catch (error) {
     return handleApiError(error);
@@ -77,6 +87,12 @@ export const DELETE: APIRoute = ({ cookies, params, request }) => {
     const id = getMixId(params);
 
     if (!deleteMix(user.id, id)) throw new AppError('MIX_NOT_FOUND', 404);
+
+    logger.info('mix.delete', {
+      ip: getClientIp(request),
+      mixId: id,
+      userId: user.id,
+    });
 
     return new Response(null, {
       headers: { 'Cache-Control': 'no-store' },

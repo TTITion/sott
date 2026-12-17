@@ -1,0 +1,185 @@
+#!/usr/bin/env node
+/**
+ * Production HTTP server wrapper for the built Astro Node standalone bundle.
+ *
+ * It adds structured JSON logs (access, startup, errors) to stdout/stderr while
+ * delegating all routing and static file serving to Astro's exported handler.
+ * Run `pnpm build` first, then `node ./server.mjs`.
+ */
+import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
+
+import {
+  createLogger,
+  resolveClientIp,
+  resolveLogTimeZone,
+} from './src/lib/server/logging.js';
+
+const DEFAULT_TIMEZONE = 'Asia/Shanghai';
+const STATIC_ASSET_EXTENSIONS =
+  /\.(?:avif|css|gif|ico|jpe?g|js|json|map|mp3|ogg|png|svg|ttf|txt|wav|webmanifest|webp|woff2?)$/i;
+
+function envFlag(value, fallback) {
+  if (value === undefined || value.trim() === '') return fallback;
+  return !['0', 'false', 'no', 'off'].includes(value.trim().toLowerCase());
+}
+
+function formatError(error) {
+  if (error instanceof Error) {
+    return `${error.name}: ${error.message}`.slice(0, 500);
+  }
+  return String(error).slice(0, 500);
+}
+
+function getPathname(url) {
+  try {
+    return new URL(url || '/', 'http://localhost').pathname;
+  } catch {
+    return '/';
+  }
+}
+
+const requestedTimeZone = process.env.TZ?.trim() || DEFAULT_TIMEZONE;
+const timeZone = resolveLogTimeZone(process.env.TZ);
+const logger = createLogger({
+  minLevel: process.env.LOG_LEVEL,
+  timeZone,
+});
+const trustProxy = envFlag(process.env.TRUST_PROXY, true);
+const portValue = Number.parseInt(process.env.PORT || '', 10);
+const port = Number.isFinite(portValue) && portValue > 0 ? portValue : 8080;
+const host = process.env.HOST?.trim() || '0.0.0.0';
+
+if (requestedTimeZone !== timeZone) {
+  logger.warn('server.timezone.invalid', {
+    fallback: timeZone,
+    requested: requestedTimeZone,
+  });
+}
+
+// Must be set before importing the Astro entry so it does not auto-listen.
+process.env.ASTRO_NODE_AUTOSTART = 'disabled';
+process.env.RAINZEN_TRUSTED_CLIENT_IP = '1';
+
+const { handler } = await import('./dist/server/entry.mjs');
+
+function listener(req, res) {
+  const startedAt = performance.now();
+  const pathname = getPathname(req.url);
+  const isApi = pathname === '/api' || pathname.startsWith('/api/');
+  const shouldAccessLog = isApi || !STATIC_ASSET_EXTENSIONS.test(pathname);
+  const clientIp = resolveClientIp({
+    forwardedFor: req.headers['x-forwarded-for'],
+    realIp: req.headers['x-real-ip'],
+    remoteAddress: req.socket.remoteAddress,
+    trustProxy,
+  });
+
+  // Always overwrite any client-supplied internal header; app-side event logs
+  // and rate limiting read this verified value from the wrapper.
+  delete req.headers['x-rainzen-client-ip'];
+  req.headers['x-rainzen-client-ip'] = clientIp;
+
+  const userAgent =
+    typeof req.headers['user-agent'] === 'string'
+      ? req.headers['user-agent'].trim().slice(0, 300)
+      : undefined;
+  let logged = false;
+
+  function writeAccessLog(aborted) {
+    if (!shouldAccessLog || logged) return;
+    logged = true;
+
+    const status = res.statusCode;
+    const isHealth = pathname === '/api/health';
+    const level = status >= 500 ? 'error' : isHealth ? 'debug' : 'info';
+    logger[level]('http.request', {
+      method: req.method || 'GET',
+      path: pathname,
+      status,
+      durationMs: Math.round(performance.now() - startedAt),
+      ip: clientIp,
+      ...(userAgent ? { userAgent } : {}),
+      ...(aborted ? { aborted: true } : {}),
+    });
+  }
+
+  res.on('finish', () => writeAccessLog(false));
+  res.on('close', () => {
+    if (!logged) writeAccessLog(!res.writableEnded);
+  });
+
+  try {
+    handler(req, res);
+  } catch (error) {
+    logger.error('http.error', {
+      method: req.method || 'GET',
+      path: pathname,
+      ip: clientIp,
+      error: formatError(error),
+    });
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    }
+    res.end();
+  }
+}
+
+let server;
+if (process.env.SERVER_CERT_PATH && process.env.SERVER_KEY_PATH) {
+  server = https.createServer(
+    {
+      cert: fs.readFileSync(process.env.SERVER_CERT_PATH),
+      key: fs.readFileSync(process.env.SERVER_KEY_PATH),
+    },
+    listener,
+  );
+} else {
+  server = http.createServer(listener);
+}
+
+server.on('error', error => {
+  logger.error('server.error', {
+    error: formatError(error),
+    host,
+    port,
+  });
+  process.exit(1);
+});
+
+server.listen(port, host, () => {
+  logger.info('server.start', {
+    host,
+    port,
+    timeZone: logger.timeZone,
+    logLevel: logger.minLevel,
+    trustProxy,
+  });
+});
+
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info('server.stop', { signal });
+
+  const forceTimer = setTimeout(() => {
+    logger.warn('server.stop.forced', { signal, timeoutMs: 10000 });
+    server.closeAllConnections?.();
+    process.exit(1);
+  }, 10000);
+  forceTimer.unref();
+
+  server.close(error => {
+    clearTimeout(forceTimer);
+    if (error) {
+      logger.error('server.stop.error', { error: formatError(error) });
+      process.exit(1);
+    }
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
