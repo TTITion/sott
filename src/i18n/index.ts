@@ -3,7 +3,7 @@ import { zhCN } from './zh-CN';
 
 export type Locale = 'en' | 'zh-CN';
 export const LOCALES: ReadonlyArray<Locale> = ['en', 'zh-CN'];
-export const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale = 'zh-CN';
 
 type DeepString<T> = {
   [K in keyof T]: T[K] extends string ? string : DeepString<T[K]>;
@@ -34,18 +34,18 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 export function localeFromPath(pathname: string): Locale {
-  return /^\/zh(\/|$)/.test(pathname) ? 'zh-CN' : 'en';
+  return /^\/en(\/|$)/.test(pathname) ? 'en' : 'zh-CN';
 }
 
 export function localePath(locale: Locale, pathname = '/'): string {
-  const stripped = pathname.replace(/^\/zh(?=\/|$)/, '') || '/';
+  const stripped = pathname.replace(/^\/(?:zh|en)(?=\/|$)/, '') || '/';
   const normalized = stripped.startsWith('/') ? stripped : `/${stripped}`;
 
   if (locale === 'zh-CN') {
-    return normalized === '/' ? '/zh' : `/zh${normalized}`;
+    return normalized === '/' ? '/' : `/zh${normalized}`;
   }
 
-  return normalized;
+  return normalized === '/' ? '/en' : `/en${normalized}`;
 }
 
 export function htmlLang(locale: Locale): string {
@@ -121,9 +121,7 @@ export function errorMessage(locale: Locale, code: string): string {
 }
 
 export function localizePath(locale: Locale, path: string): string {
-  if (locale === 'en') return path;
-  if (path === '/') return '/zh';
-  return `/zh${path.startsWith('/') ? path : `/${path}`}`;
+  return localePath(locale, path);
 }
 
 export { en, zhCN };

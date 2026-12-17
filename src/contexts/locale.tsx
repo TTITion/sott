@@ -7,7 +7,7 @@ import {
   translate,
 } from '@/i18n';
 
-const LocaleContext = createContext<Locale>('en');
+const LocaleContext = createContext<Locale>('zh-CN');
 
 interface LocaleProviderProps {
   children: ReactNode;

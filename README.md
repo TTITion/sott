@@ -29,7 +29,7 @@ Dark night mode is the default theme. A warm rice-paper light theme is still ava
 ## Features
 
 - **84 curated ambient sounds** across 8 categories, layerable into your own soundscapes, plus four RainZen starter scenes: Bamboo drizzle, Courtyard water basin, Rain on the eaves, and Rain on the night breeze.
-- **Complete bilingual UI** — English (`/`) and Simplified Chinese (`/zh`), including every modal, tooltip, error message, and sound name.
+- **Complete bilingual UI** — Simplified Chinese (`/`, the default) and English (`/en`, with `/zh` kept as a Chinese alias). Root `/` follows the browser language to `/en` when English is preferred, including every modal, tooltip, error message, and sound name.
 - **Local-first presets** stored in your browser, with automatic migration from the original Moodist preset format.
 - **Optional cloud mixes** — register an account to save, rename, play, and delete mixes in a small SQLite database on your own server, then pick them up on any device. Guest mode needs no account.
 - **Shareable mixes** via URL, compatible with legacy Moodist `?share=` links.
@@ -73,21 +73,21 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.1.5`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.1.6`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.1.5**:
+Releases are driven by version tags. The current version is **0.1.6**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.1.5
+docker pull ghcr.io/ttition/rainzen:0.1.6
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
-  ghcr.io/ttition/rainzen:0.1.5
+  ghcr.io/ttition/rainzen:0.1.6
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.5` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.6` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
@@ -113,7 +113,7 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.1.5` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.1.6` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
 | Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
@@ -262,7 +262,7 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 | Command | Purpose |
 |---|---|
 | `pnpm dev` | Astro dev server. |
-| `pnpm build` | Prerender English/Chinese pages and build the Node server bundle + PWA. |
+| `pnpm build` | Prerender Chinese (default) and English pages and build the Node server bundle + PWA. |
 | `pnpm start:prod` | Run the built production server with structured JSON logs (after `pnpm build`). |
 | `pnpm typecheck` | `astro check` (Astro + TypeScript). |
 | `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, i18n parity). |
@@ -282,7 +282,7 @@ SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 - `src/i18n/` — typed English and Simplified Chinese dictionaries (`en.ts`, `zh-CN.ts`).
 - `src/lib/mix.ts`, `src/lib/preset-migration.ts` — unified mix snapshot, share-link compatibility, legacy preset migration.
 - `src/lib/server/` — SQLite schema/queries, sessions, password hashing, rate limiting, HTTP helpers.
-- `src/pages/api/` — runtime auth and mix endpoints; `src/pages/index.astro` and `src/pages/zh.astro` are prerendered.
+- `src/pages/api/` — runtime auth and mix endpoints; `src/pages/index.astro` (Chinese default), `src/pages/en.astro` (English) and `src/pages/zh.astro` (Chinese alias) are prerendered.
 - `src/components/hero.astro`, `src/components/about.astro`, `src/components/source.astro` — RainZen landing page sections.
 - `src/components/account/`, `src/components/cloud/`, `src/components/modals/presets/` — account and cloud mix UI.
 - `scripts/` — backup, password reset, wheesys migration, API smoke test, brand asset generation.

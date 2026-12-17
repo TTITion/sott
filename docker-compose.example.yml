@@ -18,7 +18,7 @@ name: rainzen
 
 services:
   rainzen:
-    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.1.5}
+    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.1.6}
     container_name: rainzen
     restart: unless-stopped
     ports:

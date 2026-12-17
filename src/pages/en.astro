@@ -1,0 +1,18 @@
+---
+export const prerender = true;
+
+import Home from '@/components/home.astro';
+import { t } from '@/i18n';
+import Layout from '@/layouts/layout.astro';
+import { count } from '@/lib/sounds';
+
+const locale = 'en' as const;
+---
+
+<Layout
+  description={t(locale, 'meta.description', { count: count() })}
+  locale={locale}
+  title={t(locale, 'meta.title')}
+>
+  <Home locale={locale} />
+</Layout>

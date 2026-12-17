@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { SOUND_IDS } from '@/data/sound-ids';
-import { messages } from '@/i18n';
+import { DEFAULT_LOCALE, localeFromPath, localePath, messages } from '@/i18n';
 
 type Flat = Record<string, string>;
 
@@ -110,5 +110,19 @@ describe('i18n dictionaries', () => {
       expect(lookup(messages.en, key), key).toBeTypeOf('string');
       expect(lookup(messages['zh-CN'], key), key).toBeTypeOf('string');
     }
+  });
+});
+
+describe('locale routing', () => {
+  it('defaults to Simplified Chinese and maps locale paths', () => {
+    expect(DEFAULT_LOCALE).toBe('zh-CN');
+    expect(localePath('zh-CN')).toBe('/');
+    expect(localePath('en')).toBe('/en');
+    expect(localePath('en', '/')).toBe('/en');
+    expect(localePath('zh-CN', '/en')).toBe('/');
+    expect(localePath('en', '/zh')).toBe('/en');
+    expect(localeFromPath('/')).toBe('zh-CN');
+    expect(localeFromPath('/en')).toBe('en');
+    expect(localeFromPath('/zh')).toBe('zh-CN');
   });
 });

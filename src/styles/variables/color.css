@@ -41,19 +41,45 @@
   --color-inverted-background-hover: #f4b860;
   --color-inverted-foreground: #0a1220;
 
-  /* Frosted glass controls */
-  --glass-background: rgb(22 36 58 / 58%);
-  --glass-background-hover: rgb(31 52 82 / 78%);
+  /* Button materials: lantern gold, rain-night glass, water-ripple teal */
+  --gold-button-top: #f8cc7b;
+  --gold-button-mid: #eaa63f;
+  --gold-button-bottom: #d58c27;
+  --gold-button-border: rgb(255 232 188 / 85%);
+  --gold-button-foreground: #241506;
+  --gold-button-text-shadow: 0 1px 0 rgb(255 243 214 / 32%);
+  --gold-button-highlight:
+    inset 0 1px 0 rgb(255 250 236 / 72%), inset 0 -2px 4px rgb(115 64 8 / 28%);
+  --gold-button-shadow:
+    0 8px 22px rgb(234 166 63 / 28%), 0 2px 4px rgb(0 0 0 / 28%);
+
+  --glass-foreground: #fff5e6;
+  --glass-foreground-hover: #ffffff;
+  --glass-text-shadow: 0 1px 2px rgb(4 10 18 / 36%);
+  --glass-background: rgb(32 58 82 / 44%);
+  --glass-background-hover: rgb(38 70 96 / 58%);
   --glass-border: rgb(255 245 230 / 16%);
-  --glass-border-hover: rgb(255 245 230 / 30%);
-  --glass-highlight: inset 0 1px 0 rgb(255 245 230 / 14%);
-  --glass-shadow: 0 12px 32px rgb(0 0 0 / 34%);
-  --glass-blur: blur(18px) saturate(140%);
-  --glass-gold-background: rgb(234 166 63 / 80%);
-  --glass-gold-background-hover: rgb(244 184 96 / 92%);
-  --glass-gold-border: rgb(255 245 230 / 36%);
-  --glass-gold-foreground: #0a1220;
-  --glass-gold-shadow: 0 12px 32px rgb(234 166 63 / 26%);
+  --glass-border-hover: rgb(234 166 63 / 42%);
+  --glass-highlight:
+    inset 0 1px 0 rgb(255 245 230 / 26%), inset 0 -1px 0 rgb(64 125 140 / 22%);
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgb(255 245 230 / 8%) 0%,
+    transparent 46%,
+    rgb(64 125 140 / 10%) 100%
+  );
+  --glass-shadow: 0 8px 24px rgb(0 0 0 / 34%);
+  --glass-blur: blur(18px) saturate(150%);
+
+  --ripple-button-background: rgb(64 125 140 / 16%);
+  --ripple-button-background-hover: rgb(72 143 160 / 28%);
+  --ripple-button-border: rgb(137 207 220 / 50%);
+  --ripple-button-border-hover: rgb(160 225 236 / 78%);
+  --ripple-button-foreground: #eef9fb;
+  --ripple-button-foreground-hover: #ffffff;
+  --ripple-button-icon: #93d4df;
+  --ripple-button-shadow:
+    inset 0 1px 0 rgb(190 238 246 / 24%), 0 8px 22px rgb(0 0 0 / 28%);
 
   /* Supporting accents */
   --color-teal: var(--rz-teal);
@@ -85,17 +111,36 @@
   --color-inverted-background-hover: #f4b860;
   --color-inverted-foreground: #0a1220;
 
-  --glass-background: rgb(253 248 238 / 66%);
-  --glass-background-hover: rgb(255 250 241 / 86%);
-  --glass-border: rgb(22 36 58 / 12%);
-  --glass-border-hover: rgb(22 36 58 / 22%);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 60%);
-  --glass-shadow: 0 12px 30px rgb(22 36 58 / 12%);
-  --glass-gold-background: rgb(234 166 63 / 82%);
-  --glass-gold-background-hover: rgb(244 184 96 / 94%);
-  --glass-gold-border: rgb(255 255 255 / 45%);
-  --glass-gold-foreground: #0a1220;
-  --glass-gold-shadow: 0 12px 28px rgb(201 138 46 / 22%);
+  --gold-button-shadow:
+    0 8px 20px rgb(201 138 46 / 22%), 0 1px 2px rgb(22 36 58 / 12%);
+
+  --glass-foreground: #16243a;
+  --glass-foreground-hover: #0a1220;
+  --glass-text-shadow: none;
+  --glass-background: rgb(253 248 238 / 58%);
+  --glass-background-hover: rgb(255 250 241 / 78%);
+  --glass-border: rgb(22 36 58 / 13%);
+  --glass-border-hover: rgb(201 138 46 / 42%);
+  --glass-highlight:
+    inset 0 1px 0 rgb(255 255 255 / 82%), inset 0 -1px 0 rgb(64 125 140 / 12%);
+  --glass-sheen: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 24%) 0%,
+    transparent 46%,
+    rgb(64 125 140 / 6%) 100%
+  );
+  --glass-shadow: 0 8px 22px rgb(22 36 58 / 12%);
+  --glass-blur: blur(16px) saturate(145%);
+
+  --ripple-button-background: rgb(64 125 140 / 10%);
+  --ripple-button-background-hover: rgb(64 125 140 / 20%);
+  --ripple-button-border: rgb(64 125 140 / 46%);
+  --ripple-button-border-hover: rgb(64 125 140 / 70%);
+  --ripple-button-foreground: #1c4a56;
+  --ripple-button-foreground-hover: #12343d;
+  --ripple-button-icon: #2f7484;
+  --ripple-button-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 60%), 0 6px 16px rgb(22 36 58 / 10%);
 
   --color-positive: #1f7a6c;
   --color-danger: #b95932;

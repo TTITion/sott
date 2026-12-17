@@ -6,10 +6,12 @@
   width: 45px;
   height: 45px;
   font-size: var(--font-base);
-  color: var(--color-foreground);
+  color: var(--glass-foreground);
+  text-shadow: var(--glass-text-shadow);
   pointer-events: auto;
   cursor: pointer;
   background-color: var(--glass-background);
+  background-image: var(--glass-sheen);
   border: 1px solid var(--glass-border);
   border-radius: 50%;
   box-shadow: var(--glass-highlight), var(--glass-shadow);
@@ -20,6 +22,7 @@
 
   &:hover,
   &:focus-visible {
+    color: var(--glass-foreground-hover);
     background-color: var(--glass-background-hover);
     border-color: var(--glass-border-hover);
   }
