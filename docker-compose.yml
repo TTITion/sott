@@ -1,14 +1,14 @@
 services:
-  stillgrove:
+  rainzen:
     build:
       context: .
       args:
         SITE_URL: ${SITE_URL:-http://localhost:8080}
         PUBLIC_REPO_URL: ${PUBLIC_REPO_URL:-}
-    image: stillgrove:local
+    image: rainzen:local
     restart: unless-stopped
     ports:
-      - '${STILLGROVE_PORT:-8080}:8080'
+      - '${RAINZEN_PORT:-8080}:8080'
     environment:
       HOST: 0.0.0.0
       PORT: 8080
@@ -18,7 +18,7 @@ services:
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
       TRUST_PROXY: ${TRUST_PROXY:-true}
     volumes:
-      - stillgrove-data:/app/data
+      - rainzen-data:/app/data
 
 volumes:
-  stillgrove-data:
+  rainzen-data:

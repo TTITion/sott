@@ -15,9 +15,11 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<Hero locale={locale} />
-<CategoryIcons client:load locale={locale} />
-<App client:load locale={locale} />
-<About locale={locale} />
-<Source locale={locale} />
+<main>
+  <Hero locale={locale} />
+  <CategoryIcons client:load locale={locale} />
+  <App client:load locale={locale} />
+  <About locale={locale} />
+  <Source locale={locale} />
+</main>
 <Footer locale={locale} />

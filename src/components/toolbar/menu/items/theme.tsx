@@ -6,8 +6,9 @@ import { Item } from '../item';
 
 import {
   applyTheme,
+  DEFAULT_THEME,
+  savedThemePreference,
   THEME_STORAGE_KEY,
-  themes,
   type Theme as ThemePreference,
 } from '@/lib/theme';
 
@@ -19,30 +20,19 @@ const icons = {
 
 export function Theme() {
   const { t } = useT();
-  const [theme, setTheme] = useState<ThemePreference>('system');
+  const [theme, setTheme] = useState<ThemePreference>(DEFAULT_THEME);
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-    const preference = themes.includes(savedTheme as ThemePreference)
-      ? (savedTheme as ThemePreference)
-      : 'system';
+    const preference = savedThemePreference();
 
     setTheme(preference);
     applyTheme(preference);
 
-    const syncTheme = () => {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      setTheme(
-        themes.includes(saved as ThemePreference)
-          ? (saved as ThemePreference)
-          : 'system',
-      );
-    };
+    const syncTheme = () => setTheme(savedThemePreference());
 
     const media = window.matchMedia('(prefers-color-scheme: dark)');
     const handleSystemThemeChange = () => {
-      const currentPreference = localStorage.getItem(THEME_STORAGE_KEY);
-      if (!currentPreference || currentPreference === 'system') {
+      if (localStorage.getItem(THEME_STORAGE_KEY) === 'system') {
         applyTheme('system');
       }
     };

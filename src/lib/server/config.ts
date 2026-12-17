@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-export const SESSION_COOKIE_NAME = 'stillgrove_session';
+export const SESSION_COOKIE_NAME = 'rainzen_session';
 
 function envFlag(value: string | undefined, fallback: boolean): boolean {
   if (value === undefined || value.trim() === '') return fallback;
@@ -18,9 +18,9 @@ export function getDataDir(): string {
 }
 
 export function getDatabasePath(): string {
-  const explicit = process.env.STILLGROVE_DB_PATH?.trim();
+  const explicit = process.env.RAINZEN_DB_PATH?.trim();
   if (explicit) return explicit;
-  return path.join(getDataDir(), 'moodist.db');
+  return path.join(getDataDir(), 'rainzen.db');
 }
 
 export function isRegistrationAllowed(): boolean {

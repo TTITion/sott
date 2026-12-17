@@ -1,18 +1,32 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Stillgrove — Ambient sounds for focus and calm" width="900" />
+  <img src="assets/banner.jpg" alt="RainZen 听雨 — Natural Rain Sounds for Deep Sleep" width="900" />
 </p>
 
 <p align="center">
   <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-# Stillgrove 静林
+# RainZen 听雨
 
-Stillgrove is a self-hosted ambient sound mixer with a calm, focused interface, full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze.
+RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **listen to the rain, return to stillness**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity, full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and visual guidelines are original brand assets included in `brand/`.
+
+## Visual identity
+
+The RainZen visual system follows the brand guidelines in `brand/rainzen-brand-guidelines.pdf`:
+
+| Token | HEX | Role |
+|---|---|---|
+| Night Ink | `#0A1220` | Main background |
+| Dusk Blue | `#16243A` | Cards, panels, surfaces |
+| Zen Teal | `#407D8C` | Ripples, secondary accents |
+| Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
+| Moon White | `#FFF5E6` | Primary text and light edges |
+
+Dark night mode is the default theme. A warm rice-paper light theme is still available from the theme menu. The hero illustration, app icon, PWA icons, Open Graph image and responsive WebP variants are generated from the source artwork in `brand/` with `pnpm brand:assets`.
 
 ## Features
 
-- **84 curated ambient sounds** across 8 categories, layerable into your own soundscapes.
+- **84 curated ambient sounds** across 8 categories, layerable into your own soundscapes, plus four RainZen starter scenes: Bamboo drizzle, Courtyard water basin, Rain on the eaves, and Rain on the night breeze.
 - **Complete bilingual UI** — English (`/`) and Simplified Chinese (`/zh`), including every modal, tooltip, error message, and sound name.
 - **Local-first presets** stored in your browser, with automatic migration from the original Moodist preset format.
 - **Optional cloud mixes** — register an account to save, rename, play, and delete mixes in a small SQLite database on your own server, then pick them up on any device. Guest mode needs no account.
@@ -31,7 +45,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:4321. The database is created automatically at `data/moodist.db`.
+Open http://localhost:4321. The database is created automatically at `data/rainzen.db`.
 
 Production build:
 
@@ -46,7 +60,7 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
 
    ```bash
    cp .env.example .env
-   # Set SITE_URL to the address your users will open, e.g. https://calm.example.com
+   # Set SITE_URL to the address your users will open, e.g. https://rainzen.example.com
    ```
 
 2. Build and start:
@@ -61,16 +75,16 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
    curl http://localhost:8080/api/health
    ```
 
-`SITE_URL` is used at build time for canonical/hreflang/Open Graph URLs, so rebuild the image after changing it. SQLite data is stored in the named volume `stillgrove-data` at `/app/data` and survives container restarts and rebuilds.
+`SITE_URL` is used at build time for canonical/hreflang/Open Graph URLs, so rebuild the image after changing it. SQLite data is stored in the named volume `rainzen-data` at `/app/data` and survives container restarts and rebuilds.
 
 ### Environment variables
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `SITE_URL` | `http://localhost:4321` (dev) / `http://localhost:8080` (Docker) | Public URL. Also enables `Secure` cookies when it starts with `https://`. |
-| `PUBLIC_REPO_URL` | Upstream Moodist URL | Repository link used by "Source Code" / "View source" links. Set it to your Stillgrove repository. Build-time variable. |
-| `DATA_DIR` | `./data` | Directory containing `moodist.db` (Docker: `/app/data`). |
-| `STILLGROVE_DB_PATH` | `$DATA_DIR/moodist.db` | Explicit database path override (used by scripts). |
+| `PUBLIC_REPO_URL` | Upstream Moodist URL | Repository link used by "Source Code" / "View source" links. Set it to your RainZen repository. Build-time variable. |
+| `DATA_DIR` | `./data` | Directory containing `rainzen.db` (Docker: `/app/data`). |
+| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database path override (used by scripts). |
 | `HOST` / `PORT` | `0.0.0.0` / `8080` (Docker) | Node standalone bind address. |
 | `ALLOW_REGISTRATION` | `true` | Set to `false` to close public registration after creating your accounts. |
 | `SESSION_TTL_DAYS` | `30` | Login session lifetime (1–365 days). |
@@ -86,30 +100,30 @@ For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) and forward 
 
 - **Guest mode**: selecting sounds, favorites, local presets, theme, notes, and todos stay in your browser's local storage. No account is required and no data is sent to the server.
 - **Optional account**: only a username, a bcrypt password hash, saved mixes (`{version: 1, sounds: {…}}`), and session records are stored in your self-hosted SQLite database. No email address is collected and there is no password-recovery flow.
-- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie; the database stores only its SHA-256 hash. Logging out revokes the session.
+- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie (`rainzen_session`); the database stores only its SHA-256 hash. Logging out revokes the session.
 - External connections happen only when you use them: music radio (Radio Browser API and station streams/favicons) and the Lofi YouTube player. Fonts are bundled at build time.
 
 ### Backups and restore
 
 ```bash
 # Run from a checkout, or inside the container if the volume is mounted
-pnpm backup --db /path/to/moodist.db --out backups/moodist-backup.db
+pnpm backup --db /path/to/rainzen.db --out backups/rainzen-backup.db
 ```
 
-Restore by stopping the service, replacing `moodist.db` with the backup (remove stale `moodist.db-wal` and `moodist.db-shm` files first), and starting it again.
+Restore by stopping the service, replacing `rainzen.db` with the backup (remove stale `rainzen.db-wal` and `rainzen.db-shm` files first), and starting it again.
 
 ### Admin scripts
 
 ```bash
 # Reset a password and revoke that user's sessions (password is read from env, never printed)
-STILLGROVE_DB_PATH=./data/moodist.db STILLGROVE_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
+RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
 
 # Import accounts and mixes from a wheesys/moodist SQLite database
-pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/moodist.db --dry-run
-pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/moodist.db
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db --dry-run
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db
 ```
 
-The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Speed, pitch/rate, and random-effect settings from wheesys are not part of Stillgrove's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
+The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Speed, pitch/rate, and random-effect settings from wheesys are not part of RainZen's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
 
 ## Mix format and API
 
@@ -136,6 +150,12 @@ Share links remain backward compatible: volume-only mixes are encoded as the leg
 
 API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVALID_SNAPSHOT`, `MIX_LIMIT_REACHED`) that the UI translates. State-changing requests require `Content-Type: application/json` and a same-origin `Origin` when present.
 
+## Running online (GitHub and beyond)
+
+- **GitHub repository + Actions**: GitHub is a good home for the code and CI. Every push can run formatting, type checks, unit tests, the production build and the API smoke test (see `.github/workflows/ci.yml`). On pushes to `main` and version tags, `.github/workflows/docker-publish.yml` also builds and publishes the image to GitHub Container Registry as `ghcr.io/<owner>/<repo>:main` (set a repository variable `SITE_URL` to your public URL first).
+- **Full app (with accounts and cloud mixes)**: this needs a long-lived Node process and a persistent disk for `rainzen.db`. Deploy the included `Dockerfile` or the published GHCR image to any container host that supports volumes (a small VPS, Render, Railway, Fly.io, etc.). Set `SITE_URL`, mount a volume at `/app/data`, and keep only one replica unless you move SQLite to a networked database.
+- **GitHub Pages**: Pages only serves static files. It can host a read-only/static showcase, but account login and cloud mix APIs will not work there. Use a container deployment for the complete RainZen experience.
+
 ## Development scripts
 
 | Command | Purpose |
@@ -146,7 +166,7 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 | `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, i18n parity). |
 | `pnpm check` | Biome lint/format check. |
 | `pnpm smoke:api` | End-to-end API smoke test against `SMOKE_BASE_URL` (default `http://127.0.0.1:8080`). |
-| `pnpm brand:assets` | Regenerate PWA icons, OG image, and banner from SVG sources. |
+| `pnpm brand:assets` | Regenerate app icons, PWA icons, responsive hero WebP images, OG image and banner from `brand/rainzen-icon.jpg` and `brand/rainzen-hero.jpg`. |
 
 Run the API smoke test against a running instance:
 
@@ -156,16 +176,18 @@ SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 
 ## Project structure
 
+- `brand/` — RainZen source icon, hero illustration and brand visual guidelines PDF.
 - `src/i18n/` — typed English and Simplified Chinese dictionaries (`en.ts`, `zh-CN.ts`).
 - `src/lib/mix.ts`, `src/lib/preset-migration.ts` — unified mix snapshot, share-link compatibility, legacy preset migration.
 - `src/lib/server/` — SQLite schema/queries, sessions, password hashing, rate limiting, HTTP helpers.
 - `src/pages/api/` — runtime auth and mix endpoints; `src/pages/index.astro` and `src/pages/zh.astro` are prerendered.
+- `src/components/hero.astro`, `src/components/about.astro`, `src/components/source.astro` — RainZen landing page sections.
 - `src/components/account/`, `src/components/cloud/`, `src/components/modals/presets/` — account and cloud mix UI.
 - `scripts/` — backup, password reset, wheesys migration, API smoke test, brand asset generation.
 
 ## Credits and license
 
-Stillgrove is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) (MIT, Copyright (c) 2023 MAZE), with Chinese translations and the cloud-mix concept informed by [wheesys/moodist](https://github.com/wheesys/moodist). See [NOTICE.md](NOTICE.md).
+RainZen (听雨) is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) (MIT, Copyright (c) 2023 MAZE), with Chinese translations and the cloud-mix concept informed by [wheesys/moodist](https://github.com/wheesys/moodist). The RainZen brand name, icon, hero illustration and brand guidelines were provided by the project owner. See [NOTICE.md](NOTICE.md).
 
 Code is licensed under the **MIT License** — see [LICENSE](LICENSE).
 

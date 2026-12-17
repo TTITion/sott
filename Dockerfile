@@ -29,7 +29,7 @@ ENV PORT=8080
 
 RUN npm install -g pnpm@10.18.0 \
   && addgroup -S -g 1001 nodejs \
-  && adduser -S -u 1001 -G nodejs stillgrove
+  && adduser -S -u 1001 -G nodejs rainzen
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts \
@@ -39,9 +39,9 @@ COPY --from=build /app/dist ./dist
 COPY scripts ./scripts
 COPY src/data/sound-ids.ts ./src/data/sound-ids.ts
 
-RUN mkdir -p /app/data && chown -R stillgrove:nodejs /app
+RUN mkdir -p /app/data && chown -R rainzen:nodejs /app
 
-USER stillgrove
+USER rainzen
 
 EXPOSE 8080
 VOLUME ["/app/data"]

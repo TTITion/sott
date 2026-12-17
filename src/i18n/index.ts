@@ -22,8 +22,8 @@ export const messages: Record<Locale, DeepString<typeof en>> = {
   'zh-CN': zhCN,
 };
 
-export const LOCALE_STORAGE_KEY = 'stillgrove-language';
-export const LOCALE_COOKIE_KEY = 'stillgrove_locale';
+export const LOCALE_STORAGE_KEY = 'rainzen-language';
+export const LOCALE_COOKIE_KEY = 'rainzen_locale';
 export const LOCALES_WITH_LABELS: Record<Locale, string> = {
   en: 'English',
   'zh-CN': '简体中文',

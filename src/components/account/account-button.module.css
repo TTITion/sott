@@ -31,7 +31,7 @@
   right: 7px;
   width: 8px;
   height: 8px;
-  background-color: var(--color-positive, #e1b36b);
+  background-color: var(--color-positive);
   border: 1.5px solid var(--color-surface);
   border-radius: 50%;
 }
@@ -89,7 +89,7 @@
   line-height: 1.45;
   color: var(--color-foreground);
   background-color: var(--color-surface-hover);
-  border-left: 3px solid #d98c5f;
+  border-left: 3px solid var(--color-danger);
 }
 
 .primary,

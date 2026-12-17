@@ -5,18 +5,16 @@ import { BrowserDetect } from '@/helpers/browser-detect';
 import { useSoundStore } from '@/stores/sound';
 
 import { useSSR } from '@/hooks/use-ssr';
-import { useDarkTheme } from '@/hooks/use-dark-theme';
 import { useT } from '@/contexts/locale';
 
 export function MediaSessionTrack() {
   const { t } = useT();
   const { isBrowser } = useSSR();
-  const isDarkTheme = useDarkTheme();
   const isPlaying = useSoundStore(state => state.isPlaying);
   const play = useSoundStore(state => state.play);
   const pause = useSoundStore(state => state.pause);
   const masterAudioSoundRef = useRef<HTMLAudioElement>(null);
-  const artworkURL = isDarkTheme ? '/logo-dark.png' : '/logo-light.png';
+  const artworkURL = '/brand/icon-512.png';
 
   useEffect(() => {
     if (!isBrowser || !isPlaying) return;
@@ -32,7 +30,7 @@ export function MediaSessionTrack() {
         },
       ],
     });
-  }, [artworkURL, isBrowser, isDarkTheme, isPlaying, t]);
+  }, [artworkURL, isBrowser, isPlaying, t]);
 
   const startMasterAudio = useCallback(async () => {
     if (!masterAudioSoundRef.current) return;

@@ -2,7 +2,14 @@ export const THEME_STORAGE_KEY = 'moodist-theme';
 
 export type Theme = 'dark' | 'light' | 'system';
 
+export const DEFAULT_THEME: Theme = 'dark';
 export const themes: Theme[] = ['system', 'light', 'dark'];
+
+export function savedThemePreference(): Theme {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+
+  return themes.includes(saved as Theme) ? (saved as Theme) : DEFAULT_THEME;
+}
 
 export function resolveTheme(theme: Theme): Exclude<Theme, 'system'> {
   if (theme !== 'system') return theme;
@@ -24,7 +31,7 @@ export function applyTheme(theme: Theme) {
   );
   themeColor?.setAttribute(
     'content',
-    resolvedTheme === 'dark' ? '#18181b' : '#fafafa',
+    resolvedTheme === 'dark' ? '#0a1220' : '#f5efe2',
   );
 
   window.dispatchEvent(new CustomEvent('themechange'));

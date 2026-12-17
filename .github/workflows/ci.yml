@@ -35,7 +35,7 @@ jobs:
 
       - name: API smoke test against the built server
         run: |
-          DATA_DIR="$RUNNER_TEMP/stillgrove-data" \
+          DATA_DIR="$RUNNER_TEMP/rainzen-data" \
           SITE_URL="http://127.0.0.1:4321" \
           HOST="127.0.0.1" \
           PORT="4321" \
@@ -55,19 +55,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Build image
-        run: docker build --build-arg SITE_URL=http://localhost:8080 -t stillgrove:ci .
+        run: docker build --build-arg SITE_URL=http://localhost:8080 -t rainzen:ci .
 
       - name: Run container
         run: |
-          docker run -d --name stillgrove-ci -p 8080:8080 \
+          docker run -d --name rainzen-ci -p 8080:8080 \
             -e SITE_URL=http://localhost:8080 \
             -e BCRYPT_COST=4 \
-            stillgrove:ci
+            rainzen:ci
           for i in $(seq 1 40); do
             if curl -sf http://127.0.0.1:8080/api/health > /dev/null; then exit 0; fi
             sleep 1
           done
-          docker logs stillgrove-ci
+          docker logs rainzen-ci
           exit 1
 
       - name: API smoke test against the container
@@ -75,4 +75,4 @@ jobs:
 
       - name: Container logs
         if: always()
-        run: docker logs stillgrove-ci || true
+        run: docker logs rainzen-ci || true

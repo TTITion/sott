@@ -13,11 +13,14 @@ html {
 }
 
 body {
+  min-height: 100vh;
   font-family: var(--font-body);
   font-size: var(--font-base);
   color: var(--color-foreground);
   background-color: var(--color-background);
   overflow-x: hidden;
+  text-rendering: optimizelegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 select option {
@@ -26,6 +29,6 @@ select option {
 }
 
 ::selection {
-  color: var(--color-foreground);
-  background-color: var(--color-surface-active);
+  color: #0a1220;
+  background: #eaa63f;
 }

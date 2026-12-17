@@ -59,8 +59,8 @@ async function request(path, options = {}) {
 
 function sessionCookie(response) {
   const raw = response.headers.get('set-cookie') || '';
-  const match = /stillgrove_session=([^;]+)/.exec(raw);
-  return match ? `stillgrove_session=${match[1]}` : null;
+  const match = /rainzen_session=([^;]+)/.exec(raw);
+  return match ? `rainzen_session=${match[1]}` : null;
 }
 
 const suffix = `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
@@ -87,7 +87,7 @@ const pageEn = await request('/');
 check(
   pageEn.response.status === 200 &&
     pageEn.text.includes('<html lang="en"') &&
-    pageEn.text.includes('Stillgrove'),
+    pageEn.text.includes('RainZen'),
   'English page is prerendered with lang="en"',
 );
 
@@ -95,7 +95,7 @@ const pageZh = await request('/zh');
 check(
   pageZh.response.status === 200 &&
     pageZh.text.includes('<html lang="zh-CN"') &&
-    pageZh.text.includes('环境声音'),
+    pageZh.text.includes('竹林听雨'),
   'Chinese page is prerendered with lang="zh-CN"',
 );
 

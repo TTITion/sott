@@ -26,7 +26,7 @@ describe('username validation', () => {
     'alice',
     'alice_01',
     'a-b-c',
-    '静林风',
+    '听雨者',
     '用户123',
     '  trimmed  ',
   ])('accepts %s', input => {

@@ -1,24 +1,24 @@
 #!/usr/bin/env node
 /**
  * Resets a local account password and revokes its sessions.
- * Usage: STILLGROVE_NEW_PASSWORD='...' node scripts/reset-password.mjs <username>
+ * Usage: RAINZEN_NEW_PASSWORD='...' node scripts/reset-password.mjs <username>
  */
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import Database from 'better-sqlite3';
 
 const username = process.argv[2]?.trim();
-const password = process.env.STILLGROVE_NEW_PASSWORD;
+const password = process.env.RAINZEN_NEW_PASSWORD;
 
 if (!username) {
   console.error(
-    'Usage: STILLGROVE_NEW_PASSWORD=... node scripts/reset-password.mjs <username>',
+    'Usage: RAINZEN_NEW_PASSWORD=... node scripts/reset-password.mjs <username>',
   );
   process.exit(1);
 }
 
 if (typeof password !== 'string') {
-  console.error('Set STILLGROVE_NEW_PASSWORD to the new password.');
+  console.error('Set RAINZEN_NEW_PASSWORD to the new password.');
   process.exit(1);
 }
 
@@ -29,8 +29,7 @@ if (passwordBytes < 8 || passwordBytes > 72) {
 }
 
 const dataDir = process.env.DATA_DIR || path.join(process.cwd(), 'data');
-const dbPath =
-  process.env.STILLGROVE_DB_PATH || path.join(dataDir, 'moodist.db');
+const dbPath = process.env.RAINZEN_DB_PATH || path.join(dataDir, 'rainzen.db');
 
 const db = new Database(dbPath, { fileMustExist: true });
 db.pragma('foreign_keys = ON');

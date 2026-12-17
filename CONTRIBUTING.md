@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Stillgrove.
+Thanks for helping improve RainZen (听雨).
 
 ## Before you start
 
@@ -29,6 +29,12 @@ SMOKE_BASE_URL=http://127.0.0.1:4321 pnpm smoke:api
 - Add new English strings to `src/i18n/en.ts` and the Chinese translation to `src/i18n/zh-CN.ts`. Both dictionaries must have identical keys and placeholders; `pnpm test` enforces this.
 - Use `const { t } = useT();` in React components and `t(locale, key)` in Astro files.
 - Sound names live under `sounds.<sound-id>`; keep `src/data/sound-ids.ts` in sync with `src/data/sounds/*.tsx` when adding sounds.
+
+## Visual identity
+
+- Follow the RainZen brand palette defined in `src/styles/variables/color.css` (`#0A1220`, `#16243A`, `#407D8C`, `#EAA63F`, `#FFF5E6`) and the guidelines in `brand/rainzen-brand-guidelines.pdf`.
+- Brand source images live in `brand/`. After changing them, run `pnpm brand:assets` to regenerate icons, PWA assets, hero WebP images, the OG image and the README banner.
+- Default to the night theme; check new UI in both dark and light themes, on desktop and mobile.
 
 ## Mix format compatibility
 

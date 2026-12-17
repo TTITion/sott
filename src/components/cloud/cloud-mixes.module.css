@@ -179,7 +179,7 @@
   line-height: 1.45;
   color: var(--color-foreground);
   background-color: var(--color-surface-hover);
-  border-left: 3px solid #d98c5f;
+  border-left: 3px solid var(--color-danger);
 }
 
 .errorRow {

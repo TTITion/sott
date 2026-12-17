@@ -1,4 +1,4 @@
-export const SITE_NAME = 'Stillgrove';
+export const SITE_NAME = 'RainZen';
 export const UPSTREAM_URL = 'https://github.com/remvze/moodist';
 
 export function getSiteUrl(): string {

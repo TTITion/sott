@@ -20,7 +20,7 @@ import { snapshotFromSoundState } from '@/lib/mix';
 
 import styles from './cloud-mixes.module.css';
 
-const IMPORTED_PRESETS_KEY = 'stillgrove-imported-presets';
+const IMPORTED_PRESETS_KEY = 'rainzen-imported-presets';
 
 function readImportedPresets(): Array<string> {
   try {

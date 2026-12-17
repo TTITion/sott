@@ -22,23 +22,15 @@ export default defineConfig({
       provider: fontProviders.google(),
       styles: ['normal'],
       subsets: ['latin'],
-      weights: [600, 700],
-    },
-    {
-      cssVariable: '--font-fraunces',
-      name: 'Fraunces',
-      provider: fontProviders.google(),
-      styles: ['normal'],
-      subsets: ['latin'],
-      weights: [400, 500, 600],
+      weights: [500, 600, 700],
     },
   ],
   integrations: [
     react(),
     AstroPWAIntegration({
       manifest: {
-        background_color: '#0f2a23',
-        description: 'Ambient sounds for focus and calm.',
+        background_color: '#0a1220',
+        description: 'Natural rain sounds for sleep, meditation and calm.',
         display: 'standalone',
         icons: [
           ...[72, 128, 144, 152, 192, 256, 512].map(size => ({
@@ -47,12 +39,12 @@ export default defineConfig({
             type: 'image/png',
           })),
         ],
-        name: 'Stillgrove',
+        name: 'RainZen · 听雨',
         orientation: 'any',
         scope: '/',
-        short_name: 'Stillgrove',
+        short_name: 'RainZen',
         start_url: '/',
-        theme_color: '#1c4a3e',
+        theme_color: '#0a1220',
       },
       maximumFileSizeToCacheInBytes: Number.MAX_SAFE_INTEGER,
       registerType: 'prompt',

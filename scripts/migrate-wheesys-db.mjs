@@ -3,10 +3,10 @@
  * Imports accounts and saved mixes from a wheesys/moodist SQLite database.
  *
  * Usage:
- *   node scripts/migrate-wheesys-db.mjs --source ./old/users.db [--target ./data/moodist.db] [--dry-run] [--skip-test-users]
+ *   node scripts/migrate-wheesys-db.mjs --source ./old/users.db [--target ./data/rainzen.db] [--dry-run] [--skip-test-users]
  *
  * Notes:
- * - Speed, rate and random-effect settings are not part of Stillgrove's mix
+ * - Speed, rate and random-effect settings are not part of RainZen's mix
  *   format and are intentionally dropped. Volumes are normalised from either
  *   0..1 or 0..100 storage conventions.
  * - Existing target usernames are reused (their password is not changed).
@@ -33,12 +33,12 @@ const skipTestUsers = hasFlag('skip-test-users');
 const dataDir = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 const targetPath =
   arg('target') ||
-  process.env.STILLGROVE_DB_PATH ||
-  path.join(dataDir, 'moodist.db');
+  process.env.RAINZEN_DB_PATH ||
+  path.join(dataDir, 'rainzen.db');
 
 if (!sourcePath) {
   console.error(
-    'Usage: node scripts/migrate-wheesys-db.mjs --source <users.db> [--target <moodist.db>] [--dry-run] [--skip-test-users]',
+    'Usage: node scripts/migrate-wheesys-db.mjs --source <users.db> [--target <rainzen.db>] [--dry-run] [--skip-test-users]',
   );
   process.exit(1);
 }

@@ -1,75 +1,80 @@
 :root {
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #f4f4f5;
-  --color-neutral-200: #e4e4e7;
-  --color-neutral-300: #d4d4d8;
-  --color-neutral-400: #a1a1aa;
-  --color-neutral-500: #71717a;
-  --color-neutral-600: #52525b;
-  --color-neutral-700: #3f3f46;
-  --color-neutral-800: #27272a;
-  --color-neutral-900: #18181b;
-  --color-neutral-950: #09090b;
+  /* RainZen brand palette */
+  --rz-night: #0a1220;
+  --rz-dusk: #16243a;
+  --rz-teal: #407d8c;
+  --rz-gold: #eaa63f;
+  --rz-moon: #fff5e6;
 
   /* Foreground */
-  --color-foreground: var(--color-neutral-50);
-  --color-foreground-subtle: var(--color-neutral-400);
-  --color-foreground-subtler: var(--color-neutral-500);
+  --color-foreground: var(--rz-moon);
+  --color-foreground-subtle: #b4c0ce;
+  --color-foreground-subtler: #7e90a5;
 
   /* Backgrounds and surfaces */
-  --color-background: var(--color-neutral-950);
-  --color-surface: var(--color-neutral-900);
-  --color-surface-hover: var(--color-neutral-800);
-  --color-surface-active: var(--color-neutral-700);
-  --color-selected-surface: var(--color-neutral-800);
-  --color-selected-border: var(--color-neutral-600);
-  --color-card-hover: var(--color-surface);
+  --color-background: var(--rz-night);
+  --color-surface: var(--rz-dusk);
+  --color-surface-hover: #1b2d47;
+  --color-surface-active: #233a58;
+  --color-selected-surface: #1a2c46;
+  --color-selected-border: rgb(234 166 63 / 62%);
+  --color-card-hover: #182942;
 
   /* Borders and focus */
-  --color-border: var(--color-neutral-800);
-  --color-border-strong: var(--color-neutral-700);
-  --color-focus: var(--color-neutral-600);
+  --color-border: #21334c;
+  --color-border-strong: #304867;
+  --color-focus: var(--rz-gold);
 
   /* Overlays and media */
-  --color-backdrop: rgb(9 9 11 / 65%);
-  --color-on-image: #fff;
-  --color-on-image-subtle: rgb(255 255 255 / 80%);
-  --color-image-overlay: rgb(9 9 11 / 52%);
-  --color-image-surface: rgb(9 9 11 / 32%);
-  --color-image-border: rgb(255 255 255 / 22%);
-  --shadow-floating: none;
-  --shadow-card: none;
-  --shadow-card-hover: none;
+  --color-backdrop: rgb(4 9 17 / 74%);
+  --color-on-image: var(--rz-moon);
+  --color-on-image-subtle: rgb(255 245 230 / 78%);
+  --color-image-overlay: rgb(10 18 32 / 55%);
+  --color-image-surface: rgb(10 18 32 / 46%);
+  --color-image-border: rgb(255 245 230 / 22%);
+  --shadow-floating: 0 22px 60px rgb(0 0 0 / 48%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 26%);
+  --shadow-card-hover: 0 14px 36px rgb(0 0 0 / 36%);
 
-  /* Inverted controls */
-  --color-inverted-background: var(--color-neutral-50);
-  --color-inverted-background-hover: var(--color-neutral-200);
-  --color-inverted-foreground: var(--color-neutral-950);
+  /* Primary actions and selected indicators */
+  --color-inverted-background: var(--rz-gold);
+  --color-inverted-background-hover: #f4b860;
+  --color-inverted-foreground: #0a1220;
+
+  /* Supporting accents */
+  --color-teal: var(--rz-teal);
+  --color-gold: var(--rz-gold);
+  --color-positive: #63bfb0;
+  --color-danger: #d98c5f;
 }
 
 :root[data-theme='light'] {
-  --color-foreground: var(--color-neutral-950);
-  --color-foreground-subtle: var(--color-neutral-600);
-  --color-foreground-subtler: var(--color-neutral-500);
+  /* Warm rice-paper counterpart for users who prefer a light workspace */
+  --color-foreground: #16243a;
+  --color-foreground-subtle: #506379;
+  --color-foreground-subtler: #7a8a9b;
 
-  --color-background: var(--color-neutral-50);
-  --color-surface: #fff;
-  --color-surface-hover: var(--color-neutral-100);
-  --color-surface-active: var(--color-neutral-200);
-  --color-selected-surface: var(--color-neutral-200);
-  --color-selected-border: var(--color-neutral-500);
-  --color-card-hover: var(--color-surface);
+  --color-background: #f5efe2;
+  --color-surface: #fdf8ee;
+  --color-surface-hover: #f2e7d4;
+  --color-surface-active: #e9dcc5;
+  --color-selected-surface: #f8eddb;
+  --color-selected-border: #c98a2e;
+  --color-card-hover: #fffaf1;
 
-  --color-border: var(--color-neutral-200);
-  --color-border-strong: var(--color-neutral-300);
-  --color-focus: var(--color-neutral-500);
+  --color-border: #e2d5bf;
+  --color-border-strong: #ccb898;
+  --color-focus: #a86712;
 
-  --color-inverted-background: var(--color-neutral-950);
-  --color-inverted-background-hover: var(--color-neutral-800);
-  --color-inverted-foreground: var(--color-neutral-50);
+  --color-backdrop: rgb(10 18 32 / 38%);
+  --color-inverted-background: var(--rz-gold);
+  --color-inverted-background-hover: #f4b860;
+  --color-inverted-foreground: #0a1220;
 
-  --color-backdrop: rgb(9 9 11 / 35%);
-  --shadow-floating: 0 12px 32px rgb(9 9 11 / 10%);
-  --shadow-card: 0 1px 2px rgb(9 9 11 / 5%);
-  --shadow-card-hover: 0 8px 20px rgb(9 9 11 / 8%);
+  --color-positive: #1f7a6c;
+  --color-danger: #b95932;
+
+  --shadow-floating: 0 16px 42px rgb(22 36 58 / 16%);
+  --shadow-card: 0 1px 2px rgb(22 36 58 / 6%);
+  --shadow-card-hover: 0 10px 26px rgb(22 36 58 / 12%);
 }
