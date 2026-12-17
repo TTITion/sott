@@ -1,13 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
 
-import { cn } from '@/helpers/styles';
-import { useSoundStore } from '@/stores/sound';
-import { usePresetStore } from '@/stores/preset';
+import { useT } from '@/contexts/locale';
 import { useSnackbar } from '@/contexts/snackbar';
+import { cn } from '@/helpers/styles';
+import { snapshotFromSoundState } from '@/lib/mix';
+import { usePresetStore } from '@/stores/preset';
+import { useSoundStore } from '@/stores/sound';
 
 import styles from './new.module.css';
 
 export function New({ onSaved }: { onSaved?: () => void }) {
+  const { t } = useT();
   const [name, setName] = useState('');
   const isSubmitting = useRef(false);
 
@@ -23,16 +26,8 @@ export function New({ onSaved }: { onSaved?: () => void }) {
     if (!label || noSelected || isSubmitting.current) return;
     isSubmitting.current = true;
 
-    const _sounds: Record<string, number> = {};
-
-    Object.keys(sounds)
-      .filter(id => sounds[id].isSelected)
-      .forEach(id => {
-        _sounds[id] = sounds[id].volume;
-      });
-
-    addPreset(label, _sounds);
-    showSnackbar('Mix saved.');
+    addPreset(label, snapshotFromSoundState(sounds));
+    showSnackbar(t('presets.saved'));
 
     setName('');
     onSaved?.();
@@ -40,17 +35,18 @@ export function New({ onSaved }: { onSaved?: () => void }) {
 
   return (
     <div className={styles.new}>
-      <h3 className={styles.title}>Save current mix</h3>
+      <h3 className={styles.title}>{t('presets.saveCurrent')}</h3>
 
       <form
         className={cn(styles.form, noSelected && styles.disabled)}
         onSubmit={handleSubmit}
       >
         <input
+          aria-label={t('presets.namePlaceholder')}
           disabled={noSelected}
-          placeholder="Name this mix"
-          required
           maxLength={60}
+          placeholder={t('presets.namePlaceholder')}
+          required
           type="text"
           value={name}
           onChange={e => {
@@ -58,11 +54,13 @@ export function New({ onSaved }: { onSaved?: () => void }) {
             setName(e.target.value);
           }}
         />
-        <button disabled={noSelected}>Save</button>
+        <button disabled={noSelected} type="submit">
+          {t('presets.save')}
+        </button>
       </form>
 
       {noSelected && (
-        <p className={styles.noSelected}>Select some sounds to save a mix.</p>
+        <p className={styles.noSelected}>{t('presets.noSelection')}</p>
       )}
     </div>
   );

@@ -1,80 +1,175 @@
-<div align="center">
-  <img src="/assets/banner.png" alt="Moodist Logo Banner" />
-  <h2>Moodist 🌲</h2>
-  <p>Ambient sounds for focus and calm.</p>
-  <a href="https://moodist.mvze.net">Visit <strong>Moodist</strong></a> | <a href="https://buymeacoffee.com/remvze">Buy Me a Coffee</a>
-  <br/><br/>
-  <div>
-    <a href="https://gitviews.com/">
-      <img src="https://gitviews.com/repo/remvze/moodist.svg" alt="Repo Views" />
-    </a>
-  </div>
-</div>
+<p align="center">
+  <img src="assets/banner.png" alt="Stillgrove — Ambient sounds for focus and calm" width="900" />
+</p>
 
----
+<p align="center">
+  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+# Stillgrove 静林
+
+Stillgrove is a self-hosted ambient sound mixer with a calm, focused interface, full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze.
 
 ## Features
 
-- 84 curated ambient sounds you can layer into custom soundscapes.
-- Smooth fade transitions on play/stop and sleep timer shutdown.
-- Shareable mixes via URL with one-click import.
-- Presets to save, rename, delete, and instantly reapply mixes.
-- Built-in binaural beat and isochronic tone generators.
-- Built-in breathing exercise, Pomodoro, countdown, todo, and notepad tools.
-- Installable PWA with offline caching.
-- Open-source and self-hostable with Docker.
-- And much more!
+- **84 curated ambient sounds** across 8 categories, layerable into your own soundscapes.
+- **Complete bilingual UI** — English (`/`) and Simplified Chinese (`/zh`), including every modal, tooltip, error message, and sound name.
+- **Local-first presets** stored in your browser, with automatic migration from the original Moodist preset format.
+- **Optional cloud mixes** — register an account to save, rename, play, and delete mixes in a small SQLite database on your own server, then pick them up on any device. Guest mode needs no account.
+- **Shareable mixes** via URL, compatible with legacy Moodist `?share=` links.
+- **Focus tools** — Pomodoro, Flowmodoro, countdown timer, sleep timer, breathing exercise, todo list, and notepad.
+- **Generators & players** — binaural beats, isochronic tones, music radio (Radio Browser), and Lofi YouTube player.
+- **PWA** with offline caching for the app and sound library, plus dark/light/system themes.
+- **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.
 
-## Self-Hosting
+## Quick start (local development)
 
-### 1. Run with Docker
-
-```bash
-docker run -d \
-  --name moodist \
-  -p 8080:8080 \
-  ghcr.io/remvze/moodist:latest
-```
-
-The open:
-
-```
-http://localhost:8080
-```
-
-### 2. Run with Docker Compose
-
-A `docker-compose.yml` is included at the project root.
-
-Run:
+Requirements: **Node.js ≥ 22.12** (Node 24 recommended) and **pnpm 10.18**.
 
 ```bash
-docker compose up -d
+pnpm install
+pnpm dev
 ```
 
-Then open:
+Open http://localhost:4321. The database is created automatically at `data/moodist.db`.
 
+Production build:
+
+```bash
+pnpm build
+HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
 ```
-http://localhost:8080
+
+## Self-hosting with Docker
+
+1. Copy the environment template and adjust it:
+
+   ```bash
+   cp .env.example .env
+   # Set SITE_URL to the address your users will open, e.g. https://calm.example.com
+   ```
+
+2. Build and start:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Open `SITE_URL` (default http://localhost:8080). Check health with:
+
+   ```bash
+   curl http://localhost:8080/api/health
+   ```
+
+`SITE_URL` is used at build time for canonical/hreflang/Open Graph URLs, so rebuild the image after changing it. SQLite data is stored in the named volume `stillgrove-data` at `/app/data` and survives container restarts and rebuilds.
+
+### Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SITE_URL` | `http://localhost:4321` (dev) / `http://localhost:8080` (Docker) | Public URL. Also enables `Secure` cookies when it starts with `https://`. |
+| `PUBLIC_REPO_URL` | Upstream Moodist URL | Repository link used by "Source Code" / "View source" links. Set it to your Stillgrove repository. Build-time variable. |
+| `DATA_DIR` | `./data` | Directory containing `moodist.db` (Docker: `/app/data`). |
+| `STILLGROVE_DB_PATH` | `$DATA_DIR/moodist.db` | Explicit database path override (used by scripts). |
+| `HOST` / `PORT` | `0.0.0.0` / `8080` (Docker) | Node standalone bind address. |
+| `ALLOW_REGISTRATION` | `true` | Set to `false` to close public registration after creating your accounts. |
+| `SESSION_TTL_DAYS` | `30` | Login session lifetime (1–365 days). |
+| `TRUST_PROXY` | `true` | Trust `X-Forwarded-For`/`X-Forwarded-Proto` (set `false` when directly exposed without a reverse proxy). |
+| `COOKIE_SECURE` | derived from `SITE_URL` | Force `Secure` cookies on or off. |
+| `BCRYPT_COST` | `12` | Password hashing cost (4–15). |
+| `MAX_MIXES_PER_USER` | `100` | Cloud mix limit per account. |
+| `RATE_LIMIT_LOGIN_MAX`, `RATE_LIMIT_LOGIN_USER_MAX`, `RATE_LIMIT_REGISTER_MAX` | `30`, `10`, `10` | Failed login / registration attempts per 10 minute (login) or 1 hour (registration) window. |
+
+For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) and forward to the container port, keeping `SITE_URL=https://…` and `TRUST_PROXY=true`.
+
+## Accounts, privacy and data
+
+- **Guest mode**: selecting sounds, favorites, local presets, theme, notes, and todos stay in your browser's local storage. No account is required and no data is sent to the server.
+- **Optional account**: only a username, a bcrypt password hash, saved mixes (`{version: 1, sounds: {…}}`), and session records are stored in your self-hosted SQLite database. No email address is collected and there is no password-recovery flow.
+- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie; the database stores only its SHA-256 hash. Logging out revokes the session.
+- External connections happen only when you use them: music radio (Radio Browser API and station streams/favicons) and the Lofi YouTube player. Fonts are bundled at build time.
+
+### Backups and restore
+
+```bash
+# Run from a checkout, or inside the container if the volume is mounted
+pnpm backup --db /path/to/moodist.db --out backups/moodist-backup.db
 ```
 
-## Contributing
+Restore by stopping the service, replacing `moodist.db` with the backup (remove stale `moodist.db-wal` and `moodist.db-shm` files first), and starting it again.
 
-Please check [CONTRIBUTING.md](CONTRIBUTING.md) file.
+### Admin scripts
 
-## Support Moodist
+```bash
+# Reset a password and revoke that user's sessions (password is read from env, never printed)
+STILLGROVE_DB_PATH=./data/moodist.db STILLGROVE_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
 
-Please give a star if you liked this project.
+# Import accounts and mixes from a wheesys/moodist SQLite database
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/moodist.db --dry-run
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/moodist.db
+```
 
-You can also [Buy Me a Coffee](https://buymeacoffee.com/remvze) to help me maintain Moodist.
+The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Speed, pitch/rate, and random-effect settings from wheesys are not part of Stillgrove's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
 
-## License
+## Mix format and API
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+A mix is stored as a versioned snapshot shared by local presets, share links, and cloud mixes:
 
-### Third-Party Assets
+```ts
+type MixSnapshotV1 = {
+  version: 1;
+  sounds: Record<string, { volume: number; oscillate?: boolean }>; // volume: 0–1
+};
+```
 
-Some sounds used in this project are sourced from third-party providers and **are subject to different licenses**:
+Share links remain backward compatible: volume-only mixes are encoded as the legacy `{"sound-id": 0.5}` map; mixes using **Swell** (`oscillate`) use the versioned snapshot. Old `moodist-presets` local storage (v0/v1) is migrated to v2 snapshots automatically.
 
-- Sounds licensed under the **Pixabay Content License**: [Pixabay Content License](https://pixabay.com/service/license-summary/)
-- Sounds licensed under **CC0**: [Creative Commons Zero License](https://creativecommons.org/publicdomain/zero/1.0/)
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/health` | Liveness check for the database. |
+| `POST` | `/api/auth/register` | `{username, password}` → 201 + session cookie. |
+| `POST` | `/api/auth/login` | `{username, password}` → 200 + session cookie. |
+| `POST` | `/api/auth/logout` | Revoke the current session. |
+| `GET` | `/api/auth/me` | Current user, or 401. |
+| `GET` / `POST` | `/api/mixes` | List or create cloud mixes. |
+| `GET` / `PATCH` / `DELETE` | `/api/mixes/:id` | Read, rename/replace, or delete a mix you own. |
+
+API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVALID_SNAPSHOT`, `MIX_LIMIT_REACHED`) that the UI translates. State-changing requests require `Content-Type: application/json` and a same-origin `Origin` when present.
+
+## Development scripts
+
+| Command | Purpose |
+|---|---|
+| `pnpm dev` | Astro dev server. |
+| `pnpm build` | Prerender English/Chinese pages and build the Node server bundle + PWA. |
+| `pnpm typecheck` | `astro check` (Astro + TypeScript). |
+| `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, i18n parity). |
+| `pnpm check` | Biome lint/format check. |
+| `pnpm smoke:api` | End-to-end API smoke test against `SMOKE_BASE_URL` (default `http://127.0.0.1:8080`). |
+| `pnpm brand:assets` | Regenerate PWA icons, OG image, and banner from SVG sources. |
+
+Run the API smoke test against a running instance:
+
+```bash
+SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
+```
+
+## Project structure
+
+- `src/i18n/` — typed English and Simplified Chinese dictionaries (`en.ts`, `zh-CN.ts`).
+- `src/lib/mix.ts`, `src/lib/preset-migration.ts` — unified mix snapshot, share-link compatibility, legacy preset migration.
+- `src/lib/server/` — SQLite schema/queries, sessions, password hashing, rate limiting, HTTP helpers.
+- `src/pages/api/` — runtime auth and mix endpoints; `src/pages/index.astro` and `src/pages/zh.astro` are prerendered.
+- `src/components/account/`, `src/components/cloud/`, `src/components/modals/presets/` — account and cloud mix UI.
+- `scripts/` — backup, password reset, wheesys migration, API smoke test, brand asset generation.
+
+## Credits and license
+
+Stillgrove is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) (MIT, Copyright (c) 2023 MAZE), with Chinese translations and the cloud-mix concept informed by [wheesys/moodist](https://github.com/wheesys/moodist). See [NOTICE.md](NOTICE.md).
+
+Code is licensed under the **MIT License** — see [LICENSE](LICENSE).
+
+Some sounds are sourced from third-party providers under different licenses and are **not** covered by the MIT license alone:
+
+- **Pixabay Content License**: https://pixabay.com/service/license-summary/
+- **CC0 1.0 Universal**: https://creativecommons.org/publicdomain/zero/1.0/

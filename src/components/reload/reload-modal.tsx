@@ -8,8 +8,10 @@ import {
   ModalHeader,
   ModalTitle,
 } from '@/components/modal';
+import { useT } from '@/contexts/locale';
 
 export function ReloadModal() {
+  const { t } = useT();
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
@@ -23,20 +25,18 @@ export function ReloadModal() {
     <Modal show={needRefresh} onClose={close}>
       <ModalHeader>
         <div>
-          <ModalTitle>New Content</ModalTitle>
-          <ModalDescription>
-            New content available, click on reload button to update.
-          </ModalDescription>
+          <ModalTitle>{t('reload.title')}</ModalTitle>
+          <ModalDescription>{t('reload.description')}</ModalDescription>
         </div>
       </ModalHeader>
 
       <ModalActions>
-        <ModalButton onClick={close}>Close</ModalButton>
+        <ModalButton onClick={close}>{t('common.close')}</ModalButton>
         <ModalButton
           variant="primary"
           onClick={() => updateServiceWorker(true)}
         >
-          Reload
+          {t('common.reload')}
         </ModalButton>
       </ModalActions>
     </Modal>

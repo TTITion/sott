@@ -1,23 +1,23 @@
+import { v4 as uuid } from 'uuid';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { v4 as uuid } from 'uuid';
+import { type MixSnapshot, parseSnapshot } from '@/lib/mix';
+import { type Preset, migratePresetState } from '@/lib/preset-migration';
+
+export type { Preset };
 
 interface PresetStore {
-  addPreset: (label: string, sounds: Record<string, number>) => void;
+  addPreset: (label: string, snapshot: MixSnapshot) => void;
   changeName: (id: string, newName: string) => void;
   deletePreset: (id: string) => void;
-  presets: Array<{
-    id: string;
-    label: string;
-    sounds: Record<string, number>;
-  }>;
+  presets: Array<Preset>;
 }
 
 export const usePresetStore = create<PresetStore>()(
   persist(
     (set, get) => ({
-      addPreset(label: string, sounds: Record<string, number>) {
-        set({ presets: [{ id: uuid(), label, sounds }, ...get().presets] });
+      addPreset(label: string, snapshot: MixSnapshot) {
+        set({ presets: [{ id: uuid(), label, snapshot }, ...get().presets] });
       },
 
       changeName(id: string, newName: string) {
@@ -45,38 +45,23 @@ export const usePresetStore = create<PresetStore>()(
         return {
           ...current,
           presets: saved.filter(preset => {
+            if (!preset || typeof preset.id !== 'string') return false;
             if (seen.has(preset.id)) return false;
+            const validation = parseSnapshot(preset.snapshot);
+            if (!validation.ok) return false;
             seen.add(preset.id);
             return true;
           }),
         };
       },
 
-      migrate,
+      migrate: (persistedState, version) =>
+        migratePresetState(persistedState, version) as unknown as PresetStore,
       name: 'moodist-presets',
       partialize: state => ({ presets: state.presets }),
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),
-      version: 1,
+      version: 2,
     },
   ),
 );
-
-function migrate(persistedState: unknown, version: number) {
-  let persisted = persistedState as Partial<PresetStore>;
-
-  /**
-   * In version 0, presets didn't have an ID
-   */
-  if (version < 1) {
-    persisted = {
-      ...persisted,
-      presets: (persisted.presets || []).map(preset => {
-        if (preset.id) return preset;
-        return { ...preset, id: uuid() };
-      }),
-    } as PresetStore;
-  }
-
-  return persisted as PresetStore;
-}

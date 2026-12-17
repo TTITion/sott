@@ -1,25 +1,41 @@
-# Contributing Guidelines
+# Contributing
 
-Thank you for considering contributing to our project! We welcome your contributions.
+Thanks for helping improve Stillgrove.
 
-## How to Contribute
+## Before you start
 
-1. Fork the repository.
-2. Create a new branch: `git checkout -b feature/your-feature-name`.
-3. Make your changes and commit them: `git commit -m 'feat: add some feature'`.
-4. Push to the branch: `git push origin feature/your-feature-name`.
-5. Submit a pull request. ⚡
+- Use Node.js 22.12+ (Node 24 recommended) and pnpm 10.18 (`corepack enable` or `npm i -g pnpm@10.18.0`).
+- Run `pnpm install`, then `pnpm dev`.
+- Read `UPSTREAM.md` if your change also affects how we track upstream Moodist.
 
-⚠️ **Notice**: Commit messages should follow [Conventional Commits Specification](https://www.conventionalcommits.org/en/v1.0.0/).
+## Checks required before opening a pull request
 
-## Report Bugs
+```bash
+pnpm exec biome check .   # formatting + lint (use `pnpm check:fix` to auto-fix)
+pnpm typecheck            # astro check
+pnpm test                 # Vitest unit tests
+pnpm build                # production build (prerender + server + PWA)
+```
 
-To report a bug, please open an issue on GitHub and provide detailed information about the bug, including steps to reproduce it.
+For changes to authentication, the database, or mix endpoints, also run the API smoke test against a local build:
 
-## Request Features
+```bash
+DATA_DIR=./data-local SITE_URL=http://127.0.0.1:4321 HOST=127.0.0.1 PORT=4321 node dist/server/entry.mjs &
+SMOKE_BASE_URL=http://127.0.0.1:4321 pnpm smoke:api
+```
 
-To request a new feature, open an issue on GitHub and describe the feature you would like to see added.
+## Adding or changing copy
 
-## License
+- Add new English strings to `src/i18n/en.ts` and the Chinese translation to `src/i18n/zh-CN.ts`. Both dictionaries must have identical keys and placeholders; `pnpm test` enforces this.
+- Use `const { t } = useT();` in React components and `t(locale, key)` in Astro files.
+- Sound names live under `sounds.<sound-id>`; keep `src/data/sound-ids.ts` in sync with `src/data/sounds/*.tsx` when adding sounds.
 
-By contributing, you agree that your contributions will be licensed under the project's [LICENSE](LICENSE).
+## Mix format compatibility
+
+- Never break reading of existing local presets or legacy `?share={"sound-id":0.5}` links.
+- Any change to `MixSnapshotV1` validation must be reflected in `src/lib/mix.ts`, `tests/mix.test.ts`, and the migration script if old data is affected.
+
+## Commits and license
+
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for commit messages.
+- By contributing, you agree that your contributions are licensed under the project's [MIT License](LICENSE). Third-party audio assets keep their own licenses; do not add assets you cannot redistribute.

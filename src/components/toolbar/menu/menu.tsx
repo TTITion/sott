@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ShuffleItem,
   ShareItem,
-  DonateItem,
   SourceItem,
   SettingsItem,
   ThemeItem,
@@ -53,8 +52,10 @@ import { closeModals } from '@/lib/modal';
 import { toggleTheme } from '@/lib/theme';
 import { subscribe } from '@/lib/event';
 import { OPEN_PRESETS } from '@/constants/events';
+import { useT } from '@/contexts/locale';
 
 export function Menu() {
+  const { t } = useT();
   const [isOpen, setIsOpen] = useState(false);
   const [radioPlaying, setRadioPlaying] = useState(false);
 
@@ -131,7 +132,10 @@ export function Menu() {
           onOpenChange={o => setIsOpen(o)}
         >
           <DropdownMenu.Trigger asChild>
-            <button aria-label="Menu" className={styles.menuButton}>
+            <button
+              aria-label={t('menu.menuAria')}
+              className={styles.menuButton}
+            >
               {isOpen ? <IoClose /> : <IoMenu />}
             </button>
           </DropdownMenu.Trigger>
@@ -180,8 +184,6 @@ export function Menu() {
                     <ThemeItem />
                     <Divider />
                     <ShortcutsItem open={() => open('shortcuts')} />
-                    <Divider />
-                    <DonateItem />
                     <SourceItem />
                   </motion.div>
                 </DropdownMenu.Content>

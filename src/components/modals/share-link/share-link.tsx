@@ -1,5 +1,5 @@
-import { useMemo, useEffect, useState } from 'react';
-import { IoCopyOutline, IoCheckmark } from 'react-icons/io5/index';
+import { useEffect, useMemo, useState } from 'react';
+import { IoCheckmark, IoCopyOutline } from 'react-icons/io5/index';
 
 import {
   Modal,
@@ -7,8 +7,9 @@ import {
   ModalHeader,
   ModalTitle,
 } from '@/components/modal';
-
+import { useT } from '@/contexts/locale';
 import { useCopy } from '@/hooks/use-copy';
+import { encodeShare, snapshotFromSoundState } from '@/lib/mix';
 import { useSoundStore } from '@/stores/sound';
 
 import styles from './share-link.module.css';
@@ -19,55 +20,44 @@ interface ShareLinkModalProps {
 }
 
 export function ShareLinkModal({ onClose, show }: ShareLinkModalProps) {
-  const [isMounted, setIsMounted] = useState(false);
+  const { t } = useT();
+  const [baseUrl, setBaseUrl] = useState('');
   const sounds = useSoundStore(state => state.sounds);
   const { copy, copying } = useCopy();
 
-  const selected = useMemo(() => {
-    return Object.keys(sounds)
-      .map(sound => ({
-        id: sound,
-        isSelected: sounds[sound].isSelected,
-        volume: sounds[sound].volume.toFixed(2),
-      }))
-      .filter(sound => sound.isSelected);
-  }, [sounds, JSON.stringify(sounds)]); // eslint-disable-line
+  useEffect(() => {
+    setBaseUrl(`${window.location.origin}${window.location.pathname}`);
+  }, []);
 
-  const string = useMemo(() => {
-    const object: Record<string, number> = {};
+  const payload = useMemo(
+    () => encodeShare(snapshotFromSoundState(sounds)),
+    [sounds],
+  );
 
-    selected.forEach(sound => {
-      object[sound.id] = Number(sound.volume);
-    });
-
-    return JSON.stringify(object);
-  }, [selected]);
-
-  const url = useMemo(() => {
-    if (!isMounted)
-      return `https://moodist.app/?share=${encodeURIComponent(string)}`;
-
-    return `${window.location.protocol}//${
-      window.location.host
-    }/?share=${encodeURIComponent(string)}`;
-  }, [string, isMounted]);
-
-  useEffect(() => setIsMounted(true), []);
+  const url = baseUrl ? `${baseUrl}?share=${payload}` : '';
 
   return (
     <Modal show={show} onClose={onClose}>
       <ModalHeader>
         <div>
-          <ModalTitle>Share your sound selection!</ModalTitle>
-          <ModalDescription>
-            Copy and send the following link to the person you want to share
-            your selection with.
-          </ModalDescription>
+          <ModalTitle>{t('share.title')}</ModalTitle>
+          <ModalDescription>{t('share.description')}</ModalDescription>
         </div>
       </ModalHeader>
       <div className={styles.inputWrapper}>
-        <input readOnly type="text" value={url} />
-        <button onClick={() => copy(url)}>
+        <input
+          aria-label={t('share.copyAria')}
+          readOnly
+          type="text"
+          value={url}
+        />
+        <button
+          aria-label={copying ? t('share.copiedAria') : t('share.copyAria')}
+          disabled={!url}
+          title={copying ? t('share.copiedAria') : t('share.copyAria')}
+          type="button"
+          onClick={() => copy(url)}
+        >
           {copying ? <IoCheckmark /> : <IoCopyOutline />}
         </button>
       </div>

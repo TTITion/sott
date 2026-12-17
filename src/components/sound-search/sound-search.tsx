@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Command } from 'cmdk';
 import { BiCheck, BiSearch } from 'react-icons/bi/index';
 
@@ -9,9 +9,25 @@ import { subscribe } from '@/lib/event';
 import { closeModals } from '@/lib/modal';
 import { useSoundStore } from '@/stores/sound';
 
+import { useT } from '@/contexts/locale';
+import { categoryLabel, soundLabel } from '@/i18n';
+
 import styles from './sound-search.module.css';
 
 export function SoundSearch() {
+  const { t, locale } = useT();
+  const categories = useMemo(
+    () =>
+      soundCatalog.categories.map(category => ({
+        ...category,
+        sounds: category.sounds.map(sound => ({
+          ...sound,
+          label: soundLabel(locale, sound.id, sound.label),
+        })),
+        title: categoryLabel(locale, category.id),
+      })),
+    [locale],
+  );
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const selectedSounds = useSoundStore(state => state.sounds);
@@ -75,7 +91,7 @@ export function SoundSearch() {
     <Command.Dialog
       className={styles.command}
       contentClassName={styles.dialog}
-      label="Search sounds"
+      label={t('search.title')}
       loop
       open={open}
       overlayClassName={styles.overlay}
@@ -87,16 +103,21 @@ export function SoundSearch() {
       <div className={styles.inputRow}>
         <BiSearch aria-hidden="true" />
         <Command.Input
-          aria-label="Search sounds"
-          placeholder="Search sounds or categories..."
+          aria-label={t('search.title')}
+          placeholder={t('search.placeholder')}
           value={query}
           onValueChange={setQuery}
         />
       </div>
 
-      <Command.List className={styles.results} aria-label="Sound results">
-        <Command.Empty className={styles.empty}>No sounds found.</Command.Empty>
-        {soundCatalog.categories.map(category => (
+      <Command.List
+        className={styles.results}
+        aria-label={t('search.resultsAria')}
+      >
+        <Command.Empty className={styles.empty}>
+          {t('search.empty')}
+        </Command.Empty>
+        {categories.map(category => (
           <Command.Group
             className={styles.group}
             heading={category.title}
@@ -118,7 +139,7 @@ export function SoundSearch() {
                 {selectedSounds[sound.id]?.isSelected && (
                   <span className={styles.selected}>
                     <BiCheck aria-hidden="true" />
-                    Added
+                    {t('search.added')}
                   </span>
                 )}
               </Command.Item>

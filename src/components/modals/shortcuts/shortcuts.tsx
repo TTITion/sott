@@ -1,5 +1,7 @@
 import { Modal, ModalHeader, ModalTitle } from '@/components/modal';
 
+import { useT } from '@/contexts/locale';
+
 import styles from './shortcuts.module.css';
 
 interface ShortcutsModalProps {
@@ -8,69 +10,70 @@ interface ShortcutsModalProps {
 }
 
 export function ShortcutsModal({ onClose, show }: ShortcutsModalProps) {
+  const { t } = useT();
   const shortcuts = [
     {
       keys: ['Ctrl/⌘', 'K'],
-      label: 'Search sounds',
+      label: t('shortcuts.searchSounds'),
     },
     {
       keys: ['Shift', 'H'],
-      label: 'Shortcuts List',
+      label: t('shortcuts.shortcutsList'),
     },
     {
       keys: ['Shift', 'Alt', 'P'],
-      label: 'Presets',
+      label: t('shortcuts.presets'),
     },
     {
       keys: ['Shift', 'S'],
-      label: 'Share Sounds',
+      label: t('shortcuts.shareSounds'),
     },
     {
       keys: ['Shift', 'Alt', 'T'],
-      label: 'Sleep Timer',
+      label: t('shortcuts.sleepTimer'),
     },
     {
       keys: ['Shift', 'C'],
-      label: 'Countdown Timer',
+      label: t('shortcuts.countdownTimer'),
     },
     {
       keys: ['Shift', 'P'],
-      label: 'Pomodoro',
+      label: t('shortcuts.pomodoro'),
     },
     {
       keys: ['Shift', 'N'],
-      label: 'Notepad',
+      label: t('shortcuts.notepad'),
     },
     {
       keys: ['Shift', 'G'],
-      label: 'Settings',
+      label: t('shortcuts.settings'),
     },
     {
       keys: ['Shift', 'D'],
-      label: 'Toggle Theme',
+      label: t('shortcuts.toggleTheme'),
     },
     {
       keys: ['Shift', 'T'],
-      label: 'Todo Checklist',
+      label: t('shortcuts.todo'),
     },
     {
       keys: ['Shift', 'B'],
-      label: 'Breathing Exercise',
+      label: t('shortcuts.breathing'),
     },
     {
       keys: ['Shift', 'Space'],
-      label: 'Toggle Play',
+      label: t('shortcuts.togglePlay'),
     },
     {
       keys: ['Shift', 'R'],
-      label: 'Unselect All Sounds',
+      label: t('shortcuts.unselectAll'),
     },
   ];
 
   return (
     <Modal show={show} onClose={onClose}>
       <ModalHeader>
-        <ModalTitle>Keyboard Shortcuts</ModalTitle>
+        <ModalTitle>{t('shortcuts.title')}</ModalTitle>
       </ModalHeader>
       <div className={styles.shortcuts}>
         {shortcuts.map(shortcut => (

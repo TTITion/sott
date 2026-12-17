@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LuLaptop, LuMoon, LuSun } from 'react-icons/lu/index';
 
+import { useT } from '@/contexts/locale';
 import { Item } from '../item';
 
 import {
@@ -17,6 +18,7 @@ const icons = {
 };
 
 export function Theme() {
+  const { t } = useT();
   const [theme, setTheme] = useState<ThemePreference>('system');
 
   useEffect(() => {
@@ -64,19 +66,19 @@ export function Theme() {
       <Item
         active={theme === 'system'}
         icon={icons.system}
-        label="System theme"
+        label={t('menu.themeSystem')}
         onClick={() => selectTheme('system')}
       />
       <Item
         active={theme === 'light'}
         icon={icons.light}
-        label="Light theme"
+        label={t('menu.themeLight')}
         onClick={() => selectTheme('light')}
       />
       <Item
         active={theme === 'dark'}
         icon={icons.dark}
-        label="Dark theme"
+        label={t('menu.themeDark')}
         onClick={() => selectTheme('dark')}
       />
     </>

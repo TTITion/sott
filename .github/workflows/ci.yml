@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm exec biome check .
+
+      - run: pnpm typecheck
+
+      - run: pnpm test
+
+      - run: pnpm build
+
+      - name: API smoke test against the built server
+        run: |
+          DATA_DIR="$RUNNER_TEMP/stillgrove-data" \
+          SITE_URL="http://127.0.0.1:4321" \
+          HOST="127.0.0.1" \
+          PORT="4321" \
+          BCRYPT_COST="4" \
+          node dist/server/entry.mjs > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4321/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          SMOKE_BASE_URL="http://127.0.0.1:4321" pnpm smoke:api
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --build-arg SITE_URL=http://localhost:8080 -t stillgrove:ci .
+
+      - name: Run container
+        run: |
+          docker run -d --name stillgrove-ci -p 8080:8080 \
+            -e SITE_URL=http://localhost:8080 \
+            -e BCRYPT_COST=4 \
+            stillgrove:ci
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:8080/api/health > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          docker logs stillgrove-ci
+          exit 1
+
+      - name: API smoke test against the container
+        run: SMOKE_BASE_URL=http://127.0.0.1:8080 node scripts/smoke-api.mjs
+
+      - name: Container logs
+        if: always()
+        run: docker logs stillgrove-ci || true

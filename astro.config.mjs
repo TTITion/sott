@@ -1,9 +1,12 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 import react from '@astrojs/react';
-import AstroPWA from '@vite-pwa/astro';
+import node from '@astrojs/node';
+import { AstroPWAIntegration } from '@vite-pwa/astro';
 
 export default defineConfig({
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
   fonts: [
     {
       cssVariable: '--font-inter',
@@ -32,9 +35,9 @@ export default defineConfig({
   ],
   integrations: [
     react(),
-    AstroPWA({
+    AstroPWAIntegration({
       manifest: {
-        background_color: '#09090b',
+        background_color: '#0f2a23',
         description: 'Ambient sounds for focus and calm.',
         display: 'standalone',
         icons: [
@@ -44,18 +47,19 @@ export default defineConfig({
             type: 'image/png',
           })),
         ],
-        name: 'Moodist',
+        name: 'Stillgrove',
         orientation: 'any',
         scope: '/',
-        short_name: 'Moodist',
+        short_name: 'Stillgrove',
         start_url: '/',
-        theme_color: '#09090b',
+        theme_color: '#1c4a3e',
       },
+      maximumFileSizeToCacheInBytes: Number.MAX_SAFE_INTEGER,
       registerType: 'prompt',
-      workbox: {
+      generateSW: {
         globPatterns: ['**/*'],
-        maximumFileSizeToCacheInBytes: Number.MAX_SAFE_INTEGER,
-        navigateFallback: '/',
+        globIgnores: ['**/server/**', '**/manifest.webmanifest'],
+        navigateFallback: null,
       },
     }),
   ],

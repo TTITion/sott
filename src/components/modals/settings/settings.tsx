@@ -7,6 +7,8 @@ import {
 import { Slider } from '@/components/slider';
 import { useSettingsStore } from '@/stores/settings';
 
+import { useT } from '@/contexts/locale';
+
 import styles from './settings.module.css';
 
 interface SettingsModalProps {
@@ -15,6 +17,7 @@ interface SettingsModalProps {
 }
 
 export function SettingsModal({ onClose, show }: SettingsModalProps) {
+  const { t } = useT();
   const globalVolume = useSettingsStore(state => state.globalVolume);
   const alarmVolume = useSettingsStore(state => state.alarmVolume);
   const setGlobalVolume = useSettingsStore(state => state.setGlobalVolume);
@@ -24,21 +27,21 @@ export function SettingsModal({ onClose, show }: SettingsModalProps) {
     <Modal show={show} onClose={onClose}>
       <ModalHeader>
         <div>
-          <ModalTitle>Settings</ModalTitle>
-          <ModalDescription>Adjust sound and alarm volume.</ModalDescription>
+          <ModalTitle>{t('settings.title')}</ModalTitle>
+          <ModalDescription>{t('settings.description')}</ModalDescription>
         </div>
       </ModalHeader>
 
       <div className={styles.settings}>
         <VolumeSetting
-          description="Controls the overall level of your sound mix."
-          label="Sound volume"
+          description={t('settings.soundVolumeDescription')}
+          label={t('settings.soundVolume')}
           value={globalVolume}
           onChange={setGlobalVolume}
         />
         <VolumeSetting
-          description="Controls timer and countdown alerts."
-          label="Alarm volume"
+          description={t('settings.alarmVolumeDescription')}
+          label={t('settings.alarmVolume')}
           value={alarmVolume}
           onChange={setAlarmVolume}
         />

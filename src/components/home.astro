@@ -1,0 +1,23 @@
+---
+import About from '@/components/about.astro';
+import { App } from '@/components/app';
+import CategoryIcons from '@/components/categories/category-icons/category-icons';
+import Footer from '@/components/footer.astro';
+import Hero from '@/components/hero.astro';
+import Source from '@/components/source.astro';
+
+import type { Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Hero locale={locale} />
+<CategoryIcons client:load locale={locale} />
+<App client:load locale={locale} />
+<About locale={locale} />
+<Source locale={locale} />
+<Footer locale={locale} />

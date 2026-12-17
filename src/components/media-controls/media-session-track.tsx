@@ -6,13 +6,10 @@ import { useSoundStore } from '@/stores/sound';
 
 import { useSSR } from '@/hooks/use-ssr';
 import { useDarkTheme } from '@/hooks/use-dark-theme';
-
-const metadata: MediaMetadataInit = {
-  artist: 'Moodist',
-  title: 'Ambient Sounds for Focus and Calm',
-};
+import { useT } from '@/contexts/locale';
 
 export function MediaSessionTrack() {
+  const { t } = useT();
   const { isBrowser } = useSSR();
   const isDarkTheme = useDarkTheme();
   const isPlaying = useSoundStore(state => state.isPlaying);
@@ -25,7 +22,8 @@ export function MediaSessionTrack() {
     if (!isBrowser || !isPlaying) return;
 
     navigator.mediaSession.metadata = new MediaMetadata({
-      ...metadata,
+      artist: t('media.artist'),
+      title: t('media.title'),
       artwork: [
         {
           sizes: '200x200',
@@ -34,7 +32,7 @@ export function MediaSessionTrack() {
         },
       ],
     });
-  }, [artworkURL, isBrowser, isDarkTheme, isPlaying]);
+  }, [artworkURL, isBrowser, isDarkTheme, isPlaying, t]);
 
   const startMasterAudio = useCallback(async () => {
     if (!masterAudioSoundRef.current) return;

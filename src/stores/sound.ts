@@ -4,6 +4,7 @@ import merge from 'deepmerge';
 
 import { sounds as soundCategories } from '@/data/sounds';
 import { pickMany, random } from '@/helpers/random';
+import { type MixSnapshot, legacyVolumesToSnapshot } from '@/lib/mix';
 
 type SoundValue = {
   isFavorite: boolean;
@@ -23,6 +24,7 @@ interface SoundStore {
   isPlaying: boolean;
   lock: () => void;
   locked: boolean;
+  applyMix: (snapshot: MixSnapshot, pushToHistory?: boolean) => void;
   noSelected: () => boolean;
   override: (sounds: Record<string, number>, pushToHistory?: boolean) => void;
   pause: () => void;
@@ -84,26 +86,54 @@ export const useSoundStore = create<SoundStore>()(
         return keys.every(key => !sounds[key].isSelected);
       },
 
-      override(newSounds, pushToHistory = false) {
+      applyMix(snapshot, pushToHistory = false) {
         const previous = get();
         const sounds = Object.fromEntries(
-          Object.entries(previous.sounds).map(([id, sound]) => [
-            id,
-            {
-              ...sound,
-              isSelected: id in newSounds,
-              volume: id in newSounds ? newSounds[id] : 0.5,
-            },
-          ]),
+          Object.entries(previous.sounds).map(([id, sound]) => {
+            const next = snapshot.sounds[id];
+
+            if (!next) {
+              return [
+                id,
+                {
+                  ...sound,
+                  isOscillating: false,
+                  isSelected: false,
+                  volume: 0.5,
+                },
+              ];
+            }
+
+            return [
+              id,
+              {
+                ...sound,
+                isOscillating: next.oscillate === true,
+                isSelected: true,
+                volume: next.volume,
+              },
+            ];
+          }),
         );
 
         set({
           history:
             pushToHistory && !previous.noSelected()
-              ? { isPlaying: previous.isPlaying, sounds: previous.sounds }
+              ? {
+                  isPlaying: previous.isPlaying,
+                  sounds: structuredClone(previous.sounds),
+                }
               : null,
           sounds,
         });
+      },
+
+      override(newSounds, pushToHistory = false) {
+        const snapshot = legacyVolumesToSnapshot(newSounds) ?? {
+          sounds: {},
+          version: 1 as const,
+        };
+        get().applyMix(snapshot, pushToHistory);
       },
 
       pause() {
@@ -150,6 +180,7 @@ export const useSoundStore = create<SoundStore>()(
         const ids = Object.keys(sounds);
 
         ids.forEach(id => {
+          sounds[id].isOscillating = false;
           sounds[id].isSelected = false;
           sounds[id].volume = 0.5;
         });
@@ -203,7 +234,11 @@ export const useSoundStore = create<SoundStore>()(
         set({
           sounds: {
             ...get().sounds,
-            [id]: { ...get().sounds[id], isSelected: false },
+            [id]: {
+              ...get().sounds[id],
+              isOscillating: false,
+              isSelected: false,
+            },
           },
         });
       },
@@ -226,6 +261,7 @@ export const useSoundStore = create<SoundStore>()(
         const ids = Object.keys(sounds);
 
         ids.forEach(id => {
+          sounds[id].isOscillating = false;
           sounds[id].isSelected = false;
           sounds[id].volume = 0.5;
         });

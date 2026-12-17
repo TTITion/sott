@@ -8,80 +8,67 @@ import {
   ModalHeader,
   ModalTitle,
 } from '@/components/modal';
-
-import { useSoundStore } from '@/stores/sound';
+import { useT } from '@/contexts/locale';
 import { useSnackbar } from '@/contexts/snackbar';
-import { useCloseListener } from '@/hooks/use-close-listener';
 import { sounds } from '@/data/sounds';
+import { useCloseListener } from '@/hooks/use-close-listener';
+import { soundLabel } from '@/i18n';
+import { type MixSnapshot, parseShare } from '@/lib/mix';
+import { useSoundStore } from '@/stores/sound';
 
 import styles from './shared.module.css';
 
 export function SharedModal() {
-  const override = useSoundStore(state => state.override);
+  const { t, locale } = useT();
+  const applyMix = useSoundStore(state => state.applyMix);
   const showSnackbar = useSnackbar();
 
   const [isOpen, setIsOpen] = useState(false);
   const [sharedSounds, setSharedSounds] = useState<
-    Array<{
-      id: string;
-      label: string;
-      volume: number;
-    }>
+    Array<{ id: string; label: string }>
   >([]);
+  const [sharedSnapshot, setSharedSnapshot] = useState<MixSnapshot | null>(
+    null,
+  );
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const share = searchParams.get('share');
+    const url = new URL(window.location.href);
+    const share = url.searchParams.get('share');
 
-    if (share) {
-      try {
-        const parsed = JSON.parse(decodeURIComponent(share));
-        const allSounds: Record<string, string> = {};
+    if (!share) return;
 
-        sounds.categories.forEach(category => {
-          category.sounds.forEach(sound => {
-            allSounds[sound.id] = sound.label;
-          });
-        });
-
-        const _sharedSounds: Array<{
-          id: string;
-          label: string;
-          volume: number;
-        }> = [];
-
-        Object.keys(parsed).forEach(sound => {
-          if (allSounds[sound]) {
-            _sharedSounds.push({
-              id: sound,
-              label: allSounds[sound],
-              volume: Number(parsed[sound]),
-            });
-          }
-        });
-
-        if (_sharedSounds.length) {
-          setIsOpen(true);
-          setSharedSounds(_sharedSounds);
-        }
-      } catch {
-        return;
-      } finally {
-        history.pushState({}, '', location.href.split('?')[0]);
+    const fallbackLabels: Record<string, string> = {};
+    for (const category of sounds.categories) {
+      for (const sound of category.sounds) {
+        fallbackLabels[sound.id] = sound.label;
       }
     }
-  }, []);
+
+    const result = parseShare(share);
+
+    if (result.ok) {
+      const entries = Object.keys(result.snapshot.sounds).map(id => ({
+        id,
+        label: soundLabel(locale, id, fallbackLabels[id] || id),
+      }));
+
+      if (entries.length > 0) {
+        setSharedSounds(entries);
+        setSharedSnapshot(result.snapshot);
+        setIsOpen(true);
+      }
+    }
+
+    // Remove the share parameter without disturbing other query parameters.
+    url.searchParams.delete('share');
+    history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [locale]);
 
   const handleOverride = () => {
-    const newSounds: Record<string, number> = {};
-
-    sharedSounds.forEach(sound => {
-      newSounds[sound.id] = sound.volume;
-    });
-
-    override(newSounds);
+    if (!sharedSnapshot) return;
+    applyMix(sharedSnapshot);
     setIsOpen(false);
-    showSnackbar('Done! You can now play the new selection.');
+    showSnackbar(t('shared.done'));
   };
 
   useCloseListener(() => setIsOpen(false));
@@ -90,11 +77,8 @@ export function SharedModal() {
     <Modal show={isOpen} onClose={() => setIsOpen(false)}>
       <ModalHeader>
         <div>
-          <ModalTitle>New sound mix detected!</ModalTitle>
-          <ModalDescription>
-            Someone has shared the following mix with you. Would you want to
-            override your current selection?
-          </ModalDescription>
+          <ModalTitle>{t('shared.title')}</ModalTitle>
+          <ModalDescription>{t('shared.description')}</ModalDescription>
         </div>
       </ModalHeader>
       <div className={styles.sounds}>
@@ -105,9 +89,11 @@ export function SharedModal() {
         ))}
       </div>
       <ModalActions>
-        <ModalButton onClick={() => setIsOpen(false)}>Cancel</ModalButton>
+        <ModalButton onClick={() => setIsOpen(false)}>
+          {t('common.cancel')}
+        </ModalButton>
         <ModalButton variant="primary" onClick={handleOverride}>
-          Override
+          {t('common.override')}
         </ModalButton>
       </ModalActions>
     </Modal>

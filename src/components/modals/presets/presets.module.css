@@ -4,3 +4,10 @@
   margin: 16px 0;
   background-color: var(--color-surface-hover);
 }
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--color-foreground);
+}

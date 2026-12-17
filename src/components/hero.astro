@@ -3,8 +3,14 @@ import { BsSoundwave } from 'react-icons/bs/index';
 
 import { Container } from './container';
 
+import { type Locale, t } from '@/i18n';
 import { count as soundCount } from '@/lib/sounds';
 
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
 const count = soundCount();
 ---
 
@@ -17,7 +23,7 @@ const count = soundCount();
     <div class="wrapper">
       <div class="logo-wrapper">
         <img
-          alt="Faded Moodist Logo"
+          alt=""
           aria-hidden="true"
           class="logo"
           height={44}
@@ -27,15 +33,17 @@ const count = soundCount();
       </div>
 
       <h1 class="title">
-        Ambient Sounds<br />For Focus and Calm
+        {t(locale, 'hero.titleLine1')}<br />{t(locale, 'hero.titleLine2')}
       </h1>
-      <p class="desc">Free and open-source.</p>
+      <p class="desc">{t(locale, 'hero.description')}</p>
 
       <p class="sounds">
         <span aria-hidden="true" class="icon">
           <BsSoundwave />
         </span>
-        <span class="label"><strong>{count}</strong> ambient sounds</span>
+        <span class="label">
+          <strong>{count}</strong> {t(locale, 'hero.soundsUnit')}
+        </span>
       </p>
     </div>
   </Container>
@@ -122,11 +130,8 @@ const count = soundCount();
         width: 44px;
         height: 44px;
         margin: 0 auto 24px;
-        opacity: 0.9;
-        animation-name: logo;
-        animation-duration: 60s;
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
+        opacity: 0.96;
+        filter: drop-shadow(0 6px 18px rgb(0 0 0 / 28%));
       }
     }
 
@@ -212,16 +217,6 @@ const count = soundCount();
       & .title {
         font-size: clamp(2rem, 10vw, 2.625rem);
       }
-    }
-  }
-
-  @keyframes logo {
-    0% {
-      transform: rotate(0);
-    }
-
-    100% {
-      transform: rotate(360deg);
     }
   }
 </style>

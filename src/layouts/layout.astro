@@ -4,28 +4,40 @@ import { Font } from 'astro:assets';
 
 import { Reload } from '@/components/reload';
 
+import { type Locale, htmlLang, localePath, t } from '@/i18n';
 import { count } from '@/lib/sounds';
+import { SITE_NAME, absoluteUrl, getSiteUrl } from '@/lib/site';
 
 import '@/styles/global.css';
 
 interface Props {
   description?: string;
+  locale?: Locale;
   title?: string;
 }
 
-const title = Astro.props.title || 'Moodist: Ambient Sounds for Focus and Calm';
+const locale = Astro.props.locale || 'en';
+const title = Astro.props.title || t(locale, 'meta.title');
 const description =
-  Astro.props.description ||
-  `Moodist is a free and open-source ambient sound generator featuring ${count()} carefully curated sounds. Create your ideal atmosphere for relaxation, focus, or creativity with this versatile tool.`;
+  Astro.props.description || t(locale, 'meta.description', { count: count() });
+
+const siteUrl = getSiteUrl();
+const currentUrl = absoluteUrl(siteUrl, localePath(locale, Astro.url.pathname));
+const englishUrl = absoluteUrl(siteUrl, localePath('en', Astro.url.pathname));
+const chineseUrl = absoluteUrl(
+  siteUrl,
+  localePath('zh-CN', Astro.url.pathname),
+);
+const ogImage = absoluteUrl(siteUrl, '/og.png');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={htmlLang(locale)}>
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width" name="viewport" />
     <meta content={Astro.generator} name="generator" />
-    <meta content="#18181b" name="theme-color" />
+    <meta content="#0f2a23" name="theme-color" />
     <script is:inline>
       (() => {
         const saved = localStorage.getItem('moodist-theme');
@@ -43,10 +55,11 @@ const description =
         document.documentElement.style.colorScheme = theme;
         document
           .querySelector('meta[name="theme-color"]')
-          ?.setAttribute('content', theme === 'dark' ? '#18181b' : '#fafafa');
+          ?.setAttribute('content', theme === 'dark' ? '#0f2a23' : '#f3efe7');
       })();
     </script>
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+    <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
     <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-inter-tight" />
     <Font cssVariable="--font-fraunces" preload />
@@ -54,13 +67,21 @@ const description =
     <title>{title}</title>
     <meta content={title} name="title" />
     <meta content={description} name="description" />
+    <link href={currentUrl} rel="canonical" />
+    <link href={englishUrl} hreflang="en" rel="alternate" />
+    <link href={chineseUrl} hreflang="zh-CN" rel="alternate" />
+    <link href={englishUrl} hreflang="x-default" rel="alternate" />
 
     <meta content={title} property="og:title" />
     <meta content={description} property="og:description" />
-    <meta content="Moodist" property="og:site_name" />
-    <meta content="https://moodist.app" property="og:url" />
+    <meta content={SITE_NAME} property="og:site_name" />
+    <meta content={currentUrl} property="og:url" />
     <meta content="website" property="og:type" />
-    <meta content="https://moodist.app/og.png" property="og:image" />
+    <meta content={ogImage} property="og:image" />
+    <meta
+      content={locale === 'zh-CN' ? 'zh_CN' : 'en_US'}
+      property="og:locale"
+    />
 
     <meta content="summary_large_image" name="twitter:card" />
 
@@ -69,6 +90,6 @@ const description =
   <body>
     <slot />
 
-    <Reload client:load />
+    <Reload client:load locale={locale} />
   </body>
 </html>

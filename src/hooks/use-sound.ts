@@ -66,8 +66,11 @@ export function useSound(
         src: src,
       });
 
-      if (window.navigator.audioSession) {
-        window.navigator.audioSession.type = 'playback';
+      const navigatorWithAudioSession = window.navigator as Navigator & {
+        audioSession?: { type: string };
+      };
+      if (navigatorWithAudioSession.audioSession) {
+        navigatorWithAudioSession.audioSession.type = 'playback';
       }
     }
 
