@@ -52,27 +52,40 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux/amd64, linux/arm64]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build image
-        run: docker build --build-arg SITE_URL=http://localhost:8080 -t rainzen:ci .
+      - uses: docker/setup-qemu-action@v3
+        if: matrix.platform != 'linux/amd64'
+        with:
+          platforms: arm64
 
-      - name: Run container
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (${{ matrix.platform }})
+        run: docker buildx build --platform ${{ matrix.platform }} --load --build-arg SITE_URL=http://localhost:8080 -t rainzen:ci .
+
+      - name: Run container (${{ matrix.platform }})
         run: |
-          docker run -d --name rainzen-ci -p 8080:8080 \
+          docker run -d --name rainzen-ci --platform ${{ matrix.platform }} -p 8080:8080 \
             -e SITE_URL=http://localhost:8080 \
             -e BCRYPT_COST=4 \
             rainzen:ci
-          for i in $(seq 1 40); do
+          for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:8080/api/health > /dev/null; then exit 0; fi
-            sleep 1
+            sleep 2
           done
           docker logs rainzen-ci
           exit 1
 
       - name: API smoke test against the container
-        run: SMOKE_BASE_URL=http://127.0.0.1:8080 node scripts/smoke-api.mjs
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:8080
+        run: node scripts/smoke-api.mjs
 
       - name: Container logs
         if: always()

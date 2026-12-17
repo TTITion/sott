@@ -79,23 +79,23 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.1.1**:
+Releases are driven by version tags. The current version is **0.1.2**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.1.1
+docker pull ghcr.io/ttition/rainzen:0.1.2
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
-  ghcr.io/ttition/rainzen:0.1.1
+  ghcr.io/ttition/rainzen:0.1.2
 ```
 
-Pushing a tag such as `v0.1.1` runs CI, builds and smoke-tests a `linux/amd64` image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.2` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.1.2 -m "RainZen 0.1.2"
-git push origin v0.1.2
+git tag -a v0.1.3 -m "RainZen 0.1.3"
+git push origin v0.1.3
 ```
 
 The image bakes `SITE_URL` at build time from the repository variable of the same name (default `http://localhost:8080`); before tagging a release for a real domain, set the variable under **Settings → Secrets and variables → Actions → Variables** (or re-run the workflow for that tag).
@@ -175,7 +175,7 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 
 ## Running online (GitHub and beyond)
 
-- **GitHub repository + Actions**: GitHub is a good home for the code and CI. Pushes and pull requests run formatting, type checks, unit tests, the production build and the API smoke test (see `.github/workflows/ci.yml`). Version tags (`v*`) additionally trigger `.github/workflows/docker-publish.yml`, which builds, smoke-tests and publishes `ghcr.io/<owner>/<repo>:<version>` and creates a GitHub Release with source archives (set the repository variable `SITE_URL` to your public URL first).
+- **GitHub repository + Actions**: GitHub is a good home for the code and CI. Pushes and pull requests run formatting, type checks, unit tests, the production build and the API smoke test (see `.github/workflows/ci.yml`). Version tags (`v*`) additionally trigger `.github/workflows/docker-publish.yml`, which builds, smoke-tests and publishes multi-architecture (`linux/amd64`, `linux/arm64`) images as `ghcr.io/<owner>/<repo>:<version>` and creates a GitHub Release with source archives (set the repository variable `SITE_URL` to your public URL first).
 - **Full app (with accounts and cloud mixes)**: this needs a long-lived Node process and a persistent disk for `rainzen.db`. Deploy the included `Dockerfile` or the published GHCR image to any container host that supports volumes (a small VPS, Render, Railway, Fly.io, etc.). Set `SITE_URL`, mount a volume at `/app/data`, and keep only one replica unless you move SQLite to a networked database.
 - **GitHub Pages**: Pages only serves static files. It can host a read-only/static showcase, but account login and cloud mix APIs will not work there. Use a container deployment for the complete RainZen experience.
 
