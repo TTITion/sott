@@ -1,0 +1,57 @@
+# RainZen user deployment example (prebuilt multi-architecture image).
+#
+# Usage:
+#   docker compose -f docker-compose.example.yml up -d
+#   curl http://localhost:8080/api/health
+#
+# Optional: copy .env.example to .env and adjust values, or export variables
+# in your shell before running compose. See README.md for every parameter.
+#
+# Note: SITE_URL for prerendered canonical/Open Graph tags is baked into the
+# image at build time. The published GHCR image is built with the official
+# release workflow defaults; to bake a custom domain, set the SITE_URL
+# repository variable before publishing a tag or build locally with
+# docker-compose.yml. The runtime SITE_URL below is still used for cookie
+# Secure detection and same-origin checks.
+
+name: rainzen
+
+services:
+  rainzen:
+    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.1.3}
+    container_name: rainzen
+    restart: unless-stopped
+    ports:
+      - '${RAINZEN_PORT:-8080}:8080'
+    environment:
+      # Public URL users open. Use https:// behind a TLS reverse proxy.
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      # Set to false after creating accounts to close public registration.
+      ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+      # Login session lifetime in days (clamped to 1-365).
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+      # Keep true behind a trusted reverse proxy; set false when directly exposed.
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+      # Password hashing cost (4-15). Default 12; lower only for testing.
+      BCRYPT_COST: ${BCRYPT_COST:-12}
+      # Maximum saved cloud mixes per account (clamped to 1-1000).
+      MAX_MIXES_PER_USER: ${MAX_MIXES_PER_USER:-100}
+      # Failed login attempts per IP / per username in 10 minutes.
+      RATE_LIMIT_LOGIN_MAX: ${RATE_LIMIT_LOGIN_MAX:-30}
+      RATE_LIMIT_LOGIN_USER_MAX: ${RATE_LIMIT_LOGIN_USER_MAX:-10}
+      # Registration attempts per IP per hour.
+      RATE_LIMIT_REGISTER_MAX: ${RATE_LIMIT_REGISTER_MAX:-10}
+      # Optional overrides (image defaults shown):
+      # COOKIE_SECURE: "true"               # leave unset to derive from SITE_URL
+      # DATA_DIR: /app/data
+      # RAINZEN_DB_PATH: /app/data/rainzen.db
+      # HOST: 0.0.0.0
+      # PORT: 8080
+    volumes:
+      - rainzen-data:/app/data
+      # Alternative persistent bind mount (must be writable by uid 1001):
+      # - ./data:/app/data
+
+volumes:
+  rainzen-data:
+    name: rainzen-data

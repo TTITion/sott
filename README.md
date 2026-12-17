@@ -8,6 +8,8 @@
 
 # RainZen 听雨
 
+Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base project) · [wheesys/moodist](https://github.com/wheesys/moodist) (reference fork).
+
 RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **listen to the rain, return to stillness**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity, full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and visual guidelines are original brand assets included in `brand/`.
 
 ## Visual identity
@@ -56,26 +58,19 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
 
 ## Self-hosting with Docker
 
-1. Copy the environment template and adjust it:
+Two compose files are provided:
 
-   ```bash
-   cp .env.example .env
-   # Set SITE_URL to the address your users will open, e.g. https://rainzen.example.com
-   ```
+- [`docker-compose.example.yml`](docker-compose.example.yml) — recommended user deployment. It pulls the prebuilt multi-architecture image from GitHub Container Registry and stores SQLite in the `rainzen-data` volume.
+- [`docker-compose.yml`](docker-compose.yml) — builds the image from this checkout using `Dockerfile`; use it when you want to modify the code or bake a different `SITE_URL` yourself.
 
-2. Build and start:
+### Deploy the prebuilt image
 
-   ```bash
-   docker compose up -d --build
-   ```
+```bash
+docker compose -f docker-compose.example.yml up -d
+curl http://localhost:8080/api/health
+```
 
-3. Open `SITE_URL` (default http://localhost:8080). Check health with:
-
-   ```bash
-   curl http://localhost:8080/api/health
-   ```
-
-`SITE_URL` is used at build time for canonical/hreflang/Open Graph URLs, so rebuild the image after changing it. SQLite data is stored in the named volume `rainzen-data` at `/app/data` and survives container restarts and rebuilds.
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.1.3`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
 
 ### Prebuilt image (GitHub Container Registry)
 
@@ -98,26 +93,59 @@ git tag -a v0.1.4 -m "RainZen 0.1.4"
 git push origin v0.1.4
 ```
 
-The image bakes `SITE_URL` at build time from the repository variable of the same name (default `http://localhost:8080`); before tagging a release for a real domain, set the variable under **Settings → Secrets and variables → Actions → Variables** (or re-run the workflow for that tag).
+### Build from source with Docker Compose
 
-### Environment variables
+```bash
+cp .env.example .env
+# Set SITE_URL to the address your users open, e.g. https://rainzen.example.com
+docker compose up -d --build
+curl http://localhost:8080/api/health
+```
 
-| Variable | Default | Purpose |
+`SITE_URL` and `PUBLIC_REPO_URL` are build args for the local build, so rebuild the image after changing them. SQLite data is stored in a named volume at `/app/data` and survives container restarts and rebuilds.
+
+### Docker image parameters
+
+**Container basics**
+
+| Parameter | Default | Description |
 |---|---|---|
-| `SITE_URL` | `http://localhost:4321` (dev) / `http://localhost:8080` (Docker) | Public URL. Also enables `Secure` cookies when it starts with `https://`. |
-| `PUBLIC_REPO_URL` | Upstream Moodist URL | Repository link used by "Source Code" / "View source" links. Set it to your RainZen repository. Build-time variable. |
-| `DATA_DIR` | `./data` | Directory containing `rainzen.db` (Docker: `/app/data`). |
-| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database path override (used by scripts). |
-| `HOST` / `PORT` | `0.0.0.0` / `8080` (Docker) | Node standalone bind address. |
-| `ALLOW_REGISTRATION` | `true` | Set to `false` to close public registration after creating your accounts. |
-| `SESSION_TTL_DAYS` | `30` | Login session lifetime (1–365 days). |
-| `TRUST_PROXY` | `true` | Trust `X-Forwarded-For`/`X-Forwarded-Proto` (set `false` when directly exposed without a reverse proxy). |
-| `COOKIE_SECURE` | derived from `SITE_URL` | Force `Secure` cookies on or off. |
-| `BCRYPT_COST` | `12` | Password hashing cost (4–15). |
-| `MAX_MIXES_PER_USER` | `100` | Cloud mix limit per account. |
-| `RATE_LIMIT_LOGIN_MAX`, `RATE_LIMIT_LOGIN_USER_MAX`, `RATE_LIMIT_REGISTER_MAX` | `30`, `10`, `10` | Failed login / registration attempts per 10 minute (login) or 1 hour (registration) window. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.1.3` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
+| Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
+| Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
+| Healthcheck | `GET /api/health` every 30s | Built-in check with a 20s start period, 5s timeout and 3 retries; `/api/health` verifies database connectivity. |
+| Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./dist/server/entry.mjs`; `NODE_ENV=production` is set in the image. |
 
-For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) and forward to the container port, keeping `SITE_URL=https://…` and `TRUST_PROXY=true`.
+**Build-time arguments** (used only when building with `Dockerfile`; already baked into GHCR images):
+
+| Argument | Default | Description |
+|---|---|---|
+| `SITE_URL` | `http://localhost:8080` | Base URL embedded in prerendered HTML for canonical, hreflang and Open Graph tags. Rebuild or publish a new tag to change it. The official publish workflow reads the repository variable `SITE_URL` and falls back to `http://localhost:8080` when unset. |
+| `PUBLIC_REPO_URL` | empty → upstream Moodist | Target of "View source" links, baked into static pages. Official GHCR releases set it to `https://github.com/TTITion/RainZen`. |
+
+**Runtime environment variables**
+
+| Variable | Default | Description |
+|---|---|---|
+| `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime to enable automatic `Secure` cookies when it starts with `https://`, and as the expected-origin fallback for same-origin checks. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
+| `DATA_DIR` | `/app/data` | Directory containing the SQLite database. If changed, mount the persistent volume at the new path. |
+| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database file path override; also honoured by the admin scripts. Keep it inside the mounted volume if changed. |
+| `HOST` | `0.0.0.0` | Bind address inside the container. Keep `0.0.0.0` so published ports work. |
+| `PORT` | `8080` | Internal listen port; update the port mapping if changed (the healthcheck follows `PORT` automatically). |
+| `ALLOW_REGISTRATION` | `true` | Enables `POST /api/auth/register`. Set to `false` (`0`, `no`, `off` also accepted) after creating accounts to close public registration; existing accounts can still log in. |
+| `SESSION_TTL_DAYS` | `30` | Login session lifetime in days, clamped to 1–365. |
+| `TRUST_PROXY` | `true` | Trust `X-Forwarded-For`, `X-Real-IP` and `X-Forwarded-Proto` from a reverse proxy for client IP detection and forwarded-origin handling. Keep `true` behind a reverse proxy you control that overwrites these headers; set `false` when directly exposed. With `false`, all clients share the single `local` IP bucket for rate limiting. |
+| `COOKIE_SECURE` | derived from `SITE_URL` | Forces the session cookie `Secure` flag (`true`/`false`). Leave unset for automatic behaviour (enabled when `SITE_URL` starts with `https://`); avoid setting an empty value. |
+| `BCRYPT_COST` | `12` | bcrypt cost factor from 4 to 15; invalid or out-of-range values fall back to 12 (4 under tests). Higher values slow registration/login but strengthen password hashes. |
+| `MAX_MIXES_PER_USER` | `100` | Maximum number of saved cloud mixes per account, clamped to 1–1000. |
+| `RATE_LIMIT_LOGIN_MAX` | `30` | Maximum failed login attempts per client IP in a rolling 10-minute window. |
+| `RATE_LIMIT_LOGIN_USER_MAX` | `10` | Maximum failed login attempts per username (case-insensitive) in a rolling 10-minute window. |
+| `RATE_LIMIT_REGISTER_MAX` | `10` | Maximum registration attempts per client IP per hour. |
+
+Set a `RATE_LIMIT_*` variable to `0` (or a negative value) to disable that specific check. Admin scripts additionally read `RAINZEN_DB_PATH` and, for `reset-password`, `RAINZEN_NEW_PASSWORD`; they are never needed by the running server. `SMOKE_BASE_URL` is only used by the local smoke-test script.
+
+For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) that overwrites forwarding headers, forward to container port `8080`, and keep `SITE_URL=https://…` plus `TRUST_PROXY=true`. To use a custom domain with the prebuilt image, set the repository variable `SITE_URL` before publishing a tag (or build yourself with `docker build --build-arg SITE_URL=https://…`); passing runtime `SITE_URL` alone only updates runtime cookie/origin behaviour, not the prerendered canonical/OG URLs.
 
 ## Accounts, privacy and data
 
@@ -137,6 +165,8 @@ Restore by stopping the service, replacing `rainzen.db` with the backup (remove 
 
 ### Admin scripts
 
+Run these from a checkout with pnpm, or inside the runtime container with `node` (the slim image has no pnpm; `DATA_DIR=/app/data` is already set there):
+
 ```bash
 # Reset a password and revoke that user's sessions (password is read from env, never printed)
 RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
@@ -144,6 +174,13 @@ RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='a-new-password' pnpm res
 # Import accounts and mixes from a wheesys/moodist SQLite database
 pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db --dry-run
 pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db
+```
+
+Inside a container started from `docker-compose.example.yml`, for example:
+
+```bash
+docker compose -f docker-compose.example.yml exec rainzen node scripts/backup-db.mjs --out /app/data/backups/rainzen-backup.db
+docker compose -f docker-compose.example.yml exec -e RAINZEN_NEW_PASSWORD='a-new-password' rainzen node scripts/reset-password.mjs <username>
 ```
 
 The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Speed, pitch/rate, and random-effect settings from wheesys are not part of RainZen's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
