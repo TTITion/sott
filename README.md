@@ -77,6 +77,20 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node dist/server/entry.mjs
 
 `SITE_URL` is used at build time for canonical/hreflang/Open Graph URLs, so rebuild the image after changing it. SQLite data is stored in the named volume `rainzen-data` at `/app/data` and survives container restarts and rebuilds.
 
+### Prebuilt image (GitHub Container Registry)
+
+Every push to `main` builds, smoke-tests and publishes a `linux/amd64` image to GHCR:
+
+```bash
+docker pull ghcr.io/ttition/rainzen:main
+docker run -d --name rainzen -p 8080:8080 \
+  -e SITE_URL=http://localhost:8080 \
+  -v rainzen-data:/app/data \
+  ghcr.io/ttition/rainzen:main
+```
+
+Images are tagged `main` and `sha-<commit>` (see the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen)). The image bakes `SITE_URL` at build time from the repository variable of the same name (default `http://localhost:8080`); for a real domain, set the variable under **Settings → Secrets and variables → Actions → Variables** and re-run the **Publish container image** workflow before pulling.
+
 ### Environment variables
 
 | Variable | Default | Purpose |
