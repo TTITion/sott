@@ -1,6 +1,6 @@
 .wrapper {
   position: fixed;
-  bottom: 20px;
+  bottom: 96px;
   left: 0;
   z-index: 100;
   width: 100%;
@@ -9,13 +9,15 @@
   & .snackbar {
     width: max-content;
     max-width: 90%;
-    padding: 12px 16px;
+    padding: 11px 18px;
     margin: 0 auto;
     font-size: var(--font-sm);
+    color: var(--color-foreground);
     pointer-events: fill;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border-strong);
-    border-radius: 0;
-    box-shadow: var(--shadow-floating);
+    background: var(--popup-glass-bg);
+    border: 1px solid var(--popup-glass-border);
+    border-radius: 999px;
+    box-shadow: var(--popup-glass-shadow);
+    backdrop-filter: var(--popup-glass-blur);
   }
 }

@@ -8,6 +8,9 @@
   --font-display:
     'Inter Tight', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono, 'JetBrains Mono'), 'SFMono-Regular',
+    ui-monospace, Menlo, Monaco, Consolas, monospace;
 
   /* Font Sizes */
   --font-base-size: 1rem;

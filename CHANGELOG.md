@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.2.0](https://github.com/TTITion/RainZen/releases/tag/v0.2.0) (2026-12-18)
+
+### ✨ Features
+
+* full UI redesign for v0.2.0: top tab navigation (Overview / Mixer / Library), dual-theme frosted glass system across topbar, cards, modals, menus and player dock
+* edgeless hero artwork with artwork-coloured ambient wash; new title copy “云舒雨落 / 静谧自成” in solid slate-blue, original display font, no seal or gradient text
+* golden hero CTA with embedded 31-bar live FFT spectrum capsule doubling as play/pause; logarithmic 55–6500 Hz bands with treble compensation so bars animate across the full width
+* live topbar pills (playback state / 48 kHz / dB and scheme name / layer count) replacing the old status pill and hero HUD; numerals in sky accent; responsive second-row layout on narrow screens
+* mixer rebuilt around 8 classic scenes, dynamic track rack (toggle, fader, remove, sorted by volume), 84-sound track palette, custom-scene detection and restore, 6 multi-element presets SC-01…SC-06
+* draggable/replaceable mixer side widgets (breathing, sleep timer, flow timer, notepad, todo) with keyboard reorder, reset icon and persisted two-slot layout
+* scene media & copy linkage foundation: `scene-images.ts` and `scene-content.ts` registries with `useSceneContent`, cross-fading hero stage, ambient wash, title/intro and alt text; defaults fall back to the veranda scene
+* darker obsidian-theme gold button, dedicated dark dock glass tokens, play triangle optically centred in the dock button; mute toggle with previous-volume memory
+
+### 🐛 Bug Fixes
+
+* clear-mix button now updates state immutably and pauses when no audible sound remains; derived `useIsPlaying` / `useAudibleCount` unify all playback indicators
+* removed duplicate Pomodoro tool (identical to countdown); flow timer keeps focus/break conversion and is available as a widget
+* `brand:assets` now builds hero/og/banner from the text-free `assets/hero-rainzen-master.webp` instead of the old text artwork
+
+### ♻️ Code Refactoring
+
+* removed 59 unreferenced legacy Moodist UI files (old app shell, buttons, categories, sounds, toolbar, scroll-to-top, starter mixes, locale toggle, about/footer/source) and orphaned helpers/hooks
+* dropped unused `react-wrap-balancer` dependency
+* reorganized hero into React islands with CSS Modules (intro, ambient, stage, actions, meter)
+
+### 📝 Documentation
+
+* added `docs/PROJECT.md` with architecture, design tokens, scene media/copy integration guide, API/deployment notes and roadmap
+* refreshed `README.md` / `README.zh-CN.md` for v0.2.0
+
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
 ### [3.1.1](https://github.com/remvze/moodist/compare/v3.1.0...v3.1.1) (2026-09-27)

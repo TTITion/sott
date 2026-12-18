@@ -40,6 +40,12 @@ export function AccountButton() {
     if (status === 'idle') void refresh();
   }, [refresh, status]);
 
+  // Keep cloud mix names available outside the presets dialog so the hero
+  // caption can show a saved custom scheme name as soon as it is loaded.
+  useEffect(() => {
+    if (user) void useCloudMixesStore.getState().load(user.id);
+  }, [user]);
+
   useEffect(() => {
     const openAccount = () => setShow(true);
     window.addEventListener(OPEN_ACCOUNT_EVENT, openAccount);

@@ -5,7 +5,7 @@ import sharp from 'sharp';
 
 const root = process.cwd();
 const iconSource = path.join(root, 'brand/rainzen-icon.jpg');
-const heroSource = path.join(root, 'brand/rainzen-hero.jpg');
+const heroSource = path.join(root, 'assets/hero-rainzen-master.webp');
 
 const pwaSizes = [72, 128, 144, 152, 192, 256, 512];
 const heroWidths = [960, 1440, 1920];
@@ -48,15 +48,11 @@ for (const size of pwaSizes) {
   await iconAt(size, path.join(root, `public/assets/pwa/${size}.png`));
 }
 
-const heroMetadata = await sharp(heroSource).metadata();
-
+// Hero art master is already 16:9 and text-free (see assets/hero-rainzen-master.webp).
 for (const width of heroWidths) {
-  const height = Math.round(
-    (width / (heroMetadata.width ?? 1)) * (heroMetadata.height ?? 1),
-  );
   await sharp(heroSource)
-    .resize(width, height, { fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 80, effort: 5 })
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality: 80, effort: 6 })
     .toFile(path.join(root, `public/images/hero-rainzen-${width}.webp`));
 }
 

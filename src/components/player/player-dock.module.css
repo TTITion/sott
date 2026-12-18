@@ -1,0 +1,269 @@
+.wrapper {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 45;
+  width: min(740px, calc(100% - 28px));
+  transform: translateX(-50%);
+}
+
+.dock {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--dock-glass-bg);
+  border: 1px solid var(--dock-glass-border);
+  border-radius: 999px;
+  box-shadow: var(--dock-glass-shadow);
+  backdrop-filter: var(--popup-glass-blur);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease;
+}
+
+.left {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  font-size: 19px;
+  color: var(--gold-button-foreground);
+  cursor: pointer;
+  background: var(--gold-button-mid);
+  border: none;
+  border-radius: 50%;
+  transition:
+    transform 160ms ease,
+    filter 160ms ease;
+  place-items: center;
+
+  & svg {
+    display: block;
+  }
+
+  /* BiPlay's triangle is geometrically centred but feels left-heavy; nudge it
+     right so the glyph sits optically in the middle of the circle. */
+  &[aria-pressed='false'] svg {
+    transform: translateX(1px);
+  }
+
+  &:hover,
+  &:focus-visible {
+    filter: brightness(1.1) saturate(1.04);
+    transform: scale(1.06);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+.playEmpty {
+  color: var(--color-foreground-subtler);
+  background: var(--switch-bg);
+  border: 1px solid var(--color-border-strong);
+}
+
+.meta {
+  min-width: 0;
+}
+
+.title {
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sub {
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--color-foreground-subtler);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.right {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+}
+
+.timer {
+  font-size: 12px;
+  color: var(--color-foreground-subtle);
+  white-space: nowrap;
+}
+
+.volume {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 138px;
+  color: var(--color-foreground-subtle);
+
+  & svg {
+    flex: none;
+  }
+}
+
+.mute {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--color-foreground-subtle);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 120ms ease;
+  place-items: center;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-foreground);
+    background: var(--switch-bg);
+    border-color: var(--color-border);
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.muteOn {
+  color: var(--color-amber);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-amber);
+    background: var(--color-amber-soft);
+    border-color: var(--color-amber-border);
+  }
+}
+
+.fader {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  background: transparent;
+  appearance: none;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    background: var(--track-bg);
+    border-radius: 999px;
+  }
+
+  &::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    appearance: none;
+    background: var(--color-foreground);
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+    transition: transform 150ms ease;
+  }
+
+  &:hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &::-moz-range-track {
+    height: 4px;
+    background: var(--track-bg);
+    border-radius: 999px;
+  }
+
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--color-foreground);
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play:hover,
+  .play:focus-visible {
+    transform: none;
+  }
+}
+
+@media (width <= 640px) {
+  .wrapper {
+    bottom: 12px;
+    width: calc(100% - 20px);
+  }
+
+  .dock {
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 22px;
+  }
+
+  .play {
+    width: 36px;
+    height: 36px;
+  }
+
+  .volume {
+    gap: 0;
+    width: auto;
+  }
+
+  /* Keep the mute toggle on small screens; the slider is desktop-only. */
+  .fader {
+    display: none;
+  }
+}

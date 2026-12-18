@@ -3,6 +3,7 @@
   inset: 0;
   z-index: 20;
   background-color: var(--color-backdrop);
+  backdrop-filter: blur(3px);
 }
 
 .modal {
@@ -25,10 +26,11 @@
     padding-top: 44px;
     margin: 0 auto;
     pointer-events: fill;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background: var(--popup-glass-bg);
+    border: 1px solid var(--popup-glass-border);
     border-radius: 22px;
-    box-shadow: var(--shadow-floating);
+    box-shadow: var(--popup-glass-shadow);
+    backdrop-filter: var(--popup-glass-blur);
 
     &.wide {
       width: 95%;

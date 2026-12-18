@@ -1,10 +1,10 @@
 ---
-import About from '@/components/about.astro';
-import { App } from '@/components/app';
-import CategoryIcons from '@/components/categories/category-icons/category-icons';
-import Footer from '@/components/footer.astro';
 import Hero from '@/components/hero.astro';
-import Source from '@/components/source.astro';
+import { SoundLibrary } from '@/components/library/sound-library';
+import { MixerPanel } from '@/components/mixer/mixer-panel';
+import { PlayerDock } from '@/components/player/player-dock';
+import { QuickScenes } from '@/components/scenes/quick-scenes';
+import Topbar from '@/components/topbar/topbar.astro';
 
 import type { Locale } from '@/i18n';
 
@@ -15,11 +15,73 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<main>
-  <Hero locale={locale} />
-  <CategoryIcons client:load locale={locale} />
-  <App client:load locale={locale} />
-  <About locale={locale} />
-  <Source locale={locale} />
+<Topbar locale={locale} />
+
+<main class="views">
+  <section
+    aria-labelledby="tab-overview"
+    class="view-panel"
+    data-tab-panel="overview"
+    id="view-overview"
+    role="tabpanel"
+  >
+    <Hero locale={locale} />
+    <QuickScenes client:load locale={locale} />
+  </section>
+
+  <section
+    aria-labelledby="tab-mixer"
+    class="view-panel"
+    data-tab-panel="mixer"
+    hidden
+    id="view-mixer"
+    role="tabpanel"
+  >
+    <MixerPanel client:load locale={locale} />
+  </section>
+
+  <section
+    aria-labelledby="tab-library"
+    class="view-panel"
+    data-tab-panel="library"
+    hidden
+    id="view-library"
+    role="tabpanel"
+  >
+    <SoundLibrary client:load locale={locale} />
+  </section>
 </main>
-<Footer locale={locale} />
+
+<PlayerDock client:load locale={locale} />
+
+<style>
+  .views {
+    display: block;
+  }
+
+  .view-panel {
+    animation: viewIn 0.28s ease;
+  }
+
+  .view-panel[hidden] {
+    display: none;
+  }
+
+  @keyframes viewIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .view-panel {
+      animation: none;
+    }
+  }
+</style>

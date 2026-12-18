@@ -1,0 +1,48 @@
+.toggle {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  padding: 3px;
+  pointer-events: auto;
+  background: var(--glass-control-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--glass-control-shadow);
+  backdrop-filter: var(--surface-blur);
+}
+
+.button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+  color: var(--color-foreground-subtler);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  place-items: center;
+
+  &:hover {
+    color: var(--color-foreground);
+    background: var(--switch-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.active {
+  color: var(--color-foreground);
+  background: var(--glass-pill-active-bg);
+  border-color: var(--glass-pill-active-border);
+  box-shadow: var(--glass-pill-active-shadow);
+
+  &:hover {
+    background: var(--glass-pill-active-bg);
+  }
+}

@@ -1,151 +1,453 @@
-:root {
-  /* RainZen brand palette */
-  --rz-night: #0a1220;
-  --rz-dusk: #16243a;
+:root,
+:root[data-theme='dark'] {
+  /* RainZen brand palette · Obsidian night */
+  --rz-night: #080b10;
+  --rz-dusk: #0f151e;
   --rz-teal: #407d8c;
-  --rz-gold: #eaa63f;
-  --rz-moon: #fff5e6;
+  --rz-gold: #f5b041;
+  --rz-moon: #f1f5f9;
+  --rz-accent: #38bdf8;
 
   /* Foreground */
-  --color-foreground: var(--rz-moon);
-  --color-foreground-subtle: #b4c0ce;
-  --color-foreground-subtler: #7e90a5;
+  --color-foreground: #f1f5f9;
+  --color-foreground-subtle: #94a3b8;
+  --color-foreground-subtler: #64748b;
 
   /* Backgrounds and surfaces */
   --color-background: var(--rz-night);
   --color-surface: var(--rz-dusk);
-  --color-surface-hover: #1b2d47;
-  --color-surface-active: #233a58;
-  --color-selected-surface: #1a2c46;
-  --color-selected-border: rgb(234 166 63 / 62%);
-  --color-card-hover: #182942;
+  --color-surface-hover: #16202c;
+  --color-surface-active: #1d2a3a;
+  --color-surface-elevated: rgb(21 29 41 / 92%);
+  --surface-glass:
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 8%) 0%,
+      rgb(255 255 255 / 2.5%) 40%,
+      transparent 72%
+    ),
+    rgb(15 22 32 / 56%);
+  --surface-glass-hover:
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 11%) 0%,
+      rgb(255 255 255 / 3.5%) 40%,
+      transparent 72%
+    ),
+    rgb(19 28 40 / 68%);
+  --color-selected-surface: #101a26;
+  --color-selected-border: rgb(56 189 248 / 45%);
+  --color-card-hover: #131d29;
+
+  /* Page canvas: grid lines and ambient glows */
+  --page-grid-line: rgb(148 163 184 / 6%);
+  --page-glow-1: rgb(56 189 248 / 11%);
+  --page-glow-2: rgb(245 158 11 / 8%);
+
+  /* Controls */
+  --switch-bg: rgb(255 255 255 / 6%);
+  --track-bg: rgb(255 255 255 / 10%);
+  --surface-blur: blur(24px) saturate(165%);
+  --topbar-bg: linear-gradient(
+    180deg,
+    rgb(12 17 25 / 76%) 0%,
+    rgb(8 11 16 / 62%) 100%
+  );
 
   /* Borders and focus */
-  --color-border: #21334c;
-  --color-border-strong: #304867;
-  --color-focus: var(--rz-gold);
+  --color-border: rgb(255 255 255 / 10%);
+  --color-border-strong: rgb(255 255 255 / 18%);
+  --color-focus: var(--rz-accent);
+
+  /* Semantics: sky accent, warm amber, teal success */
+  --color-accent: var(--rz-accent);
+  --color-accent-soft: rgb(56 189 248 / 12%);
+  --color-accent-border: rgb(56 189 248 / 28%);
+  --color-amber: var(--rz-gold);
+  --color-amber-soft: rgb(245 176 65 / 14%);
+  --color-amber-border: rgb(245 176 65 / 30%);
+  --color-teal: var(--rz-accent);
+  --color-gold: var(--rz-gold);
+  --color-positive: #2dd4bf;
+  --color-positive-soft: rgb(45 212 191 / 22%);
+  --color-danger: #f87171;
 
   /* Overlays and media */
-  --color-backdrop: rgb(4 9 17 / 74%);
-  --color-on-image: var(--rz-moon);
-  --color-on-image-subtle: rgb(255 245 230 / 78%);
-  --color-image-overlay: rgb(10 18 32 / 55%);
-  --color-image-surface: rgb(10 18 32 / 46%);
-  --color-image-border: rgb(255 245 230 / 22%);
-  --shadow-floating: 0 22px 60px rgb(0 0 0 / 48%);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 26%);
-  --shadow-card-hover: 0 14px 36px rgb(0 0 0 / 36%);
+  --color-backdrop: rgb(2 5 9 / 72%);
+  --color-on-image: #f1f5f9;
+  --color-on-image-subtle: rgb(241 245 249 / 78%);
+  --color-image-overlay: rgb(8 11 16 / 55%);
+  --color-image-surface: rgb(8 11 16 / 56%);
+  --color-image-border: rgb(255 255 255 / 14%);
+  --hero-scrim: linear-gradient(
+    180deg,
+    rgb(4 8 12 / 22%) 0%,
+    rgb(4 8 12 / 2%) 45%,
+    rgb(4 8 12 / 74%) 100%
+  );
 
-  /* Primary actions and selected indicators */
-  --color-inverted-background: var(--rz-gold);
-  --color-inverted-background-hover: #f4b860;
-  --color-inverted-foreground: #0a1220;
+  --shadow-floating:
+    inset 0 1px 0 rgb(255 255 255 / 11%), 0 24px 60px rgb(0 0 0 / 56%),
+    0 6px 18px rgb(0 0 0 / 32%);
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 9%), 0 10px 28px rgb(0 0 0 / 30%);
+  --shadow-card-hover:
+    inset 0 1px 0 rgb(255 255 255 / 12%), 0 18px 42px rgb(0 0 0 / 42%);
 
-  /* Button materials: lantern gold, rain-night glass, water-ripple teal */
-  --gold-button-top: #f8cc7b;
-  --gold-button-mid: #eaa63f;
-  --gold-button-bottom: #d58c27;
-  --gold-button-border: rgb(255 232 188 / 85%);
-  --gold-button-foreground: #241506;
-  --gold-button-text-shadow: 0 1px 0 rgb(255 243 214 / 32%);
+  /* Primary actions: solid zen amber */
+  --color-inverted-background: var(--color-amber);
+  --color-inverted-background-hover: #ffbe57;
+  --color-inverted-foreground: #111318;
+
+  --gold-button-top: #d7a24b;
+  --gold-button-mid: #be8a3d;
+  --gold-button-bottom: #9e722c;
+  --gold-button-border: rgb(255 228 184 / 22%);
+  --gold-button-foreground: #111318;
+  --gold-button-icon: #e6b25c;
+  --gold-button-text-shadow: none;
   --gold-button-highlight:
-    inset 0 1px 0 rgb(255 250 236 / 72%), inset 0 -2px 4px rgb(115 64 8 / 28%);
+    inset 0 1px 0 rgb(255 236 206 / 32%), inset 0 -3px 8px rgb(58 34 4 / 36%);
   --gold-button-shadow:
-    0 8px 22px rgb(234 166 63 / 28%), 0 2px 4px rgb(0 0 0 / 28%);
+    0 12px 28px rgb(104 70 20 / 28%), 0 2px 4px rgb(0 0 0 / 30%);
 
-  --glass-foreground: #fff5e6;
+  /* Secondary controls: glass on the night surface */
+  --glass-foreground: #e2e8f0;
   --glass-foreground-hover: #ffffff;
-  --glass-text-shadow: 0 1px 2px rgb(4 10 18 / 36%);
-  --glass-background: rgb(32 58 82 / 44%);
-  --glass-background-hover: rgb(38 70 96 / 58%);
-  --glass-border: rgb(255 245 230 / 16%);
-  --glass-border-hover: rgb(234 166 63 / 42%);
+  --glass-text-shadow: none;
+  --glass-background: rgb(21 29 41 / 72%);
+  --glass-background-hover: rgb(27 37 52 / 88%);
+  --glass-border: rgb(255 255 255 / 12%);
+  --glass-border-hover: rgb(56 189 248 / 42%);
   --glass-highlight:
-    inset 0 1px 0 rgb(255 245 230 / 26%), inset 0 -1px 0 rgb(64 125 140 / 22%);
+    inset 0 1px 0 rgb(255 255 255 / 10%), inset 0 -1px 0 rgb(0 0 0 / 22%);
   --glass-sheen: linear-gradient(
     180deg,
-    rgb(255 245 230 / 8%) 0%,
-    transparent 46%,
-    rgb(64 125 140 / 10%) 100%
+    rgb(255 255 255 / 6%) 0%,
+    transparent 48%,
+    rgb(56 189 248 / 5%) 100%
   );
-  --glass-shadow: 0 8px 24px rgb(0 0 0 / 34%);
-  --glass-blur: blur(18px) saturate(150%);
+  --glass-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+  --glass-blur: blur(24px) saturate(170%);
 
-  --ripple-button-background: rgb(64 125 140 / 16%);
-  --ripple-button-background-hover: rgb(72 143 160 / 28%);
-  --ripple-button-border: rgb(137 207 220 / 50%);
-  --ripple-button-border-hover: rgb(160 225 236 / 78%);
-  --ripple-button-foreground: #eef9fb;
+  /* Frosted glass system: cards, controls, pills and tiles */
+  --glass-top-line: rgb(255 255 255 / 12%);
+  --glass-control-bg:
+    linear-gradient(
+      160deg,
+      rgb(255 255 255 / 9%) 0%,
+      rgb(255 255 255 / 2%) 55%,
+      transparent 100%
+    ),
+    rgb(18 26 38 / 48%);
+  --glass-control-bg-hover:
+    linear-gradient(
+      160deg,
+      rgb(255 255 255 / 13%) 0%,
+      rgb(255 255 255 / 3%) 55%,
+      transparent 100%
+    ),
+    rgb(22 32 46 / 64%);
+  --glass-control-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 13%), 0 4px 14px rgb(0 0 0 / 24%);
+  --glass-control-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 17%), 0 8px 20px rgb(0 0 0 / 32%);
+  --glass-tile-bg:
+    linear-gradient(
+      160deg,
+      rgb(255 255 255 / 6%) 0%,
+      rgb(255 255 255 / 1.5%) 60%,
+      transparent 100%
+    ),
+    rgb(255 255 255 / 3%);
+  --glass-tile-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 8%), 0 4px 12px rgb(0 0 0 / 14%);
+  --glass-pill-active-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 15%) 0%,
+      rgb(255 255 255 / 5%) 100%
+    ),
+    rgb(22 32 46 / 68%);
+  --glass-pill-active-border: rgb(255 255 255 / 15%);
+  --glass-pill-active-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 17%), 0 2px 10px rgb(0 0 0 / 26%);
+
+  /* Hero ambient wash sampled from the artwork + display-title ink */
+  --hero-ambient-opacity: 0.68;
+  --hero-ambient-filter: blur(58px) saturate(1.4) brightness(0.96);
+  --hero-title-color: #9db1c9;
+  --hero-title-shadow: 0 10px 28px rgb(0 0 0 / 26%);
+  --hero-art-shadow: 0 26px 64px rgb(0 0 0 / 50%);
+
+  /* Popup panels (menu, modals, pickers): frosted glass */
+  --popup-glass-bg:
+    radial-gradient(
+      120% 80% at 100% 0%,
+      rgb(56 189 248 / 14%) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 11%) 0%,
+      rgb(255 255 255 / 3%) 36%,
+      transparent 62%
+    ),
+    rgb(13 19 28 / 62%);
+  --popup-glass-border: rgb(255 255 255 / 15%);
+  --popup-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 15%);
+  --popup-glass-shadow:
+    var(--popup-glass-highlight), 0 0 0 1px rgb(0 0 0 / 22%),
+    0 24px 60px rgb(0 0 0 / 55%), 0 6px 18px rgb(0 0 0 / 32%);
+
+  /* Bottom player dock: deeper ink glass than other popups */
+  --dock-glass-bg:
+    radial-gradient(
+      130% 220% at 50% 0%,
+      rgb(56 189 248 / 6%) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      170deg,
+      rgb(255 255 255 / 6%) 0%,
+      rgb(255 255 255 / 1.5%) 42%,
+      transparent 72%
+    ),
+    rgb(6 10 16 / 82%);
+  --dock-glass-border: rgb(255 255 255 / 10%);
+  --dock-glass-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 9%), 0 0 0 1px rgb(0 0 0 / 26%),
+    0 22px 52px rgb(0 0 0 / 58%), 0 4px 14px rgb(0 0 0 / 34%);
+  --popup-glass-blur: blur(30px) saturate(180%);
+
+  /* Tertiary capsules: sky-tinted glass */
+  --ripple-button-background: rgb(56 189 248 / 10%);
+  --ripple-button-background-hover: rgb(56 189 248 / 18%);
+  --ripple-button-border: rgb(56 189 248 / 28%);
+  --ripple-button-border-hover: rgb(56 189 248 / 52%);
+  --ripple-button-foreground: #e0f2fe;
   --ripple-button-foreground-hover: #ffffff;
-  --ripple-button-icon: #93d4df;
+  --ripple-button-icon: var(--rz-accent);
   --ripple-button-shadow:
-    inset 0 1px 0 rgb(190 238 246 / 24%), 0 8px 22px rgb(0 0 0 / 28%);
-
-  /* Supporting accents */
-  --color-teal: var(--rz-teal);
-  --color-gold: var(--rz-gold);
-  --color-positive: #63bfb0;
-  --color-danger: #d98c5f;
+    inset 0 1px 0 rgb(125 211 252 / 14%), 0 8px 22px rgb(0 0 0 / 26%);
 }
 
 :root[data-theme='light'] {
-  /* Warm rice-paper counterpart for users who prefer a light workspace */
-  --color-foreground: #16243a;
-  --color-foreground-subtle: #506379;
-  --color-foreground-subtler: #7a8a9b;
+  /* RainZen brand palette · Alabaster dawn */
+  --rz-night: #f3f5f8;
+  --rz-dusk: #ffffff;
+  --rz-teal: #0284c7;
+  --rz-gold: #d97706;
+  --rz-moon: #0f172a;
+  --rz-accent: #0284c7;
 
-  --color-background: #f5efe2;
-  --color-surface: #fdf8ee;
-  --color-surface-hover: #f2e7d4;
-  --color-surface-active: #e9dcc5;
-  --color-selected-surface: #f8eddb;
-  --color-selected-border: #c98a2e;
-  --color-card-hover: #fffaf1;
+  /* Foreground */
+  --color-foreground: #0f172a;
+  --color-foreground-subtle: #475569;
+  --color-foreground-subtler: #64748b;
 
-  --color-border: #e2d5bf;
-  --color-border-strong: #ccb898;
-  --color-focus: #a86712;
+  /* Backgrounds and surfaces */
+  --color-background: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-surface-hover: #eef2f7;
+  --color-surface-active: #e3eaf3;
+  --color-surface-elevated: rgb(255 255 255 / 94%);
+  --surface-glass:
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 82%) 0%,
+      rgb(255 255 255 / 56%) 46%,
+      rgb(248 250 252 / 50%) 100%
+    ),
+    rgb(255 255 255 / 54%);
+  --surface-glass-hover:
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 94%) 0%,
+      rgb(255 255 255 / 70%) 46%,
+      rgb(248 250 252 / 62%) 100%
+    ),
+    rgb(255 255 255 / 66%);
+  --color-selected-surface: #ffffff;
+  --color-selected-border: rgb(2 132 199 / 40%);
+  --color-card-hover: #f8fafc;
 
-  --color-backdrop: rgb(10 18 32 / 38%);
-  --color-inverted-background: var(--rz-gold);
-  --color-inverted-background-hover: #f4b860;
-  --color-inverted-foreground: #0a1220;
+  /* Page canvas: grid lines and ambient glows */
+  --page-grid-line: rgb(15 23 42 / 5%);
+  --page-glow-1: rgb(2 132 199 / 9%);
+  --page-glow-2: rgb(217 119 6 / 6%);
 
+  /* Controls */
+  --switch-bg: rgb(15 23 42 / 5%);
+  --track-bg: rgb(15 23 42 / 10%);
+  --surface-blur: blur(24px) saturate(180%);
+  --topbar-bg: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 80%) 0%,
+    rgb(243 245 248 / 66%) 100%
+  );
+
+  /* Borders and focus */
+  --color-border: rgb(15 23 42 / 8%);
+  --color-border-strong: rgb(15 23 42 / 16%);
+  --color-focus: #0284c7;
+
+  /* Semantics: sky accent, warm amber, teal success */
+  --color-accent: #0284c7;
+  --color-accent-soft: rgb(2 132 199 / 9%);
+  --color-accent-border: rgb(2 132 199 / 24%);
+  --color-amber: #d97706;
+  --color-amber-soft: rgb(217 119 6 / 10%);
+  --color-amber-border: rgb(217 119 6 / 26%);
+  --color-teal: #0284c7;
+  --color-gold: #d97706;
+  --color-positive: #0d9488;
+  --color-positive-soft: rgb(13 148 136 / 18%);
+  --color-danger: #dc2626;
+
+  /* Overlays and media */
+  --color-backdrop: rgb(15 23 42 / 38%);
+  --color-on-image: #f1f5f9;
+  --color-on-image-subtle: rgb(241 245 249 / 78%);
+  --color-image-overlay: rgb(8 11 16 / 55%);
+  --color-image-surface: rgb(8 11 16 / 56%);
+  --color-image-border: rgb(255 255 255 / 14%);
+  --hero-scrim: linear-gradient(
+    180deg,
+    rgb(4 8 12 / 22%) 0%,
+    rgb(4 8 12 / 2%) 45%,
+    rgb(4 8 12 / 74%) 100%
+  );
+
+  --shadow-floating:
+    inset 0 1px 0 rgb(255 255 255 / 92%), 0 24px 58px rgb(15 23 42 / 18%),
+    0 4px 14px rgb(15 23 42 / 8%);
+  --shadow-card:
+    inset 0 1px 0 rgb(255 255 255 / 92%), 0 8px 24px rgb(15 23 42 / 8%);
+  --shadow-card-hover:
+    inset 0 1px 0 rgb(255 255 255 / 95%), 0 16px 36px rgb(15 23 42 / 13%);
+
+  /* Primary actions: solid zen amber */
+  --color-inverted-background: var(--color-amber);
+  --color-inverted-background-hover: #ea8a10;
+  --color-inverted-foreground: #ffffff;
+
+  --gold-button-top: #ee8a12;
+  --gold-button-mid: var(--color-amber);
+  --gold-button-bottom: #c56a05;
+  --gold-button-border: rgb(255 255 255 / 28%);
+  --gold-button-foreground: #ffffff;
+  --gold-button-icon: #d97706;
+  --gold-button-text-shadow: none;
+  --gold-button-highlight:
+    inset 0 1px 0 rgb(255 255 255 / 32%), inset 0 -2px 5px rgb(120 60 2 / 22%);
   --gold-button-shadow:
-    0 8px 20px rgb(201 138 46 / 22%), 0 1px 2px rgb(22 36 58 / 12%);
+    0 10px 24px rgb(217 119 6 / 24%), 0 2px 4px rgb(15 23 42 / 10%);
 
-  --glass-foreground: #16243a;
-  --glass-foreground-hover: #0a1220;
+  /* Secondary controls: frosted white glass */
+  --glass-foreground: #0f172a;
+  --glass-foreground-hover: #020617;
   --glass-text-shadow: none;
-  --glass-background: rgb(253 248 238 / 58%);
-  --glass-background-hover: rgb(255 250 241 / 78%);
-  --glass-border: rgb(22 36 58 / 13%);
-  --glass-border-hover: rgb(201 138 46 / 42%);
+  --glass-background: rgb(255 255 255 / 78%);
+  --glass-background-hover: rgb(255 255 255 / 94%);
+  --glass-border: rgb(15 23 42 / 10%);
+  --glass-border-hover: rgb(2 132 199 / 40%);
   --glass-highlight:
-    inset 0 1px 0 rgb(255 255 255 / 82%), inset 0 -1px 0 rgb(64 125 140 / 12%);
+    inset 0 1px 0 rgb(255 255 255 / 80%), inset 0 -1px 0 rgb(15 23 42 / 4%);
   --glass-sheen: linear-gradient(
     180deg,
-    rgb(255 255 255 / 24%) 0%,
-    transparent 46%,
-    rgb(64 125 140 / 6%) 100%
+    rgb(255 255 255 / 70%) 0%,
+    transparent 50%,
+    rgb(2 132 199 / 4%) 100%
   );
-  --glass-shadow: 0 8px 22px rgb(22 36 58 / 12%);
-  --glass-blur: blur(16px) saturate(145%);
+  --glass-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+  --glass-blur: blur(24px) saturate(180%);
 
-  --ripple-button-background: rgb(64 125 140 / 10%);
-  --ripple-button-background-hover: rgb(64 125 140 / 20%);
-  --ripple-button-border: rgb(64 125 140 / 46%);
-  --ripple-button-border-hover: rgb(64 125 140 / 70%);
-  --ripple-button-foreground: #1c4a56;
-  --ripple-button-foreground-hover: #12343d;
-  --ripple-button-icon: #2f7484;
+  /* Frosted glass system: cards, controls, pills and tiles */
+  --glass-top-line: rgb(255 255 255 / 92%);
+  --glass-control-bg:
+    linear-gradient(
+      160deg,
+      rgb(255 255 255 / 92%) 0%,
+      rgb(255 255 255 / 62%) 55%,
+      rgb(248 250 252 / 52%) 100%
+    ),
+    rgb(255 255 255 / 58%);
+  --glass-control-bg-hover:
+    linear-gradient(
+      160deg,
+      rgb(255 255 255 / 98%) 0%,
+      rgb(255 255 255 / 76%) 55%,
+      rgb(248 250 252 / 64%) 100%
+    ),
+    rgb(255 255 255 / 72%);
+  --glass-control-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 95%), 0 4px 14px rgb(15 23 42 / 8%);
+  --glass-control-shadow-hover:
+    inset 0 1px 0 rgb(255 255 255 / 98%), 0 8px 20px rgb(15 23 42 / 12%);
+  --glass-tile-bg:
+    linear-gradient(
+      160deg,
+      rgb(255 255 255 / 78%) 0%,
+      rgb(255 255 255 / 42%) 60%,
+      rgb(248 250 252 / 36%) 100%
+    ),
+    rgb(255 255 255 / 36%);
+  --glass-tile-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 90%), 0 4px 12px rgb(15 23 42 / 6%);
+  --glass-pill-active-bg:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 98%) 0%,
+      rgb(255 255 255 / 80%) 100%
+    ),
+    rgb(255 255 255 / 78%);
+  --glass-pill-active-border: rgb(255 255 255 / 90%);
+  --glass-pill-active-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 98%), 0 2px 10px rgb(15 23 42 / 12%),
+    0 0 0 1px rgb(15 23 42 / 5%);
+
+  /* Hero ambient wash sampled from the artwork + display-title ink */
+  --hero-ambient-opacity: 0.44;
+  --hero-ambient-filter: blur(58px) saturate(1.2) brightness(1.04);
+  --hero-title-color: #566f8e;
+  --hero-title-shadow: 0 8px 22px rgb(15 23 42 / 10%);
+  --hero-art-shadow: 0 24px 56px rgb(15 23 42 / 20%);
+
+  /* Popup panels (menu, modals, pickers): frosted glass */
+  --popup-glass-bg:
+    radial-gradient(
+      120% 80% at 100% 0%,
+      rgb(125 211 252 / 26%) 0%,
+      transparent 56%
+    ),
+    linear-gradient(
+      155deg,
+      rgb(255 255 255 / 90%) 0%,
+      rgb(255 255 255 / 62%) 44%,
+      rgb(240 249 255 / 52%) 100%
+    ),
+    rgb(255 255 255 / 56%);
+  --popup-glass-border: rgb(255 255 255 / 74%);
+  --popup-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 95%);
+  --popup-glass-shadow:
+    var(--popup-glass-highlight), 0 0 0 1px rgb(15 23 42 / 7%),
+    0 26px 64px rgb(15 23 42 / 20%), 0 8px 20px rgb(15 23 42 / 8%);
+
+  /* Bottom player dock: same frosted glass as popups in the light theme */
+  --dock-glass-bg: var(--popup-glass-bg);
+  --dock-glass-border: var(--popup-glass-border);
+  --dock-glass-shadow: var(--popup-glass-shadow);
+  --popup-glass-blur: blur(30px) saturate(190%);
+
+  /* Tertiary capsules: sky-tinted glass */
+  --ripple-button-background: rgb(2 132 199 / 8%);
+  --ripple-button-background-hover: rgb(2 132 199 / 14%);
+  --ripple-button-border: rgb(2 132 199 / 24%);
+  --ripple-button-border-hover: rgb(2 132 199 / 48%);
+  --ripple-button-foreground: #075985;
+  --ripple-button-foreground-hover: #0c4a6e;
+  --ripple-button-icon: #0284c7;
   --ripple-button-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 60%), 0 6px 16px rgb(22 36 58 / 10%);
-
-  --color-positive: #1f7a6c;
-  --color-danger: #b95932;
-
-  --shadow-floating: 0 16px 42px rgb(22 36 58 / 16%);
-  --shadow-card: 0 1px 2px rgb(22 36 58 / 6%);
-  --shadow-card-hover: 0 10px 26px rgb(22 36 58 / 12%);
+    inset 0 1px 0 rgb(255 255 255 / 60%), 0 6px 16px rgb(15 23 42 / 8%);
 }

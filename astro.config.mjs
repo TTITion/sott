@@ -53,6 +53,7 @@ function webkitBackdropFilter() {
 export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  devToolbar: { enabled: false },
   fonts: [
     {
       cssVariable: '--font-inter',
@@ -70,13 +71,21 @@ export default defineConfig({
       subsets: ['latin'],
       weights: [500, 600, 700],
     },
+    {
+      cssVariable: '--font-jetbrains-mono',
+      name: 'JetBrains Mono',
+      provider: fontProviders.google(),
+      styles: ['normal'],
+      subsets: ['latin'],
+      weights: [400, 500],
+    },
   ],
   integrations: [
     react(),
     webkitBackdropFilter(),
     AstroPWAIntegration({
       manifest: {
-        background_color: '#0a1220',
+        background_color: '#080b10',
         description: 'Natural rain sounds for sleep, meditation and calm.',
         lang: 'zh-CN',
         display: 'standalone',
@@ -92,7 +101,7 @@ export default defineConfig({
         scope: '/',
         short_name: 'RainZen',
         start_url: '/',
-        theme_color: '#0a1220',
+        theme_color: '#080b10',
       },
       maximumFileSizeToCacheInBytes: Number.MAX_SAFE_INTEGER,
       registerType: 'prompt',

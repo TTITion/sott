@@ -10,7 +10,9 @@
 
 Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base project) · [wheesys/moodist](https://github.com/wheesys/moodist) (reference fork).
 
-RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **listen to the rain, return to stillness**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity, full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and visual guidelines are original brand assets included in `brand/`.
+RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity (since v0.2.0: dual-theme frosted glass UI, edgeless hero artwork, live FFT spectrum), full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and visual guidelines are original brand assets included in `brand/`.
+
+> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the v0.2.0 architecture, design tokens, scene media/copy linkage, testing and release workflow (Chinese).
 
 ## Visual identity
 
@@ -24,16 +26,17 @@ The RainZen visual system follows the brand guidelines in `brand/rainzen-brand-g
 | Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
 | Moon White | `#FFF5E6` | Primary text and light edges |
 
-Dark night mode is the default theme. A warm rice-paper light theme is still available from the theme menu. The hero illustration, app icon, PWA icons, Open Graph image and responsive WebP variants are generated from the source artwork in `brand/` with `pnpm brand:assets`.
+Dark night mode (Obsidian) is the default theme; the Alabaster light theme is available from the theme switch. The edgeless hero artwork, app icon, PWA icons, Open Graph image and responsive WebP variants are generated with `pnpm brand:assets`: icons come from `brand/rainzen-icon.jpg` and hero art from the text-free master `assets/hero-rainzen-master.webp`.
 
 ## Features
 
-- **84 curated ambient sounds** across 8 categories, layerable into your own soundscapes, plus four RainZen starter scenes: Bamboo drizzle, Courtyard water basin, Rain on the eaves, and Rain on the night breeze.
+- **84 curated ambient sounds** across 8 categories to browse in the Library and layer freely in the Mixer, plus 6 multi-element presets (Rainy Night Study, City Rain, Night Train, Temple Rain, Creek Campfire, Forest Dawn) and 8 adjustable classic scenes (4 nature, 4 everyday places).
 - **Complete bilingual UI** — Simplified Chinese (`/`, the default) and English (`/en`, with `/zh` kept as a Chinese alias). Root `/` follows the browser language to `/en` when English is preferred, including every modal, tooltip, error message, and sound name.
 - **Local-first presets** stored in your browser, with automatic migration from the original Moodist preset format.
 - **Optional cloud mixes** — register an account to save, rename, play, and delete mixes in a small SQLite database on your own server, then pick them up on any device. Guest mode needs no account.
 - **Shareable mixes** via URL, compatible with legacy Moodist `?share=` links.
-- **Focus tools** — Pomodoro, Flowmodoro, countdown timer, sleep timer, breathing exercise, todo list, and notepad.
+- **Mixer side widgets** — breathing guide, sleep timer, flow timer, notepad and todo list (drag to reorder, swap, reset; the duplicate Pomodoro was removed). Countdown / Flowmodoro / notepad / todo / breathing modals remain in the menu.
+- **Scene-linked hero media & copy (foundation)** — artwork, ambient wash, title and intro are resolved through the `scene-images.ts` / `scene-content.ts` registries and cross-fade when the preset or scene changes; per-scene assets will be added later.
 - **Generators & players** — binaural beats, isochronic tones, music radio (Radio Browser), and Lofi YouTube player.
 - **PWA** with offline caching for the app and sound library, plus dark/light/system themes.
 - **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.

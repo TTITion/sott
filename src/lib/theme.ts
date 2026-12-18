@@ -31,7 +31,7 @@ export function applyTheme(theme: Theme) {
   );
   themeColor?.setAttribute(
     'content',
-    resolvedTheme === 'dark' ? '#0a1220' : '#f5efe2',
+    resolvedTheme === 'dark' ? '#080b10' : '#f3f5f8',
   );
 
   window.dispatchEvent(new CustomEvent('themechange'));

@@ -3,28 +3,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 45px;
-  height: 45px;
-  font-size: var(--font-base);
-  color: var(--glass-foreground);
-  text-shadow: var(--glass-text-shadow);
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+  color: var(--color-foreground-subtle);
   pointer-events: auto;
   cursor: pointer;
-  background-color: var(--glass-background);
-  background-image: var(--glass-sheen);
-  border: 1px solid var(--glass-border);
+  background: var(--glass-control-bg);
+  border: 1px solid var(--color-border);
   border-radius: 50%;
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-control-shadow);
+  backdrop-filter: var(--surface-blur);
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease;
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 
   &:hover,
   &:focus-visible {
-    color: var(--glass-foreground-hover);
-    background-color: var(--glass-background-hover);
-    border-color: var(--glass-border-hover);
+    color: var(--color-foreground);
+    background: var(--glass-control-bg-hover);
+    border-color: var(--color-accent-border);
+    box-shadow: var(--glass-control-shadow-hover);
   }
 
   &:focus-visible {
@@ -35,12 +36,12 @@
 
 .dot {
   position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 8px;
-  height: 8px;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
   background-color: var(--color-positive);
-  border: 1.5px solid var(--color-surface);
+  border: 1.5px solid var(--color-background);
   border-radius: 50%;
 }
 

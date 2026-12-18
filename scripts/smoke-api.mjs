@@ -95,7 +95,7 @@ const pageZh = await request('/');
 check(
   pageZh.response.status === 200 &&
     pageZh.text.includes('<html lang="zh-CN"') &&
-    pageZh.text.includes('竹林听雨'),
+    pageZh.text.includes('RainZen 听雨'),
   'Chinese default page is prerendered at / with lang="zh-CN"',
 );
 

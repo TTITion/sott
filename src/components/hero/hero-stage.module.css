@@ -1,0 +1,91 @@
+.monitor {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 10;
+}
+
+.layer {
+  /* Edgeless artwork: the picture dissolves into the page along every edge
+     (mask compositing = intersection of the horizontal and vertical fades). */
+  --edge-mask:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgb(0 0 0 / 18%) 3%,
+      rgb(0 0 0 / 68%) 7%,
+      #000 12%,
+      #000 88%,
+      rgb(0 0 0 / 68%) 93%,
+      rgb(0 0 0 / 18%) 97%,
+      transparent 100%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgb(0 0 0 / 20%) 4%,
+      rgb(0 0 0 / 72%) 9%,
+      #000 15%,
+      #000 88%,
+      rgb(0 0 0 / 70%) 93%,
+      rgb(0 0 0 / 20%) 97%,
+      transparent 100%
+    );
+
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  -webkit-mask-image: var(--edge-mask);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--edge-mask);
+  mask-composite: intersect;
+
+  & img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition:
+      transform 0.6s ease,
+      filter 0.4s ease;
+  }
+}
+
+.current {
+  z-index: 1;
+  animation: artIn 900ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.previous {
+  z-index: 0;
+}
+
+.monitor:hover .current img {
+  transform: scale(1.025);
+}
+
+@keyframes artIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current {
+    animation: none;
+  }
+
+  .layer img {
+    transition: none;
+  }
+
+  .monitor:hover .current img {
+    transform: none;
+  }
+}

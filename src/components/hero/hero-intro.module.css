@@ -1,0 +1,105 @@
+.intro {
+  display: contents;
+}
+
+.titleRow {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+
+/* Display title in the original grotesk face, set in one solid slate-blue
+   ink (contrast tuned per theme) without gradients. */
+.title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--hero-title-color);
+  filter: drop-shadow(var(--hero-title-shadow));
+  text-wrap: balance;
+  animation: copyIn 480ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.line {
+  display: block;
+}
+
+.lineShift {
+  padding-left: 1.05em;
+}
+
+.desc {
+  max-width: 440px;
+  margin-top: 22px;
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--color-foreground-subtle);
+  animation: copyIn 520ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes copyIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* English title is wider than four CJK glyphs: keep it on two lines. */
+:global(html[lang='en']) .title {
+  font-size: clamp(2.3rem, 3.65vw, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+:global(html[lang='en']) .lineShift {
+  padding-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .desc {
+    animation: none;
+  }
+}
+
+@media (width <= 960px) {
+  .desc {
+    max-width: 560px;
+  }
+}
+
+@media (width <= 600px) {
+  .title {
+    font-size: clamp(2.05rem, 9.4vw, 2.6rem);
+  }
+
+  .lineShift {
+    padding-left: 0.9em;
+  }
+
+  .desc {
+    margin-top: 16px;
+    font-size: var(--font-sm);
+    line-height: 1.72;
+  }
+}
+
+@media (width <= 600px) {
+  :global(html[lang='en']) .title {
+    font-size: clamp(1.85rem, 7.9vw, 2.2rem);
+  }
+
+  :global(html[lang='en']) .lineShift {
+    padding-left: 0;
+  }
+}

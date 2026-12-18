@@ -1,0 +1,330 @@
+---
+import { TopbarActions } from './topbar-actions';
+
+import { type Locale, t } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const tabs = [
+  { id: 'overview', label: t(locale, 'nav.overview') },
+  { id: 'mixer', label: t(locale, 'nav.mixer') },
+  { id: 'library', label: t(locale, 'nav.library') },
+];
+---
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button
+      aria-label={`${t(locale, 'brand.nameZh')} · ${t(locale, 'nav.overview')}`}
+      class="brand"
+      id="brandHome"
+      type="button"
+    >
+      <span aria-hidden="true" class="brand-mark">
+        <img
+          alt=""
+          decoding="async"
+          height="34"
+          src="/brand/rainzen-logo.svg"
+          width="34"
+        />
+      </span>
+      <span class="brand-text">
+        <span class="brand-title">{t(locale, 'brand.nameZh')}</span>
+        <span class="brand-sub mono">{t(locale, 'brand.name')}</span>
+      </span>
+    </button>
+
+    <nav
+      aria-label={t(locale, 'nav.tabsAria')}
+      class="nav-tabs"
+      role="tablist"
+    >
+      {
+        tabs.map((tab, index) => (
+          <button
+            aria-controls={`view-${tab.id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            class:list={['nav-tab', { active: index === 0 }]}
+            data-tab={tab.id}
+            id={`tab-${tab.id}`}
+            role="tab"
+            tabindex={index === 0 ? 0 : -1}
+            type="button"
+          >
+            {tab.label}
+          </button>
+        ))
+      }
+    </nav>
+
+    <div class="topbar-right">
+      <TopbarActions client:load locale={locale} />
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initialTabFromHash, isTabId, switchTab } from '@/lib/tabs';
+
+  const tabs = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.nav-tab[data-tab]'),
+  );
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.tab;
+      if (isTabId(id)) switchTab(id);
+    });
+
+    tab.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+
+      event.preventDefault();
+
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(index + direction + tabs.length) % tabs.length];
+      const id = next.dataset.tab;
+
+      if (isTabId(id)) {
+        switchTab(id);
+        next.focus();
+      }
+    });
+  });
+
+  document.getElementById('brandHome')?.addEventListener('click', () => {
+    switchTab('overview');
+  });
+
+  switchTab(initialTabFromHash(), { scroll: false });
+</script>
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--topbar-bg);
+    border-bottom: 1px solid var(--color-border);
+    backdrop-filter: var(--glass-blur);
+    transition:
+      background-color 350ms ease,
+      border-color 350ms ease;
+  }
+
+  .topbar-inner {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    width: 90%;
+    max-width: 1180px;
+    padding: 12px 0;
+    margin: 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    flex: none;
+    gap: 10px;
+    align-items: center;
+    padding: 0;
+    color: var(--color-foreground);
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: 10px;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 4px;
+    }
+  }
+
+  .brand-mark {
+    display: grid;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 9px;
+    box-shadow:
+      0 0 0 1px var(--color-border),
+      0 4px 12px rgb(0 0 0 / 16%);
+    place-items: center;
+
+    & img {
+      display: block;
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .brand-title {
+    padding-left: 0em;
+    font-family: var(--font-heading);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+
+  .brand-sub {
+    padding-left: 0.16em;
+    margin-top: 3px;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--color-foreground-subtler);
+    text-transform: uppercase;
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+    padding: 4px;
+    margin: 0 auto;
+    overflow-x: auto;
+    background: var(--glass-control-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    box-shadow: var(--glass-control-shadow);
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .nav-tab {
+    padding: 6px 14px;
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-foreground-subtle);
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--color-foreground);
+      background: var(--switch-bg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    &.active {
+      color: var(--color-foreground);
+      background: var(--glass-pill-active-bg);
+      border-color: var(--glass-pill-active-border);
+      box-shadow: var(--glass-pill-active-shadow);
+    }
+  }
+
+  .topbar-right {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  @media (width <= 640px) {
+    .topbar-inner {
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .brand-title {
+      font-size: 13px;
+    }
+
+    .brand-sub {
+      font-size: 9px;
+    }
+
+    .nav-tab {
+      padding: 5px 12px;
+      font-size: 12.5px;
+    }
+  }
+
+  /* Tablet and below: the live readouts no longer fit beside the tabs, so
+     they drop onto their own centred row under the brand/tabs/actions bar. */
+  @media (width <= 960px) {
+    .topbar-inner {
+      display: grid;
+      grid-template-areas:
+        'brand tabs right'
+        'live live live';
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      row-gap: 8px;
+    }
+
+    .brand {
+      grid-area: brand;
+    }
+
+    .nav-tabs {
+      grid-area: tabs;
+      justify-self: center;
+    }
+
+    .topbar-right {
+      display: contents;
+    }
+
+    .topbar-inner :global([data-topbar-live]) {
+      grid-area: live;
+      justify-self: center;
+      max-width: 100%;
+    }
+
+    .topbar-inner :global([data-topbar-actions]) {
+      grid-area: right;
+      justify-self: end;
+    }
+  }
+
+  @media (width <= 560px) {
+    .topbar-inner {
+      grid-template-areas:
+        'brand right'
+        'tabs tabs'
+        'live live';
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .nav-tabs {
+      margin: 0;
+    }
+  }
+
+  @media (width <= 380px) {
+    .brand-text {
+      display: none;
+    }
+  }
+</style>

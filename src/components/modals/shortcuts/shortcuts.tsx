@@ -37,10 +37,6 @@ export function ShortcutsModal({ onClose, show }: ShortcutsModalProps) {
       label: t('shortcuts.countdownTimer'),
     },
     {
-      keys: ['Shift', 'P'],
-      label: t('shortcuts.pomodoro'),
-    },
-    {
       keys: ['Shift', 'N'],
       label: t('shortcuts.notepad'),
     },

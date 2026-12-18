@@ -5,8 +5,9 @@ import merge from 'deepmerge';
 import { sounds as soundCategories } from '@/data/sounds';
 import { pickMany, random } from '@/helpers/random';
 import { type MixSnapshot, legacyVolumesToSnapshot } from '@/lib/mix';
+import { DEFAULT_PRESET } from '@/lib/scenes';
 
-type SoundValue = {
+export type SoundValue = {
   isFavorite: boolean;
   isOscillating: boolean;
   isSelected: boolean;
@@ -17,6 +18,20 @@ type SoundHistory = {
   isPlaying: boolean;
   sounds: Record<string, SoundValue>;
 };
+
+/** A sound counts as audible only when selected with a positive volume. */
+export function hasAudibleSounds(sounds: Record<string, SoundValue>): boolean {
+  return Object.values(sounds).some(
+    sound => sound.isSelected && sound.volume > 0,
+  );
+}
+
+/** Number of selected sounds that actually produce audio. */
+export function countAudibleSounds(sounds: Record<string, SoundValue>): number {
+  return Object.values(sounds).filter(
+    sound => sound.isSelected && sound.volume > 0,
+  ).length;
+}
 
 interface SoundStore {
   getFavorites: () => Array<string>;
@@ -42,16 +57,25 @@ interface SoundStore {
   unselectAll: (pushToHistory?: boolean) => void;
 }
 
+/**
+ * First-visit selection mirrors the default preset (SC-01) so the overview,
+ * mixer and player bar open in sync: loaded but not yet playing.
+ */
 function createInitialSounds() {
+  const initialLevels = DEFAULT_PRESET.levels;
   const initialSounds: Record<string, SoundValue> = {};
 
   soundCategories.categories.forEach(category => {
     category.sounds.forEach(sound => {
+      const initialPercent = initialLevels[sound.id];
+      const initialVolume =
+        initialPercent === undefined ? undefined : initialPercent / 100;
+
       initialSounds[sound.id] = {
         isFavorite: false,
         isOscillating: false,
-        isSelected: false,
-        volume: 0.5,
+        isSelected: initialVolume !== undefined,
+        volume: initialVolume ?? 0.5,
       };
     });
   });
@@ -80,10 +104,7 @@ export const useSoundStore = create<SoundStore>()(
       locked: false,
 
       noSelected() {
-        const { sounds } = get();
-        const keys = Object.keys(sounds);
-
-        return keys.every(key => !sounds[key].isSelected);
+        return !hasAudibleSounds(get().sounds);
       },
 
       applyMix(snapshot, pushToHistory = false) {
@@ -114,16 +135,20 @@ export const useSoundStore = create<SoundStore>()(
               },
             ];
           }),
-        );
+        ) as Record<string, SoundValue>;
+
+        // A mix with no audible layer can never keep the engine playing.
+        const audible = hasAudibleSounds(sounds);
 
         set({
           history:
-            pushToHistory && !previous.noSelected()
+            pushToHistory && hasAudibleSounds(previous.sounds)
               ? {
                   isPlaying: previous.isPlaying,
                   sounds: structuredClone(previous.sounds),
                 }
               : null,
+          isPlaying: audible ? previous.isPlaying : false,
           sounds,
         });
       },
@@ -141,6 +166,11 @@ export const useSoundStore = create<SoundStore>()(
       },
 
       play() {
+        if (!hasAudibleSounds(get().sounds)) {
+          set({ isPlaying: false });
+          return;
+        }
+
         set({ isPlaying: true });
       },
 
@@ -151,48 +181,72 @@ export const useSoundStore = create<SoundStore>()(
 
         set({
           history: null,
-          isPlaying: history.isPlaying,
+          isPlaying: history.isPlaying && hasAudibleSounds(history.sounds),
           sounds: history.sounds,
         });
       },
 
       select(id) {
+        const sounds = get().sounds;
+        const sound = sounds[id];
+
+        if (!sound) return;
+
         set({
           history: null,
           sounds: {
-            ...get().sounds,
-            [id]: { ...get().sounds[id], isSelected: true },
+            ...sounds,
+            [id]: { ...sound, isSelected: true },
           },
         });
       },
 
       setVolume(id, volume) {
+        const sounds = get().sounds;
+        const sound = sounds[id];
+
+        if (!sound) return;
+
+        const nextSounds = {
+          ...sounds,
+          [id]: { ...sound, volume },
+        };
+
         set({
-          sounds: {
-            ...get().sounds,
-            [id]: { ...get().sounds[id], volume },
-          },
+          isPlaying: hasAudibleSounds(nextSounds) ? get().isPlaying : false,
+          sounds: nextSounds,
         });
       },
 
       shuffle() {
-        const sounds = get().sounds;
-        const ids = Object.keys(sounds);
+        const previousSounds = get().sounds;
+        const ids = Object.keys(previousSounds);
+        const randomIds = pickMany(ids, 4);
+        const nextVolumes = new Map(
+          randomIds.map(id => [id, random(0.2, 1)] as const),
+        );
 
-        ids.forEach(id => {
-          sounds[id].isOscillating = false;
-          sounds[id].isSelected = false;
-          sounds[id].volume = 0.5;
+        const sounds = Object.fromEntries(
+          Object.entries(previousSounds).map(([id, sound]) => {
+            const volume = nextVolumes.get(id);
+
+            return [
+              id,
+              {
+                ...sound,
+                isOscillating: false,
+                isSelected: volume !== undefined,
+                volume: volume ?? 0.5,
+              },
+            ];
+          }),
+        ) as Record<string, SoundValue>;
+
+        set({
+          history: null,
+          isPlaying: hasAudibleSounds(sounds),
+          sounds,
         });
-
-        const randomIDs = pickMany(ids, 4);
-
-        randomIDs.forEach(id => {
-          sounds[id].isSelected = true;
-          sounds[id].volume = random(0.2, 1);
-        });
-
-        set({ history: null, isPlaying: true, sounds });
       },
 
       sounds: createInitialSounds(),
@@ -200,6 +254,8 @@ export const useSoundStore = create<SoundStore>()(
       toggleFavorite(id) {
         const sounds = get().sounds;
         const sound = sounds[id];
+
+        if (!sound) return;
 
         set({
           history: null,
@@ -214,6 +270,8 @@ export const useSoundStore = create<SoundStore>()(
         const sounds = get().sounds;
         const sound = sounds[id];
 
+        if (!sound) return;
+
         set({
           sounds: {
             ...sounds,
@@ -223,7 +281,14 @@ export const useSoundStore = create<SoundStore>()(
       },
 
       togglePlay() {
-        set({ isPlaying: !get().isPlaying });
+        const { isPlaying, sounds } = get();
+
+        if (!isPlaying && !hasAudibleSounds(sounds)) {
+          set({ isPlaying: false });
+          return;
+        }
+
+        set({ isPlaying: !isPlaying });
       },
 
       unlock() {
@@ -231,42 +296,58 @@ export const useSoundStore = create<SoundStore>()(
       },
 
       unselect(id) {
-        set({
-          sounds: {
-            ...get().sounds,
-            [id]: {
-              ...get().sounds[id],
-              isOscillating: false,
-              isSelected: false,
-            },
+        const sounds = get().sounds;
+        const sound = sounds[id];
+
+        if (!sound) return;
+
+        const nextSounds = {
+          ...sounds,
+          [id]: {
+            ...sound,
+            isOscillating: false,
+            isSelected: false,
           },
+        };
+
+        set({
+          isPlaying: hasAudibleSounds(nextSounds) ? get().isPlaying : false,
+          sounds: nextSounds,
         });
       },
 
       unselectAll(pushToHistory = false) {
-        const noSelected = get().noSelected();
+        const previous = get();
 
-        if (noSelected) return;
-
-        const sounds = get().sounds;
-
-        if (pushToHistory) {
-          const history = {
-            isPlaying: get().isPlaying,
-            sounds: structuredClone(sounds),
-          };
-          set({ history });
+        if (!hasAudibleSounds(previous.sounds)) {
+          if (previous.isPlaying) set({ isPlaying: false });
+          return;
         }
 
-        const ids = Object.keys(sounds);
+        // Build a brand-new map + entries: subscribers select `state.sounds`
+        // and must see a fresh reference for React to re-render.
+        const sounds = Object.fromEntries(
+          Object.entries(previous.sounds).map(([id, sound]) => [
+            id,
+            {
+              ...sound,
+              isOscillating: false,
+              isSelected: false,
+              volume: 0.5,
+            },
+          ]),
+        ) as Record<string, SoundValue>;
 
-        ids.forEach(id => {
-          sounds[id].isOscillating = false;
-          sounds[id].isSelected = false;
-          sounds[id].volume = 0.5;
+        set({
+          history: pushToHistory
+            ? {
+                isPlaying: previous.isPlaying,
+                sounds: structuredClone(previous.sounds),
+              }
+            : previous.history,
+          isPlaying: false,
+          sounds,
         });
-
-        set({ sounds });
       },
     }),
     {

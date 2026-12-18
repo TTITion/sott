@@ -1,0 +1,56 @@
+.meter {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 146px;
+  height: 40px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      88% 150% at 50% 0%,
+      rgb(56 189 248 / 26%) 0%,
+      transparent 64%
+    ),
+    linear-gradient(180deg, #0c1a2a 0%, #112a41 100%);
+  border: 1px solid rgb(125 211 252 / 28%);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    inset 0 -10px 16px rgb(0 0 0 / 44%),
+    0 0 0 1px rgb(16 10 2 / 42%),
+    0 2px 6px rgb(44 24 2 / 40%);
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(
+      180deg,
+      rgb(186 230 253 / 16%) 0%,
+      rgb(255 255 255 / 5%) 22%,
+      transparent 48%
+    );
+    border-radius: inherit;
+  }
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (width <= 600px) {
+  .meter {
+    width: 118px;
+    height: 34px;
+  }
+}
+
+@media (width <= 380px) {
+  .meter {
+    width: 104px;
+    height: 32px;
+  }
+}

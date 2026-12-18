@@ -1,86 +1,32 @@
 ---
-import { BsSoundwave } from 'react-icons/bs/index';
+import { HeroActions } from '@/components/hero/hero-actions';
+import { HeroAmbient } from '@/components/hero/hero-ambient';
+import { HeroIntro } from '@/components/hero/hero-intro';
+import { HeroStage } from '@/components/hero/hero-stage';
 
 import { type Locale, t } from '@/i18n';
-import { count as soundCount } from '@/lib/sounds';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const count = soundCount();
-const isChinese = locale === 'zh-CN';
 ---
 
-<section class:list={['hero', { zh: isChinese }]}>
-  <div aria-hidden="true" class="glow glow-gold"></div>
-  <div aria-hidden="true" class="glow glow-teal"></div>
-  <div aria-hidden="true" class="rain"></div>
+<section class="hero" id="top">
+  <HeroAmbient client:load />
 
   <div class="inner">
     <div class="copy">
-      <div class="lockup">
-        <img
-          alt=""
-          aria-hidden="true"
-          class="mark"
-          height="56"
-          src="/brand/icon-192.png"
-          width="56"
-        />
-        <div class="lockup-text">
-          <span class="brand-zh">{t(locale, 'brand.nameZh')}</span>
-          <span class="brand-en">
-            {t(locale, 'brand.name')} · {t(locale, 'brand.subtitle')}
-          </span>
-        </div>
-      </div>
+      <HeroIntro client:load locale={locale} />
 
-      <p class="eyebrow">
-        <span aria-hidden="true" class="pulse"></span>
-        {t(locale, 'hero.eyebrow')}
-      </p>
+      <HeroActions client:load locale={locale} />
 
-      <h1 class="title">
-        <span>{t(locale, 'hero.titleLine1')}</span>
-        <span class="accent">{t(locale, 'hero.titleLine2')}</span>
-      </h1>
-
-      <p class="desc">{t(locale, 'hero.description')}</p>
-
-      <div class="actions">
-        <a class="cta" href="#app">{t(locale, 'hero.cta')}</a>
-        <p class="sounds">
-          <BsSoundwave aria-hidden="true" />
-          <span>
-            <strong>{count}</strong>
-            {t(locale, 'hero.soundsUnit')}
-          </span>
-        </p>
-      </div>
-
-      <p class="tagline">{t(locale, 'hero.tagline')}</p>
+      <p class="tagline mono">{t(locale, 'hero.tagline')}</p>
     </div>
 
     <figure class="art">
-      <div class="frame">
-        <picture>
-          <source
-            sizes="(max-width: 960px) 92vw, 640px"
-            srcset="/images/hero-rainzen-960.webp 960w, /images/hero-rainzen-1440.webp 1440w, /images/hero-rainzen-1920.webp 1920w"
-            type="image/webp"
-          />
-          <img
-            alt={t(locale, 'hero.imageAlt')}
-            decoding="async"
-            fetchpriority="high"
-            height="864"
-            src="/images/hero-rainzen-1440.webp"
-            width="1536"
-          />
-        </picture>
-      </div>
+      <HeroStage client:load locale={locale} />
     </figure>
   </div>
 </section>
@@ -89,274 +35,31 @@ const isChinese = locale === 'zh-CN';
   .hero {
     position: relative;
     isolation: isolate;
-    padding: 68px 0 96px;
-    overflow: hidden;
-    color: var(--rz-moon);
-    background:
-      radial-gradient(
-        ellipse 80% 70% at 82% 8%,
-        rgb(234 166 63 / 12%),
-        transparent 58%
-      ),
-      radial-gradient(
-        ellipse 75% 80% at 4% 94%,
-        rgb(64 125 140 / 18%),
-        transparent 62%
-      ),
-      linear-gradient(168deg, #0a1220 0%, #0c1728 52%, #0a1220 100%);
-
-    &::after {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 3;
-      height: 84px;
-      pointer-events: none;
-      content: '';
-      background: linear-gradient(
-        to bottom,
-        transparent,
-        var(--color-background)
-      );
-    }
-
-    & .glow {
-      position: absolute;
-      z-index: 0;
-      border-radius: 50%;
-      filter: blur(90px);
-      pointer-events: none;
-    }
-
-    & .glow-gold {
-      top: -140px;
-      right: 4%;
-      width: 420px;
-      height: 420px;
-      background: rgb(234 166 63 / 26%);
-    }
-
-    & .glow-teal {
-      bottom: -220px;
-      left: -120px;
-      width: 520px;
-      height: 520px;
-      background: rgb(64 125 140 / 30%);
-    }
-
-    & .rain {
-      position: absolute;
-      inset: -30% -10% 0;
-      z-index: 0;
-      pointer-events: none;
-      background-image: repeating-linear-gradient(
-        104deg,
-        transparent 0 48px,
-        rgb(255 245 230 / 16%) 48px 49px,
-        transparent 49px 126px
-      );
-      opacity: 0.32;
-      mask-image: linear-gradient(
-        to bottom,
-        transparent,
-        #000 22%,
-        #000 62%,
-        transparent 95%
-      );
-      animation: rain-drift 22s linear infinite;
-    }
+    padding: 18px 0 26px;
+    color: var(--color-foreground);
 
     & .inner {
       position: relative;
-      z-index: 2;
+      z-index: 1;
       display: grid;
-      grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-      gap: 54px;
-      align-items: center;
-      width: min(1240px, 90vw);
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+      gap: 36px;
+      align-items: start;
+      width: 90%;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
     & .copy {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
       min-width: 0;
-    }
-
-    & .lockup {
-      display: inline-flex;
-      gap: 13px;
-      align-items: center;
-    }
-
-    & .mark {
-      display: block;
-      flex: none;
-      width: 56px;
-      height: 56px;
-      border-radius: 17px;
-      box-shadow:
-        0 10px 28px rgb(0 0 0 / 45%),
-        0 0 0 1px rgb(234 166 63 / 28%);
-    }
-
-    & .lockup-text {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      line-height: 1;
-    }
-
-    & .brand-zh {
-      font-family: var(--font-heading);
-      font-size: 1.6rem;
-      font-weight: 500;
-      letter-spacing: 0.24em;
-      color: var(--rz-moon);
-    }
-
-    & .brand-en {
-      font-family: var(--font-heading);
-      font-size: 0.66rem;
-      font-weight: 500;
-      letter-spacing: 0.2em;
-      color: #9ab0c2;
-      text-transform: uppercase;
-    }
-
-    & .eyebrow {
-      display: inline-flex;
-      gap: 10px;
-      align-items: center;
-      margin-top: 44px;
-      font-family: var(--font-heading);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.22em;
-      color: #8ec2cd;
-      text-transform: uppercase;
-    }
-
-    & .pulse {
-      width: 7px;
-      height: 7px;
-      background: var(--rz-gold);
-      border-radius: 50%;
-      box-shadow: 0 0 0 5px rgb(234 166 63 / 16%);
-    }
-
-    & .title {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 16px;
-      font-family: var(--font-display);
-      font-size: clamp(2.35rem, 3.7vw, 3.35rem);
-      font-weight: 600;
-      line-height: 1.06;
-      letter-spacing: -0.04em;
-      color: var(--rz-moon);
-      text-wrap: balance;
-    }
-
-    & .title .accent {
-      color: var(--rz-gold);
-      text-shadow: 0 0 34px rgb(234 166 63 / 26%);
-    }
-
-    & .desc {
-      max-width: 490px;
-      margin-top: 22px;
-      font-size: var(--font-sm);
-      line-height: 1.78;
-      color: #c2cedb;
-    }
-
-    & .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-      margin-top: 30px;
-    }
-
-    & .cta {
-      display: inline-flex;
-      gap: 10px;
-      align-items: center;
-      justify-content: center;
-      height: 46px;
-      padding: 0 24px;
-      font-family: var(--font-heading);
-      font-size: var(--font-sm);
-      font-weight: 600;
-      color: #0a1220;
-      text-decoration: none;
-      cursor: pointer;
-      background: linear-gradient(135deg, #f4bc66 0%, var(--rz-gold) 100%);
-      border: 1px solid transparent;
-      border-radius: 999px;
-      box-shadow: 0 12px 32px rgb(234 166 63 / 26%);
-      transition:
-        transform 180ms ease,
-        box-shadow 180ms ease,
-        filter 180ms ease;
-
-      &::after {
-        font-size: 1rem;
-        line-height: 1;
-        content: '↓';
-      }
-
-      &:hover,
-      &:focus-visible {
-        filter: brightness(1.04);
-        box-shadow: 0 16px 38px rgb(234 166 63 / 34%);
-        transform: translateY(-1px);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--rz-moon);
-        outline-offset: 3px;
-      }
-    }
-
-    & .sounds {
-      display: inline-flex;
-      gap: 8px;
-      align-items: center;
-      min-height: 42px;
-      padding: 0 15px;
-      font-size: var(--font-xsm);
-      color: #cbd6e1;
-      background: rgb(255 245 230 / 6%);
-      border: 1px solid rgb(255 245 230 / 14%);
-      border-radius: 999px;
-      backdrop-filter: blur(12px);
-
-      & svg {
-        flex: none;
-        font-size: 15px;
-        color: var(--rz-gold);
-      }
-
-      & strong {
-        margin-right: 3px;
-        font-family: var(--font-heading);
-        font-weight: 600;
-        color: var(--rz-moon);
-      }
+      padding-top: 4px;
     }
 
     & .tagline {
       margin-top: 24px;
-      font-family: var(--font-heading);
-      font-size: 0.68rem;
-      font-weight: 500;
-      letter-spacing: 0.17em;
-      color: #7f93a8;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--color-foreground-subtler);
       text-transform: uppercase;
     }
 
@@ -364,197 +67,42 @@ const isChinese = locale === 'zh-CN';
       position: relative;
       min-width: 0;
       margin: 0;
-      isolation: isolate;
-    }
-
-    & .art::before {
-      position: absolute;
-      top: -42px;
-      right: -38px;
-      z-index: -1;
-      width: 190px;
-      height: 190px;
-      pointer-events: none;
-      content: '';
-      border: 1px solid rgb(64 125 140 / 46%);
-      border-radius: 50%;
-      box-shadow:
-        0 0 0 22px rgb(64 125 140 / 12%),
-        0 0 0 46px rgb(64 125 140 / 7%),
-        0 0 0 74px rgb(64 125 140 / 4%);
-    }
-
-    & .frame {
-      position: relative;
-      padding: 9px;
-      overflow: hidden;
-      background: linear-gradient(
-        142deg,
-        rgb(234 166 63 / 72%) 0%,
-        rgb(255 245 230 / 18%) 28%,
-        rgb(64 125 140 / 46%) 66%,
-        rgb(234 166 63 / 38%) 100%
-      );
-      border-radius: 27px;
-      box-shadow:
-        0 34px 90px rgb(0 0 0 / 58%),
-        0 0 80px rgb(64 125 140 / 14%);
-    }
-
-    & .frame picture,
-    & .frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-radius: 19px;
-    }
-
-    & .frame img {
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-  }
-
-  .hero.zh {
-    & .title {
-      gap: 8px;
-      font-size: clamp(2.85rem, 5.1vw, 4.5rem);
-      font-weight: 400;
-      line-height: 1.16;
-      letter-spacing: 0.11em;
-    }
-
-    & .brand-zh {
-      font-weight: 400;
-      letter-spacing: 0.28em;
-    }
-
-    & .eyebrow {
-      letter-spacing: 0.24em;
-    }
-  }
-
-  @keyframes rain-drift {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-
-    to {
-      transform: translate3d(-42px, 128px, 0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero .rain {
-      animation: none;
     }
   }
 
   @media (width <= 960px) {
     .hero {
-      padding: 48px 0 84px;
+      padding: 18px 0 20px;
 
       & .inner {
-        grid-template-columns: 1fr;
-        gap: 42px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
       }
 
       & .copy {
-        align-items: center;
-        max-width: 640px;
-        margin: 0 auto;
-        text-align: center;
-      }
-
-      & .desc {
-        margin-right: auto;
-        margin-left: auto;
-      }
-
-      & .actions {
-        justify-content: center;
+        padding-top: 0;
       }
 
       & .art {
         width: 100%;
         max-width: 720px;
-        margin: 0 auto;
-      }
-
-      & .art::before {
-        top: -26px;
-        right: -14px;
-        width: 130px;
-        height: 130px;
       }
     }
   }
 
   @media (width <= 600px) {
     .hero {
-      padding: 32px 0 70px;
+      padding: 16px 0 14px;
 
       & .inner {
-        width: 90vw;
-        gap: 34px;
-      }
-
-      & .mark {
-        width: 46px;
-        height: 46px;
-        border-radius: 14px;
-      }
-
-      & .brand-zh {
-        font-size: 1.35rem;
-      }
-
-      & .eyebrow {
-        margin-top: 30px;
-      }
-
-      & .title {
-        font-size: clamp(2.05rem, 9.4vw, 2.55rem);
-      }
-
-      & .desc {
-        margin-top: 18px;
-        font-size: var(--font-sm);
-        line-height: 1.72;
-      }
-
-      & .actions {
-        flex-direction: column;
-        width: 100%;
-        margin-top: 26px;
-      }
-
-      & .cta {
-        width: 100%;
-        max-width: 280px;
+        width: 90%;
+        gap: 22px;
       }
 
       & .tagline {
         margin-top: 20px;
-        font-size: 0.62rem;
+        font-size: 10px;
         letter-spacing: 0.13em;
-      }
-
-      & .frame {
-        padding: 6px;
-        border-radius: 20px;
-      }
-
-      & .frame picture,
-      & .frame img {
-        border-radius: 14px;
-      }
-    }
-
-    .hero.zh {
-      & .title {
-        font-size: clamp(2.35rem, 11.4vw, 3.05rem);
-        letter-spacing: 0.08em;
       }
     }
   }

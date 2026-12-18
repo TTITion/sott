@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { IoMenu, IoClose } from 'react-icons/io5/index';
 import { DropdownMenu } from 'radix-ui';
 import { useHotkeys } from 'react-hotkeys-hook';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 import {
   ShuffleItem,
@@ -15,7 +15,6 @@ import {
   ShortcutsItem,
   SleepTimerItem,
   BreathingExerciseItem,
-  PomodoroItem,
   FlowmodoroItem,
   NotepadItem,
   TodoItem,
@@ -36,15 +35,9 @@ import { BinauralModal } from '@/components/modals/binaural';
 import { IsochronicModal } from '@/components/modals/isochronic';
 import { LofiModal } from '@/components/modals/lofi';
 import { RadioModal } from '@/components/modals/radio';
-import {
-  Pomodoro,
-  Flowmodoro,
-  Notepad,
-  Todo,
-  Countdown,
-} from '@/components/toolbox';
+import { Flowmodoro, Notepad, Todo, Countdown } from '@/components/toolbox';
 
-import { fade, mix, slideY } from '@/lib/motion';
+import { fade } from '@/lib/motion';
 import { useSoundStore } from '@/stores/sound';
 
 import styles from './menu.module.css';
@@ -71,7 +64,6 @@ export function Menu() {
       lofi: false,
       radio: false,
       notepad: false,
-      pomodoro: false,
       flowmodoro: false,
       presets: false,
       settings: false,
@@ -109,7 +101,6 @@ export function Menu() {
   useHotkeys('shift+h', () => open('shortcuts'));
   useHotkeys('shift+b', () => open('breathing'));
   useHotkeys('shift+n', () => open('notepad'));
-  useHotkeys('shift+p', () => open('pomodoro'));
   useHotkeys('shift+f', () => open('flowmodoro'));
   useHotkeys('shift+t', () => open('todo'));
   useHotkeys('shift+c', () => open('countdown'));
@@ -122,7 +113,16 @@ export function Menu() {
 
   useCloseListener(closeAll);
 
-  const variants = mix(fade(), slideY());
+  const reduceMotion = useReducedMotion();
+  const variants = reduceMotion
+    ? fade()
+    : {
+        hidden: { opacity: 0, scale: 0.96, y: 10 },
+        show: { opacity: 1, scale: 1, y: 0 },
+      };
+  const transition = reduceMotion
+    ? { duration: 0 }
+    : { damping: 30, mass: 0.7, stiffness: 520, type: 'spring' as const };
 
   return (
     <>
@@ -156,6 +156,7 @@ export function Menu() {
                     className={styles.menu}
                     exit="hidden"
                     initial="hidden"
+                    transition={transition}
                     variants={variants}
                   >
                     <LanguageItem />
@@ -167,7 +168,6 @@ export function Menu() {
 
                     <Divider />
                     <CountdownItem open={() => open('countdown')} />
-                    <PomodoroItem open={() => open('pomodoro')} />
                     <FlowmodoroItem open={() => open('flowmodoro')} />
                     <NotepadItem open={() => open('notepad')} />
                     <TodoItem open={() => open('todo')} />
@@ -209,11 +209,6 @@ export function Menu() {
         onClose={() => close('shortcuts')}
       />
       <SettingsModal show={modals.settings} onClose={() => close('settings')} />
-      <Pomodoro
-        open={() => open('pomodoro')}
-        show={modals.pomodoro}
-        onClose={() => close('pomodoro')}
-      />
       <Flowmodoro
         open={() => open('flowmodoro')}
         show={modals.flowmodoro}
