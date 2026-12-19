@@ -27,9 +27,9 @@
   font-size: var(--font-sm);
   color: var(--color-foreground-subtle);
   cursor: pointer;
-  background-color: var(--color-surface);
+  background: var(--switch-bg);
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: 10px;
 
   &:hover:not(:disabled),
   &:focus-visible {
@@ -80,8 +80,10 @@
   width: 100%;
   height: 45px;
   padding: 4px;
-  background-color: var(--color-background);
+  background: var(--glass-tile-bg);
   border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-tile-shadow);
 
   & input {
     flex: 1;
@@ -112,10 +114,11 @@
   padding: 0 12px;
   font-size: var(--font-sm);
   font-weight: 500;
+  flex: none;
   white-space: nowrap;
   cursor: pointer;
   border: none;
-  border-radius: 0;
+  border-radius: 10px;
   outline: none;
 
   &:focus-visible {
@@ -130,8 +133,15 @@
 }
 
 .primaryButton {
-  color: var(--color-inverted-foreground);
-  background-color: var(--color-inverted-background);
+  color: var(--gold-button-foreground);
+  background-color: var(--color-amber);
+  background-image: linear-gradient(
+    180deg,
+    var(--gold-button-top) 0%,
+    var(--gold-button-mid) 52%,
+    var(--gold-button-bottom) 100%
+  );
+  border: 1px solid var(--gold-button-border);
 
   &:hover:not(:disabled) {
     background-color: var(--color-inverted-background-hover);
@@ -141,7 +151,7 @@
 .secondaryButton {
   min-height: 34px;
   color: var(--color-foreground);
-  background-color: var(--color-surface-hover);
+  background: var(--switch-bg);
   border: 1px solid var(--color-border);
 
   &:hover:not(:disabled) {
@@ -212,8 +222,10 @@
   justify-content: space-between;
   min-height: 45px;
   padding: 4px 4px 4px 12px;
-  background-color: var(--color-background);
+  background: var(--glass-tile-bg);
   border: 1px solid var(--color-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-tile-shadow);
 
   & > input {
     flex: 1;
@@ -222,8 +234,9 @@
     padding: 0 8px;
     font-size: var(--font-sm);
     color: var(--color-foreground);
-    background-color: var(--color-surface);
+    background: var(--switch-bg);
     border: 1px solid var(--color-border-strong);
+    border-radius: 8px;
     outline: none;
   }
 }
@@ -235,8 +248,9 @@
   border: none;
 
   & input {
-    background-color: var(--color-surface);
+    background: var(--switch-bg);
     border: 1px solid var(--color-border-strong);
+    border-radius: 8px;
   }
 
   & button {
@@ -247,8 +261,9 @@
     height: 32px;
     color: var(--color-foreground-subtle);
     cursor: pointer;
-    background-color: var(--color-surface);
+    background: var(--switch-bg);
     border: 1px solid var(--color-border);
+    border-radius: 8px;
   }
 }
 
@@ -280,6 +295,7 @@
     cursor: pointer;
     background-color: transparent;
     border: none;
+    border-radius: 8px;
 
     &:hover:not(:disabled),
     &:focus-visible {

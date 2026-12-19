@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BiSearch } from 'react-icons/bi/index';
+import { BiSearch } from 'react-icons/bi';
 
 import { useT } from '@/contexts/locale';
 import { sounds as catalog } from '@/data/sounds';

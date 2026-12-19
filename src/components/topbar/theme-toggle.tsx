@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LuMoon, LuSun } from 'react-icons/lu/index';
+import { LuMoon, LuSun } from 'react-icons/lu';
 
 import { useT } from '@/contexts/locale';
 import { cn } from '@/helpers/styles';

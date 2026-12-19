@@ -5,6 +5,7 @@ import { MixerPanel } from '@/components/mixer/mixer-panel';
 import { PlayerDock } from '@/components/player/player-dock';
 import { QuickScenes } from '@/components/scenes/quick-scenes';
 import Topbar from '@/components/topbar/topbar.astro';
+import { ToolsPanel } from '@/components/tools/tools-panel';
 
 import type { Locale } from '@/i18n';
 
@@ -37,7 +38,7 @@ const { locale } = Astro.props;
     id="view-mixer"
     role="tabpanel"
   >
-    <MixerPanel client:load locale={locale} />
+    <MixerPanel client:idle locale={locale} />
   </section>
 
   <section
@@ -48,7 +49,18 @@ const { locale } = Astro.props;
     id="view-library"
     role="tabpanel"
   >
-    <SoundLibrary client:load locale={locale} />
+    <SoundLibrary client:idle locale={locale} />
+  </section>
+
+  <section
+    aria-labelledby="tab-tools"
+    class="view-panel"
+    data-tab-panel="tools"
+    hidden
+    id="view-tools"
+    role="tabpanel"
+  >
+    <ToolsPanel client:idle locale={locale} />
   </section>
 </main>
 

@@ -7,14 +7,16 @@ import {
   useRef,
   useState,
 } from 'react';
+import { LuSave } from 'react-icons/lu';
 
 import { Container } from '@/components/container';
+import { OPEN_PRESETS } from '@/constants/events';
 import { LocaleProvider, useT } from '@/contexts/locale';
 import { SnackbarProvider, useSnackbar } from '@/contexts/snackbar';
 import { cn } from '@/helpers/styles';
 import { useAudibleCount, useIsPlaying } from '@/hooks/use-is-playing';
-import { useSoundEffect } from '@/hooks/use-sound-effect';
 import { type Locale, categoryLabel, soundLabel } from '@/i18n';
+import { dispatch } from '@/lib/event';
 import {
   ALL_SOUNDS,
   CLASSIC_SCENES,
@@ -30,12 +32,9 @@ import {
   sceneLayers,
   sceneSnapshot,
 } from '@/lib/scenes';
-import { useFlowWidgetStore } from '@/stores/flow-timer';
-import { useSettingsStore } from '@/stores/settings';
 import { type SoundValue, useSoundStore } from '@/stores/sound';
 
 import { TrackPalette } from './track-palette';
-import { WidgetRail } from './widget-rail';
 
 import styles from './mixer-panel.module.css';
 
@@ -64,30 +63,6 @@ interface ChannelView {
   meta: string;
   name: string;
   soundId: string;
-}
-
-/**
- * Plays the alarm once when the Flowmodoro break countdown reaches zero.
- * Lives in the always-mounted mixer panel so it also fires while the flow
- * module sits in the rail but is not focused.
- */
-function FlowAlarmWatcher() {
-  const alarmSignal = useFlowWidgetStore(state => state.alarmSignal);
-  const alarmVolume = useSettingsStore(state => state.alarmVolume);
-  const alarm = useSoundEffect('/sounds/alarm.mp3', alarmVolume);
-  const alarmRef = useRef(alarm);
-  const seenRef = useRef(alarmSignal);
-
-  alarmRef.current = alarm;
-
-  useEffect(() => {
-    if (seenRef.current === alarmSignal) return;
-
-    seenRef.current = alarmSignal;
-    alarmRef.current.play();
-  }, [alarmSignal]);
-
-  return null;
 }
 
 interface ChannelCardProps {
@@ -376,6 +351,18 @@ function MixerPanelInner() {
             <span>{t('mixer.addTrack')}</span>
           </button>
           <button
+            aria-label={t('mixer.savePreset')}
+            className={styles.saveBtn}
+            data-save-preset="toolbar"
+            disabled={isEmpty}
+            title={t('mixer.savePreset')}
+            type="button"
+            onClick={() => dispatch(OPEN_PRESETS)}
+          >
+            <LuSave aria-hidden="true" />
+            <span>{t('mixer.savePreset')}</span>
+          </button>
+          <button
             aria-label={t('mixer.clearAria')}
             className={styles.clearBtn}
             data-clear-button="true"
@@ -532,14 +519,27 @@ function MixerPanelInner() {
             </span>
             <span className={styles.mixInfoDesc}>{infoDesc}</span>
             {!activeScene && !activePreset && baseScene && (
-              <button
-                className={styles.restoreBtn}
-                data-restore-scene="true"
-                type="button"
-                onClick={() => loadScene(baseScene)}
-              >
-                {t('mixer.restoreScene')} · {t(baseScene.nameKey)}
-              </button>
+              <>
+                <button
+                  aria-label={t('mixer.savePreset')}
+                  className={styles.restoreBtn}
+                  data-save-preset="mix-info"
+                  title={t('mixer.savePreset')}
+                  type="button"
+                  onClick={() => dispatch(OPEN_PRESETS)}
+                >
+                  <LuSave aria-hidden="true" />
+                  {t('mixer.savePreset')}
+                </button>
+                <button
+                  className={styles.restoreBtn}
+                  data-restore-scene="true"
+                  type="button"
+                  onClick={() => loadScene(baseScene)}
+                >
+                  {t('mixer.restoreScene')} · {t(baseScene.nameKey)}
+                </button>
+              </>
             )}
           </div>
 
@@ -566,68 +566,62 @@ function MixerPanelInner() {
         </div>
       )}
 
-      <div className={styles.layout}>
-        <div
-          aria-label={t('mixer.tracksAria')}
-          className={styles.channels}
-          role="group"
-        >
-          {channels.length === 0 ? (
-            <div className={styles.emptyRack}>
-              <span aria-hidden="true" className={styles.emptyIcon}>
-                <svg
-                  aria-hidden="true"
-                  fill="none"
-                  height="20"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  width="20"
-                >
-                  <path d="M4 12v1M8 9v7M12 5v14M16 8v9M20 11v3" />
-                </svg>
-              </span>
-              <div className={styles.emptyTitle}>{t('mixer.emptyTitle')}</div>
-              <p className={styles.emptyDesc}>{t('mixer.emptyDesc')}</p>
-              <button
-                className={styles.emptyBtn}
-                data-empty-add="true"
-                type="button"
-                onClick={() => setPaletteOpen(true)}
+      <div
+        aria-label={t('mixer.tracksAria')}
+        className={styles.channels}
+        role="group"
+      >
+        {channels.length === 0 ? (
+          <div className={styles.emptyRack}>
+            <span aria-hidden="true" className={styles.emptyIcon}>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="20"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                width="20"
               >
-                <svg
-                  aria-hidden="true"
-                  fill="none"
-                  height="13"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="2"
-                  viewBox="0 0 24 24"
-                  width="13"
-                >
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                <span>{t('mixer.emptyAction')}</span>
-              </button>
-            </div>
-          ) : (
-            channels.map(channel => (
-              <ChannelCard
-                channel={channel}
-                key={channel.key}
-                level={effectiveChannelLevel(sounds[channel.soundId])}
-                onRemove={removeTrack}
-                onSlide={slideTrack}
-                onToggle={toggleTrack}
-              />
-            ))
-          )}
-        </div>
-
-        <div className={styles.side}>
-          <WidgetRail />
-        </div>
+                <path d="M4 12v1M8 9v7M12 5v14M16 8v9M20 11v3" />
+              </svg>
+            </span>
+            <div className={styles.emptyTitle}>{t('mixer.emptyTitle')}</div>
+            <p className={styles.emptyDesc}>{t('mixer.emptyDesc')}</p>
+            <button
+              className={styles.emptyBtn}
+              data-empty-add="true"
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="13"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+                width="13"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>{t('mixer.emptyAction')}</span>
+            </button>
+          </div>
+        ) : (
+          channels.map(channel => (
+            <ChannelCard
+              channel={channel}
+              key={channel.key}
+              level={effectiveChannelLevel(sounds[channel.soundId])}
+              onRemove={removeTrack}
+              onSlide={slideTrack}
+              onToggle={toggleTrack}
+            />
+          ))
+        )}
       </div>
 
       {paletteOpen && (
@@ -637,8 +631,6 @@ function MixerPanelInner() {
           soundsState={sounds}
         />
       )}
-
-      <FlowAlarmWatcher />
     </Container>
   );
 }

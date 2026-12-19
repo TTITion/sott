@@ -66,6 +66,18 @@ const MIGRATIONS: Array<{ up: (db: Db) => void; version: number }> = [
     },
     version: 1,
   },
+  {
+    up: db => {
+      db.exec(`
+        CREATE TABLE tool_layouts (
+          user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          layout     TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+      `);
+    },
+    version: 2,
+  },
 ];
 
 function runMigrations(db: Db): void {
@@ -324,12 +336,11 @@ export function countRecentAttempts(key: string, since: number): number {
   return row.count;
 }
 
-export function recordAttempt(key: string, now: number = Date.now()): void {
+export function recordAttempt(key: string, now: number = Date.now()): number {
   const db = getDb();
-  db.prepare('INSERT INTO auth_attempts (key, created_at) VALUES (?, ?)').run(
-    key,
-    now,
-  );
+  const result = db
+    .prepare('INSERT INTO auth_attempts (key, created_at) VALUES (?, ?)')
+    .run(key, now);
 
   // Opportunistic cleanup to keep the table small.
   if (Math.random() < 0.05) {
@@ -337,8 +348,53 @@ export function recordAttempt(key: string, now: number = Date.now()): void {
       now - 24 * 60 * 60 * 1000,
     );
   }
+
+  return Number(result.lastInsertRowid);
+}
+
+export function deleteAttempt(attemptId: number): void {
+  getDb().prepare('DELETE FROM auth_attempts WHERE rowid = ?').run(attemptId);
 }
 
 export function clearAttempts(key: string): void {
   getDb().prepare('DELETE FROM auth_attempts WHERE key = ?').run(key);
+}
+
+interface ToolLayoutRow {
+  layout: string;
+}
+
+/** Returns the persisted tools layout for a user, or null when none exists. */
+export function getToolLayout(userId: number): Array<string> | null {
+  const row = getDb()
+    .prepare('SELECT layout FROM tool_layouts WHERE user_id = ?')
+    .get(userId) as ToolLayoutRow | undefined;
+
+  if (!row) return null;
+
+  try {
+    const parsed: unknown = JSON.parse(row.layout);
+    if (!Array.isArray(parsed)) return null;
+    return parsed.filter((entry): entry is string => typeof entry === 'string');
+  } catch {
+    return null;
+  }
+}
+
+/** Creates or replaces the tools layout for a user. */
+export function saveToolLayout(
+  userId: number,
+  layout: Array<string>,
+): Array<string> {
+  const now = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO tool_layouts (user_id, layout, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         layout = excluded.layout,
+         updated_at = excluded.updated_at`,
+    )
+    .run(userId, JSON.stringify(layout), now);
+  return layout;
 }

@@ -6,7 +6,7 @@ import {
   FaRegTrashAlt,
   FaSyncAlt,
   FaTimes,
-} from 'react-icons/fa/index';
+} from 'react-icons/fa';
 
 import { useT } from '@/contexts/locale';
 import { useSnackbar } from '@/contexts/snackbar';

@@ -12,7 +12,8 @@ export class ApiError extends Error {
 
 interface ApiRequestOptions {
   body?: unknown;
-  method?: 'DELETE' | 'GET' | 'PATCH' | 'POST';
+  method?: 'DELETE' | 'GET' | 'PATCH' | 'POST' | 'PUT';
+
   signal?: AbortSignal;
 }
 

@@ -232,6 +232,20 @@ export function useSound(
     return () => clearFadeTimeout();
   }, [clearFadeTimeout]);
 
+  // Releasing the Howl drops its decoded AudioBuffer, so switching a layer off
+  // does not keep tens of megabytes of PCM around for the whole session.
+  useEffect(() => {
+    return () => {
+      if (!sound) return;
+      try {
+        sound.stop();
+        sound.unload();
+      } catch {
+        // Howler may already have torn the sound down (e.g. closed context).
+      }
+    };
+  }, [sound]);
+
   const control = useMemo(
     () => ({ fadeOut, isLoading, pause, play, stop }),
     [play, stop, pause, isLoading, fadeOut],

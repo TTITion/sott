@@ -59,7 +59,6 @@
   border: 1px solid var(--color-border);
   border-radius: 999px;
   box-shadow: var(--glass-control-shadow);
-  backdrop-filter: var(--surface-blur);
   transition:
     color 180ms ease,
     background 180ms ease,
@@ -100,7 +99,6 @@
   border: 1px solid var(--color-border);
   border-radius: 18px;
   box-shadow: var(--shadow-card);
-  backdrop-filter: var(--surface-blur);
   transition:
     background-color 220ms ease,
     border-color 220ms ease,
@@ -323,4 +321,196 @@
   .card {
     padding: 16px;
   }
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.switch {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 3px;
+  background: var(--glass-control-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--glass-control-shadow);
+}
+
+.switchBtn {
+  padding: 5px 12px;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-foreground-subtle);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: all 0.18s ease;
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.switchBtnActive,
+.switchBtnActive:hover {
+  color: var(--color-foreground);
+  background: var(--glass-pill-active-bg);
+  border-color: var(--glass-pill-active-border);
+  box-shadow: var(--glass-pill-active-shadow);
+}
+
+.presetSections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.presetSectionHead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.presetSectionTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-foreground);
+}
+
+.presetCard {
+  cursor: default;
+
+  &:hover {
+    transform: none;
+  }
+}
+
+.presetBadge {
+  padding: 2px 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.presetBadgeLocal {
+  color: var(--color-amber);
+  background: var(--color-amber-soft);
+  border-color: var(--color-amber-border);
+}
+
+.presetBadgeCloud {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+}
+
+.presetPlay {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 13px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-accent);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  border-radius: 999px;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+
+  & svg {
+    font-size: 10px;
+  }
+
+  &:hover {
+    color: var(--color-surface);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.presetDelete {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--color-foreground-subtler);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  transition:
+    color 160ms ease,
+    background 160ms ease,
+    border-color 160ms ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    color: var(--color-danger);
+    background: var(--switch-bg);
+    border-color: var(--color-border-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  place-items: center;
+}
+
+.presetEmpty,
+.presetLogin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 18px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-foreground-subtler);
+  background: var(--surface-glass);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 18px;
+}
+
+.presetLogin {
+  justify-content: flex-start;
 }

@@ -64,6 +64,10 @@ export function ShortcutsModal({ onClose, show }: ShortcutsModalProps) {
       keys: ['Shift', 'R'],
       label: t('shortcuts.unselectAll'),
     },
+    {
+      keys: ['Shift', 'A'],
+      label: t('shortcuts.about'),
+    },
   ];
 
   return (

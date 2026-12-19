@@ -1,5 +1,5 @@
 .tooltip {
-  z-index: 99;
+  z-index: var(--z-tooltip);
   width: max-content;
   padding: 6px 12px;
   font-size: var(--font-xsm);

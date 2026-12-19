@@ -11,33 +11,46 @@
   position: relative;
   flex-grow: 1;
   height: 4px;
-  background: var(--color-surface-hover);
+  background: var(--track-bg);
   border-radius: 9999px;
 }
 
 .sliderRange {
   position: absolute;
   height: 100%;
-  background: var(--color-inverted-background-hover);
+  background: var(--color-accent);
   border-radius: 9999px;
 }
 
 .sliderThumb {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   cursor: pointer;
-  background: var(--color-inverted-background);
+  background: var(--color-foreground);
+  border: 2px solid var(--color-background);
   border-radius: 50%;
-  border: 1px solid var(--color-background);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
 }
 
 .sliderThumb:hover {
-  background: var(--color-inverted-background-hover);
+  transform: scale(1.15);
 }
 
 .sliderThumb:focus {
-  outline: none;
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sliderThumb {
+    transition: none;
+  }
+
+  .sliderThumb:hover {
+    transform: none;
+  }
 }

@@ -162,17 +162,30 @@ function normalizeIp(value) {
   return raw.startsWith('::ffff:') ? raw.slice(7) : raw;
 }
 
+function lastForwardedValue(value) {
+  const raw = Array.isArray(value) ? value.join(',') : headerValue(value);
+  if (!raw) return undefined;
+  const parts = raw
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : undefined;
+}
+
 export function resolveClientIp({
   forwardedFor,
   realIp,
   remoteAddress,
-  trustProxy = true,
+  trustProxy = false,
 } = {}) {
   if (trustProxy) {
-    const forwarded = headerValue(forwardedFor)?.split(',')[0]?.trim();
+    // Proxies append the address they received the request from, so the last
+    // X-Forwarded-For entry is the one the trusted proxy observed. Earlier
+    // entries are client-controlled and must not be used for rate limiting.
+    const forwarded = lastForwardedValue(forwardedFor);
     if (forwarded) return normalizeIp(forwarded);
 
-    const real = headerValue(realIp)?.trim();
+    const real = lastForwardedValue(realIp);
     if (real) return normalizeIp(real);
   }
 

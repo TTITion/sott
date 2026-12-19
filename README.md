@@ -10,9 +10,9 @@
 
 Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base project) · [wheesys/moodist](https://github.com/wheesys/moodist) (reference fork).
 
-RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity (since v0.2.0: dual-theme frosted glass UI, edgeless hero artwork, live FFT spectrum), full English and Simplified Chinese support, and an optional account-backed cloud library for your mixes. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and visual guidelines are original brand assets included in `brand/`.
+RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity (since v0.3.0: four tabs — Overview / Mixer / Library / Tools — with lightweight dual-theme glass, edgeless hero artwork and a live FFT spectrum), full English and Simplified Chinese support, and optional account-backed cloud presets and tool layouts. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and transparent icon pack are original brand assets included in `brand/`.
 
-> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the v0.2.0 architecture, design tokens, scene media/copy linkage, testing and release workflow (Chinese).
+> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the v0.3.0 architecture, design tokens, scene media/copy linkage, tools-layout API, testing and release workflow (Chinese).
 
 ## Visual identity
 
@@ -26,7 +26,7 @@ The RainZen visual system follows the brand guidelines in `brand/rainzen-brand-g
 | Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
 | Moon White | `#FFF5E6` | Primary text and light edges |
 
-Dark night mode (Obsidian) is the default theme; the Alabaster light theme is available from the theme switch. The edgeless hero artwork, app icon, PWA icons, Open Graph image and responsive WebP variants are generated with `pnpm brand:assets`: icons come from `brand/rainzen-icon.jpg` and hero art from the text-free master `assets/hero-rainzen-master.webp`.
+Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes, while the topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon, and generates the hero WebP variants, OG image and banner from the text-free `assets/hero-rainzen-master.webp`.
 
 ## Features
 
@@ -35,10 +35,11 @@ Dark night mode (Obsidian) is the default theme; the Alabaster light theme is av
 - **Local-first presets** stored in your browser, with automatic migration from the original Moodist preset format.
 - **Optional cloud mixes** — register an account to save, rename, play, and delete mixes in a small SQLite database on your own server, then pick them up on any device. Guest mode needs no account.
 - **Shareable mixes** via URL, compatible with legacy Moodist `?share=` links.
-- **Mixer side widgets** — breathing guide, sleep timer, flow timer, notepad and todo list (drag to reorder, swap, reset; the duplicate Pomodoro was removed). Countdown / Flowmodoro / notepad / todo / breathing modals remain in the menu.
+- **Hero play capsule & live spectrum** — a card-glass play capsule (inset 21-dot raindrop spectrum slot, fixed-width label column and round play/pause key) built from the same surface, tile and control tokens as the scene/tool cards. The capsule and slot keep one identical size in idle and playing states with all 21 dots always drawn; while playing, dots hop on real FFT energy under spring-gravity and settle back to the centre line when paused, staying static and frame-free when idle or under reduced motion. The mixer keeps only tracks; every tool card now lives in the Tools tab.
+- **Tools tab** — a fourth top tab collects nine calm tools as cards (sleep timer, countdown, notepad, todo, 4-7-8 breathing guide with a tap-to-toggle circle and per-second countdown, binaural beats, isochronic tones, Lofi player, music radio) in one ungrouped three-column grid; any card can be dragged anywhere (on touch screens the drag handle is enlarged and holding near a viewport edge auto-scrolls the list), removed and re-added freely; guests persist locally and signed-in accounts sync through `GET/PUT /api/tools-layout`. Tool actions, the radio play key, sliders and checkboxes use the shared glass + sky-accent language (no gold), with solid accent while running. The main menu is trimmed to language/theme, presets/shuffle/share, and settings/shortcuts/about.
+- **Overview “My presets”** — switch between Quick scenes and My presets next to the scenes; guests see local presets, signed-in users also see cloud presets. Save-preset buttons sit next to mixer Add track / Clear and Restore scene.
 - **Scene-linked hero media & copy (foundation)** — artwork, ambient wash, title and intro are resolved through the `scene-images.ts` / `scene-content.ts` registries and cross-fade when the preset or scene changes; per-scene assets will be added later.
-- **Generators & players** — binaural beats, isochronic tones, music radio (Radio Browser), and Lofi YouTube player.
-- **PWA** with offline caching for the app and sound library, plus dark/light/system themes.
+- **PWA** — installable with an app-shell precache (~1.5 MB, 73 entries); the 117 MB sound library is fetched on demand and cached at runtime as sounds are played. Dark/light/system themes.
 - **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.
 - **Structured container logs** — JSON lines for HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes; timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
 
@@ -76,27 +77,27 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.1.6`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.0`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.1.6**:
+Releases are driven by version tags. The current version is **0.3.0**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.1.6
+docker pull ghcr.io/ttition/rainzen:0.3.0
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
-  ghcr.io/ttition/rainzen:0.1.6
+  ghcr.io/ttition/rainzen:0.3.0
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.1.6` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.0` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.1.6 -m "RainZen 0.1.6"
-git push origin v0.1.6
+git tag -a v0.3.0 -m "RainZen 0.3.0"
+git push origin v0.3.0
 ```
 
 ### Build from source with Docker Compose
@@ -116,7 +117,7 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.1.6` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.0` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
 | Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
@@ -134,7 +135,7 @@ curl http://localhost:8080/api/health
 
 | Variable | Default | Description |
 |---|---|---|
-| `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime to enable automatic `Secure` cookies when it starts with `https://`, and as the expected-origin fallback for same-origin checks. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
+| `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime: when it starts with `https://` it enables `Secure` cookies and HSTS, and it is the expected origin for same-origin checks (preferred over forwarded headers). Set it to your public `https://` URL when serving through an HTTPS reverse proxy. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
 | `TZ` | `Asia/Shanghai` | IANA timezone for container time and all structured log timestamps, such as `UTC`, `Europe/Berlin` or `America/New_York`. Invalid values fall back to `Asia/Shanghai` with a `server.timezone.invalid` warning. Set it in `.env` (`TZ=Europe/Berlin`) or as `TZ` under `environment` in Compose. |
 | `LOG_LEVEL` | `info` | Minimum structured log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors are written to stderr. |
 | `DATA_DIR` | `/app/data` | Directory containing the SQLite database. If changed, mount the persistent volume at the new path. |
@@ -143,7 +144,7 @@ curl http://localhost:8080/api/health
 | `PORT` | `8080` | Internal listen port; update the port mapping if changed (the healthcheck follows `PORT` automatically). |
 | `ALLOW_REGISTRATION` | `true` | Enables `POST /api/auth/register`. Set to `false` (`0`, `no`, `off` also accepted) after creating accounts to close public registration; existing accounts can still log in. |
 | `SESSION_TTL_DAYS` | `30` | Login session lifetime in days, clamped to 1–365. |
-| `TRUST_PROXY` | `true` | Trust `X-Forwarded-For`, `X-Real-IP` and `X-Forwarded-Proto` from a reverse proxy for client IP detection, rate limiting, logs and forwarded-origin handling. Keep `true` behind a reverse proxy you control that overwrites these headers; set `false` when directly exposed (forwarded headers are then ignored and the direct socket address is used for IP logs and rate limits). |
+| `TRUST_PROXY` | `false` | Trust `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host` and `X-Forwarded-Proto` from a reverse proxy for client IP detection, rate limiting, logs, same-origin checks and HSTS detection. Defaults to `false`: on directly exposed instances all forwarded headers are ignored and the direct socket address is used for IP logs and rate limits. Set to `true` only behind a reverse proxy you control that sets or overwrites these headers; when enabled, the client IP is the **last** `X-Forwarded-For` entry (the one appended by your proxy, falling back to `X-Real-IP`) and earlier client-supplied entries are never trusted. |
 | `COOKIE_SECURE` | derived from `SITE_URL` | Forces the session cookie `Secure` flag (`true`/`false`). Leave unset for automatic behaviour (enabled when `SITE_URL` starts with `https://`); avoid setting an empty value. |
 | `BCRYPT_COST` | `12` | bcrypt cost factor from 4 to 15; invalid or out-of-range values fall back to 12 (4 under tests). Higher values slow registration/login but strengthen password hashes. |
 | `MAX_MIXES_PER_USER` | `100` | Maximum number of saved cloud mixes per account, clamped to 1–1000. |
@@ -153,7 +154,7 @@ curl http://localhost:8080/api/health
 
 Set a `RATE_LIMIT_*` variable to `0` (or a negative value) to disable that specific check. Admin scripts additionally read `RAINZEN_DB_PATH` and, for `reset-password`, `RAINZEN_NEW_PASSWORD`; they are never needed by the running server. `SMOKE_BASE_URL` is only used by the local smoke-test script.
 
-For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) that overwrites forwarding headers, forward to container port `8080`, and keep `SITE_URL=https://…` plus `TRUST_PROXY=true`. To use a custom domain with the prebuilt image, set the repository variable `SITE_URL` before publishing a tag (or build yourself with `docker build --build-arg SITE_URL=https://…`); passing runtime `SITE_URL` alone only updates runtime cookie/origin behaviour, not the prerendered canonical/OG URLs.
+For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik), forward to container port `8080`, and set `SITE_URL=https://…` plus `TRUST_PROXY=true`. The proxy must set or overwrite `X-Forwarded-For` (for example Nginx `$proxy_add_x_forwarded_for`, which appends the real client address; Caddy does this by default), `X-Forwarded-Host` and `X-Forwarded-Proto: https`. The app reads the last `X-Forwarded-For` entry as the client IP for rate limiting and logs. HTTPS deployments (`SITE_URL=https://…`, `COOKIE_SECURE=true` or a trusted proxy sending `X-Forwarded-Proto: https`) receive `Strict-Transport-Security: max-age=15552000` and `Secure` session cookies; plain HTTP deployments do not send HSTS. Every response carries `Permissions-Policy: camera=(), microphone=(), geolocation=()`. To use a custom domain with the prebuilt image, set the repository variable `SITE_URL` before publishing a tag (or build yourself with `docker build --build-arg SITE_URL=https://…`); passing runtime `SITE_URL` alone only updates runtime cookie/HSTS/origin behaviour, not the prerendered canonical/OG URLs.
 
 ### Container logs
 
@@ -187,7 +188,7 @@ Example lines:
 | `mix.create`, `mix.update`, `mix.delete` | info | `userId`, `mixId`, `ip` plus `name`, `soundCount`, `nameChanged`, `snapshotChanged` |
 | `mix.unreadable`, `auth.session.*` | error | `error` and the related account or mix identifier |
 
-- Query strings, request bodies, passwords and session tokens are never logged. IP addresses come from the direct socket or, when `TRUST_PROXY=true`, from the first `X-Forwarded-For` / `X-Real-IP` header supplied by your proxy.
+- Query strings, request bodies, passwords and session tokens are never logged. IP addresses come from the direct socket or, when `TRUST_PROXY=true`, from the last `X-Forwarded-For` entry appended by your proxy (falling back to `X-Real-IP`).
 - Timestamps default to `Asia/Shanghai`; change `TZ` to any IANA timezone (for example `TZ=Europe/Berlin` or `TZ=UTC`) in `.env` or Compose and restart. Invalid names fall back to `Asia/Shanghai`.
 - `LOG_LEVEL=debug` adds `/api/health` access logs, which are hidden at the default `info` level so container healthchecks do not flood the log.
 
@@ -195,7 +196,7 @@ Example lines:
 
 - **Guest mode**: selecting sounds, favorites, local presets, theme, notes, and todos stay in your browser's local storage. No account is required and no data is sent to the server.
 - **Optional account**: only a username, a bcrypt password hash, saved mixes (`{version: 1, sounds: {…}}`), and session records are stored in your self-hosted SQLite database. No email address is collected and there is no password-recovery flow.
-- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie (`rainzen_session`); the database stores only its SHA-256 hash. Logging out revokes the session.
+- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie (`rainzen_session`); HTTPS deployments (`SITE_URL=https://…` or `COOKIE_SECURE=true`) add `Secure` and send `Strict-Transport-Security`. The database stores only the token's SHA-256 hash. Logging out revokes the session.
 - External connections happen only when you use them: music radio (Radio Browser API and station streams/favicons) and the Lofi YouTube player. Fonts are bundled at build time.
 
 ### Backups and restore
@@ -227,7 +228,7 @@ docker compose -f docker-compose.example.yml exec rainzen node scripts/backup-db
 docker compose -f docker-compose.example.yml exec -e RAINZEN_NEW_PASSWORD='a-new-password' rainzen node scripts/reset-password.mjs <username>
 ```
 
-The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Speed, pitch/rate, and random-effect settings from wheesys are not part of RainZen's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
+The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Fresh target databases are stamped with `user_version = 1` so the first server start applies migration v2 (which creates the tool-layout table); databases already at a newer version are left untouched. Speed, pitch/rate, and random-effect settings from wheesys are not part of RainZen's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
 
 ## Mix format and API
 
@@ -251,8 +252,9 @@ Share links remain backward compatible: volume-only mixes are encoded as the leg
 | `GET` | `/api/auth/me` | Current user, or 401. |
 | `GET` / `POST` | `/api/mixes` | List or create cloud mixes. |
 | `GET` / `PATCH` / `DELETE` | `/api/mixes/:id` | Read, rename/replace, or delete a mix you own. |
+| `GET` / `PUT` | `/api/tools-layout` | Read or save the account's tool-card layout (`{ layout: string[] }`, ordered list of the nine tool IDs; an empty array is allowed). |
 
-API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVALID_SNAPSHOT`, `MIX_LIMIT_REACHED`) that the UI translates. State-changing requests require `Content-Type: application/json` and a same-origin `Origin` when present.
+API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVALID_SNAPSHOT`, `MIX_LIMIT_REACHED`) that the UI translates. State-changing requests require `Content-Type: application/json` and, when an `Origin` header is present, a same-origin match (the expected origin is `SITE_URL`, or the forwarded `X-Forwarded-Host`/`X-Forwarded-Proto` when `SITE_URL` is unset and `TRUST_PROXY=true`). JSON bodies are capped at 64 KB; oversized payloads — including chunked uploads without `Content-Length` — return `413 PAYLOAD_TOO_LARGE`.
 
 ## Running online (GitHub and beyond)
 
@@ -268,10 +270,10 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 | `pnpm build` | Prerender Chinese (default) and English pages and build the Node server bundle + PWA. |
 | `pnpm start:prod` | Run the built production server with structured JSON logs (after `pnpm build`). |
 | `pnpm typecheck` | `astro check` (Astro + TypeScript). |
-| `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, i18n parity). |
+| `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, rate limiting, HTTP security, i18n parity). |
 | `pnpm check` | Biome lint/format check. |
 | `pnpm smoke:api` | End-to-end API smoke test against `SMOKE_BASE_URL` (default `http://127.0.0.1:8080`). |
-| `pnpm brand:assets` | Regenerate app icons, PWA icons, responsive hero WebP images, OG image and banner from `brand/rainzen-icon.jpg` and `brand/rainzen-hero.jpg`. |
+| `pnpm brand:assets` | Sync the transparent icon pack (`brand/transparent-icon-pack/`) into `public/`, build the Apple Touch icon, and regenerate responsive hero WebP images, OG image and banner from `assets/hero-rainzen-master.webp`. |
 
 Run the API smoke test against a running instance:
 

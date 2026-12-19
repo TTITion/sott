@@ -39,7 +39,7 @@ function HeroActionsInner() {
   return (
     <div className={styles.actions}>
       <button
-        aria-label={isPlaying ? t('hero.ctaPlaying') : t('hero.cta')}
+        aria-label={isPlaying ? t('hero.pauseAria') : t('hero.cta')}
         aria-pressed={isPlaying}
         className={styles.cta}
         data-state={isPlaying ? 'playing' : 'idle'}
@@ -57,22 +57,22 @@ function HeroActionsInner() {
             <svg
               aria-hidden="true"
               fill="currentColor"
-              height="13"
+              height="15"
               viewBox="0 0 24 24"
-              width="13"
+              width="15"
             >
-              <rect height="15" rx="1.6" width="4.2" x="6.6" y="4.5" />
-              <rect height="15" rx="1.6" width="4.2" x="13.2" y="4.5" />
+              <rect height="14" rx="1.2" width="3.6" x="6.5" y="5" />
+              <rect height="14" rx="1.2" width="3.6" x="13.9" y="5" />
             </svg>
           ) : (
             <svg
               aria-hidden="true"
               fill="currentColor"
-              height="13"
+              height="15"
               viewBox="0 0 24 24"
-              width="13"
+              width="15"
             >
-              <path d="M8 5.4v13.2a1 1 0 0 0 1.52.86l11.1-6.6a1 1 0 0 0 0-1.72l-11.1-6.6A1 1 0 0 0 8 5.4Z" />
+              <path d="M7.5 4.86v14.28a1 1 0 0 0 1.52.85l11.42-7.14a1 1 0 0 0 0-1.7L9.02 4.01a1 1 0 0 0-1.52.85Z" />
             </svg>
           )}
         </span>

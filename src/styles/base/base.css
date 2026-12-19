@@ -1,3 +1,17 @@
+:root {
+  /* Layering scale: chrome sits below menus and modals, dialogs above all. */
+  --z-topbar: 40;
+  --z-dock: 45;
+  --z-popover: 60;
+  --z-modal: 70;
+  --z-modal-content: 71;
+  --z-dialog: 80;
+  --z-dialog-content: 81;
+  --z-ghost: 90;
+  --z-toast: 100;
+  --z-tooltip: 110;
+}
+
 *,
 *::before,
 *::after {
@@ -24,7 +38,6 @@ body {
     radial-gradient(520px 380px at 88% 18%, var(--page-glow-2), transparent 72%),
     linear-gradient(to right, var(--page-grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--page-grid-line) 1px, transparent 1px);
-  background-attachment: fixed;
   background-size:
     auto,
     auto,

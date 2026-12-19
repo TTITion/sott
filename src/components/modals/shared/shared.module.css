@@ -5,16 +5,18 @@
   width: 100%;
   padding: 12px;
   margin-top: 12px;
-  background-color: var(--color-background);
+  background: var(--glass-tile-bg);
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: 14px;
+  box-shadow: var(--glass-tile-shadow);
 
   & .sound {
     padding: 8px 16px;
     font-size: var(--font-sm);
     font-weight: 500;
-    background-color: var(--color-surface);
+    background: var(--glass-control-bg);
     border: 1px solid var(--color-border);
     border-radius: 100px;
+    box-shadow: var(--glass-control-shadow);
   }
 }

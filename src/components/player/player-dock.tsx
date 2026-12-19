@@ -1,5 +1,5 @@
 import { type CSSProperties, useCallback } from 'react';
-import { BiPause, BiPlay } from 'react-icons/bi/index';
+import { BiPause, BiPlay } from 'react-icons/bi';
 
 import { MediaControls } from '@/components/media-controls';
 import { SharedModal } from '@/components/modals/shared';

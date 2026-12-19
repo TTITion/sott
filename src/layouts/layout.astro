@@ -91,8 +91,32 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
         );
       })();
     </script>
+    <!-- Browser tab icon: fixed dark-theme mark (white inner strokes) for
+         every theme; only the topbar LOGO follows the active theme. -->
     <link href="/favicon.ico" rel="icon" sizes="any" />
-    <link href="/brand/rainzen-logo.svg" rel="icon" type="image/svg+xml" />
+    <link
+      href="/favicon-32x32.png"
+      rel="icon"
+      sizes="32x32"
+      type="image/png"
+    />
+    <link
+      href="/favicon-16x16.png"
+      rel="icon"
+      sizes="16x16"
+      type="image/png"
+    />
+    <link
+      href="/favicon-48x48.png"
+      rel="icon"
+      sizes="48x48"
+      type="image/png"
+    />
+    <link
+      href="/brand/rainzen-logo-dark.svg"
+      rel="icon"
+      type="image/svg+xml"
+    />
     <link href="/apple-touch-icon.png" rel="apple-touch-icon" sizes="180x180" />
     <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-inter-tight" />

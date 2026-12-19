@@ -1,35 +1,74 @@
 import { create } from 'zustand';
 
-export const BREATH_PHASES = [
-  { className: 'inhale', key: 'mixer.breath.inhale', seconds: 4 },
-  { className: 'hold', key: 'mixer.breath.hold', seconds: 7 },
-  { className: 'exhale', key: 'mixer.breath.exhale', seconds: 8 },
-] as const;
+export type BreathPhase = 'inhale' | 'hold' | 'exhale';
+
+export const BREATH_PHASES: ReadonlyArray<BreathPhase> = [
+  'inhale',
+  'hold',
+  'exhale',
+];
+
+/** 4-7-8 rhythm: inhale 4s → hold 7s → exhale 8s. */
+export const BREATH_DURATIONS: Record<BreathPhase, number> = {
+  inhale: 4,
+  hold: 7,
+  exhale: 8,
+};
 
 interface BreathingStore {
   active: boolean;
-  next: () => void;
-  phase: number;
+  phase: BreathPhase;
+  /** Seconds left in the current phase, counted down every second. */
+  seconds: number;
   stop: () => void;
   toggle: () => void;
 }
 
-/**
- * Breathing state lives in a store so swapping/replacing the module inside the
- * mixer rail never resets an in-progress 4-7-8 session.
- */
-export const useBreathingStore = create<BreathingStore>(set => ({
+let timer: ReturnType<typeof setInterval> | null = null;
+
+function clearTimer() {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+}
+
+export const useBreathingStore = create<BreathingStore>()((set, get) => ({
   active: false,
-  next() {
-    set(state => ({ phase: (state.phase + 1) % BREATH_PHASES.length }));
-  },
-  phase: 0,
+  phase: 'inhale',
+  seconds: BREATH_DURATIONS.inhale,
+
   stop() {
-    set({ active: false, phase: 0 });
+    clearTimer();
+    set({ active: false, phase: 'inhale', seconds: BREATH_DURATIONS.inhale });
   },
+
   toggle() {
-    set(state =>
-      state.active ? { active: false, phase: 0 } : { active: true, phase: 0 },
-    );
+    if (get().active) {
+      get().stop();
+      return;
+    }
+
+    clearTimer();
+    set({ active: true, phase: 'inhale', seconds: BREATH_DURATIONS.inhale });
+
+    timer = setInterval(() => {
+      const { active, phase, seconds } = get();
+      if (!active) {
+        clearTimer();
+        return;
+      }
+
+      if (seconds > 1) {
+        set({ seconds: seconds - 1 });
+        return;
+      }
+
+      const next =
+        BREATH_PHASES[
+          (BREATH_PHASES.indexOf(phase) + 1) % BREATH_PHASES.length
+        ];
+      set({ phase: next, seconds: BREATH_DURATIONS[next] });
+    }, 1000);
   },
 }));

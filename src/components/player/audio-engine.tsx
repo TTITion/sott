@@ -1,17 +1,18 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Howler } from 'howler';
 
 import { FADE_OUT } from '@/constants/events';
 import { useSound } from '@/hooks/use-sound';
 import { subscribe } from '@/lib/event';
-import { ALL_SOUNDS } from '@/lib/scenes';
+import { ALL_SOUNDS, SOUND_BY_ID } from '@/lib/scenes';
 import { useSettingsStore } from '@/stores/settings';
 import { useSoundStore } from '@/stores/sound';
 
 /**
- * One invisible voice per catalog sound. Keeps Howler playback, per-sound
- * volume, swell oscillation and the fade-out event working no matter which
- * tab is visible (the old per-card <Sound> components are no longer mounted).
+ * One invisible voice per selected sound. Voices are only mounted while their
+ * sound is selected, so Howl instances and decoded PCM buffers are created
+ * lazily on first play and released again (see useSound cleanup) once the
+ * layer is switched off.
  */
 function EngineVoice({ id, src }: { id: string; src: string }) {
   const isPlaying = useSoundStore(state => state.isPlaying);
@@ -39,6 +40,19 @@ function EngineVoice({ id, src }: { id: string; src: string }) {
 }
 
 export function AudioEngine() {
+  // Primitive selector keeps the parent from re-rendering on every slider tick
+  // while still mounting/unmounting voices whenever the selection changes.
+  const selectedKey = useSoundStore(state =>
+    ALL_SOUNDS.filter(sound => state.sounds[sound.id]?.isSelected)
+      .map(sound => sound.id)
+      .join('|'),
+  );
+
+  const selectedIds = useMemo(
+    () => (selectedKey ? selectedKey.split('|') : []),
+    [selectedKey],
+  );
+
   useEffect(() => {
     const onChange = () => {
       const { ctx } = Howler;
@@ -73,9 +87,12 @@ export function AudioEngine() {
 
   return (
     <>
-      {ALL_SOUNDS.map(sound => (
-        <EngineVoice id={sound.id} key={sound.id} src={sound.src} />
-      ))}
+      {selectedIds.map(id => {
+        const sound = SOUND_BY_ID.get(id);
+        return sound ? (
+          <EngineVoice id={sound.id} key={sound.id} src={sound.src} />
+        ) : null;
+      })}
     </>
   );
 }

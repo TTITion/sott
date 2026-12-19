@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { FaUser } from 'react-icons/fa/index';
+import { FaUser } from 'react-icons/fa';
 
 import {
   Modal,

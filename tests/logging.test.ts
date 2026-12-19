@@ -100,23 +100,41 @@ describe('log records', () => {
 });
 
 describe('client IP resolution', () => {
-  it('prefers forwarded headers from a trusted proxy', () => {
+  it('uses the last X-Forwarded-For entry appended by a trusted proxy', () => {
+    // A client may send its own X-Forwarded-For value; the trusted proxy
+    // appends the address it actually observed as the final entry.
     expect(
       resolveClientIp({
-        forwardedFor: '203.0.113.7, 10.0.0.2',
+        forwardedFor: '203.0.113.7, 198.51.100.23',
         realIp: '198.51.100.1',
         remoteAddress: '172.17.0.1',
+        trustProxy: true,
+      }),
+    ).toBe('198.51.100.23');
+    expect(
+      resolveClientIp({
+        forwardedFor: '203.0.113.7',
+        remoteAddress: '172.17.0.1',
+        trustProxy: true,
       }),
     ).toBe('203.0.113.7');
     expect(
       resolveClientIp({
         realIp: '198.51.100.1',
         remoteAddress: '172.17.0.1',
+        trustProxy: true,
       }),
     ).toBe('198.51.100.1');
   });
 
-  it('uses the socket address when proxy headers are not trusted', () => {
+  it('ignores forwarded headers by default and when proxy trust is disabled', () => {
+    expect(
+      resolveClientIp({
+        forwardedFor: '203.0.113.7',
+        realIp: '198.51.100.1',
+        remoteAddress: '::ffff:172.17.0.2',
+      }),
+    ).toBe('172.17.0.2');
     expect(
       resolveClientIp({
         forwardedFor: '203.0.113.7',

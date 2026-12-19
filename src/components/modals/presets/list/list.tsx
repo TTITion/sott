@@ -1,4 +1,4 @@
-import { FaPlay, FaRegTrashAlt } from 'react-icons/fa/index';
+import { FaPlay, FaRegTrashAlt } from 'react-icons/fa';
 
 import { useT } from '@/contexts/locale';
 import { usePresetStore } from '@/stores/preset';

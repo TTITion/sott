@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { IoCheckmark, IoCopyOutline } from 'react-icons/io5/index';
+import { IoCheckmark, IoCopyOutline } from 'react-icons/io5';
 
 import {
   Modal,

@@ -2,8 +2,8 @@
   position: fixed;
   bottom: 16px;
   left: 50%;
-  z-index: 45;
-  width: min(740px, calc(100% - 28px));
+  z-index: var(--z-dock);
+  width: min(520px, calc(100% - 28px));
   transform: translateX(-50%);
 }
 
@@ -121,7 +121,7 @@
   display: flex;
   gap: 6px;
   align-items: center;
-  width: 138px;
+  width: 124px;
   color: var(--color-foreground-subtle);
 
   & svg {

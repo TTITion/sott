@@ -1,8 +1,8 @@
-export type TabId = 'overview' | 'mixer' | 'library';
+export type TabId = 'overview' | 'mixer' | 'library' | 'tools';
 
 export const TAB_CHANGE_EVENT = 'rainzen:tabchange';
 
-const TAB_IDS: ReadonlyArray<TabId> = ['overview', 'mixer', 'library'];
+const TAB_IDS: ReadonlyArray<TabId> = ['overview', 'mixer', 'library', 'tools'];
 
 export function isTabId(value: unknown): value is TabId {
   return (
@@ -41,7 +41,7 @@ export function switchTab(tab: TabId, options: { scroll?: boolean } = {}) {
   window.dispatchEvent(new CustomEvent(TAB_CHANGE_EVENT, { detail: tab }));
 }
 
-/** Reads the tab requested in the URL hash (`#mixer`, `#library`). */
+/** Reads the tab requested in the URL hash (`#mixer`, `#library`, `#tools`). */
 export function initialTabFromHash(): TabId {
   if (typeof window === 'undefined') return 'overview';
 

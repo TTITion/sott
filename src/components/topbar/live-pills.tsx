@@ -49,6 +49,7 @@ export function LivePills() {
 
   const live = isPlaying && volume > 0.001;
   const dbValue = estimateDb(isPlaying, layers, totalVolume, volume);
+  const isNegInfinity = dbValue === '−∞';
 
   return (
     <div className={styles.live} data-state={live ? 'playing' : 'idle'}>
@@ -69,25 +70,28 @@ export function LivePills() {
         <span aria-hidden="true" className={styles.sep}>
           ·
         </span>
-        <span>
-          <span className={styles.num}>{dbValue}</span> dB
+        <span className={styles.db}>
+          {isNegInfinity ? '−∞' : <span className={styles.num}>{dbValue}</span>}{' '}
+          dB
         </span>
       </span>
 
-      <span className={styles.pill}>
-        <span
-          className={styles.mixName}
-          data-mix-label={identity.kind}
-          title={identity.fullLabel}
-        >
-          {identity.label}
-        </span>
-        <span aria-hidden="true" className={styles.sep}>
-          ·
-        </span>
-        <span>
-          <span className={styles.num}>{layers}</span>{' '}
-          {layers === 1 ? 'LAYER' : 'LAYERS'}
+      <span className={cn(styles.pill, styles.mixPill)}>
+        <span className={styles.mixText}>
+          <span
+            className={styles.mixName}
+            data-mix-label={identity.kind}
+            title={identity.fullLabel}
+          >
+            {identity.label}
+          </span>
+          <span aria-hidden="true" className={styles.sep}>
+            ·
+          </span>
+          <span className={styles.layerCount}>
+            <span className={styles.num}>{layers}</span>{' '}
+            {layers === 1 ? 'LAYER' : 'LAYERS'}
+          </span>
         </span>
       </span>
     </div>

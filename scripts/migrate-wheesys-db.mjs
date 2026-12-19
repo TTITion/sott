@@ -164,6 +164,17 @@ if (dryRun) {
   target.pragma('foreign_keys = ON');
   target.pragma('busy_timeout = 5000');
   target.exec(schemaSql);
+
+  // schemaSql above is the v1 schema created by hand. Record it so the app's
+  // migration runner continues with v2 (tool_layouts) on first start instead
+  // of re-running v1 and failing on already existing tables. Existing newer
+  // databases (user_version >= 2) are left untouched.
+  const currentVersion = Number(
+    target.pragma('user_version', { simple: true }),
+  );
+  if (!Number.isFinite(currentVersion) || currentVersion < 1) {
+    target.pragma('user_version = 1');
+  }
 }
 
 const targetTables = new Set(

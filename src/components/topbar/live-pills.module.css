@@ -1,7 +1,7 @@
 .live {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
@@ -11,23 +11,22 @@
    to the 36px control row so the readouts read as peers, not a separate HUD. */
 .pill {
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
-  height: 34px;
+  height: 32px;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--color-foreground-subtle);
   white-space: nowrap;
   background: var(--glass-control-bg);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   box-shadow: var(--glass-control-shadow);
-  backdrop-filter: var(--surface-blur);
   transition:
     color 180ms ease,
     background 180ms ease,
@@ -52,14 +51,36 @@
   box-shadow: var(--glass-control-shadow-hover);
 }
 
+.mixPill {
+  align-items: center;
+}
+
+/* Align the CJK scheme name and Latin numerals on one shared baseline. */
+.mixText {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .mixName {
   min-width: 0;
   overflow: hidden;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
+  line-height: 1;
   letter-spacing: 0.01em;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layerCount {
+  flex: none;
+}
+
+.db {
   white-space: nowrap;
 }
 
@@ -106,35 +127,39 @@
   }
 }
 
+/* Compact desktop topbar: drop the secondary sample-rate readout before the
+   tabs start to squeeze, then centre the pills on tablet widths. */
+@media (width <= 1120px) {
+  .khz {
+    display: none;
+  }
+}
+
 @media (width <= 960px) {
   .live {
     justify-content: center;
   }
 
   .pill {
-    height: 32px;
-    padding: 0 11px;
-    font-size: 10.5px;
+    height: 31px;
+    padding: 0 9px;
+    font-size: 10px;
   }
 
   .mixName {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 }
 
 @media (width <= 420px) {
   .live {
-    gap: 6px;
+    gap: 5px;
   }
 
   .pill {
-    height: 30px;
-    padding: 0 10px;
-    font-size: 10px;
-  }
-
-  .khz {
-    display: none;
+    height: 29px;
+    padding: 0 9px;
+    font-size: 9.5px;
   }
 }
 
@@ -146,12 +171,12 @@
   }
 
   .pill {
-    gap: 5px;
+    gap: 4px;
     padding: 0 8px;
-    font-size: 9.5px;
+    font-size: 9px;
   }
 
   .mixName {
-    font-size: 10.5px;
+    font-size: 10px;
   }
 }

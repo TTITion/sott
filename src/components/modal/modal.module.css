@@ -1,7 +1,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: var(--z-modal);
   background-color: var(--color-backdrop);
   backdrop-filter: blur(3px);
 }
@@ -10,7 +10,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: 20;
+  z-index: var(--z-modal-content);
   width: 100%;
   max-height: 100%;
   padding: 50px 0;
@@ -25,7 +25,7 @@
     padding: 26px;
     padding-top: 44px;
     margin: 0 auto;
-    pointer-events: fill;
+    pointer-events: auto;
     background: var(--popup-glass-bg);
     border: 1px solid var(--popup-glass-border);
     border-radius: 22px;
@@ -59,7 +59,7 @@
       &:hover,
       &:focus-visible {
         color: var(--color-foreground);
-        background-color: var(--color-surface-hover);
+        background: var(--switch-bg);
       }
 
       &:focus-visible {
@@ -75,6 +75,25 @@
   align-items: flex-start;
   justify-content: space-between;
   margin-bottom: 20px;
+}
+
+@media (width <= 640px) {
+  .modal {
+    padding: 12px 0;
+
+    & .content {
+      width: calc(100% - 24px);
+      padding: 20px 16px;
+      padding-top: 42px;
+      border-radius: 18px;
+
+      &.wide {
+        width: calc(100% - 16px);
+        padding: 14px;
+        padding-top: 42px;
+      }
+    }
+  }
 }
 
 .title {
@@ -108,17 +127,18 @@
   font-weight: 500;
   color: var(--color-foreground);
   cursor: pointer;
-  background-color: var(--color-surface-hover);
-  border: none;
+  background: var(--switch-bg);
+  border: 1px solid var(--color-border);
   border-radius: 999px;
   outline: none;
   transition:
     color 180ms ease,
-    background-color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
     transform 120ms ease;
 
   &:hover {
-    background-color: var(--color-surface-active);
+    border-color: var(--color-border-strong);
   }
 
   &:active {
@@ -136,11 +156,21 @@
   }
 
   &.primary {
-    color: var(--color-inverted-foreground);
-    background-color: var(--color-inverted-background);
+    color: var(--gold-button-foreground);
+    background-color: var(--color-amber);
+    background-image: linear-gradient(
+      180deg,
+      var(--gold-button-top) 0%,
+      var(--gold-button-mid) 52%,
+      var(--gold-button-bottom) 100%
+    );
+    border-color: var(--gold-button-border);
+    box-shadow: var(--gold-button-highlight), var(--gold-button-shadow);
 
     &:hover {
       background-color: var(--color-inverted-background-hover);
+      border-color: var(--gold-button-border);
+      filter: brightness(1.05);
     }
   }
 

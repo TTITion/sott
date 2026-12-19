@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { BiSearch } from 'react-icons/bi/index';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BiSearch } from 'react-icons/bi';
 
 import { Container } from '@/components/container';
 import { LocaleProvider, useT } from '@/contexts/locale';
@@ -21,6 +21,11 @@ function SoundLibraryInner() {
 
   const [category, setCategory] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    setReady(true);
+  }, []);
 
   const total = ALL_SOUNDS.length;
 
@@ -46,30 +51,31 @@ function SoundLibraryInner() {
     });
   }, [category, locale, query]);
 
-  const loadSound = useCallback(
+  const toggleSound = useCallback(
     (soundId: string) => {
       const store = useSoundStore.getState();
 
       if (store.locked) return;
 
+      const name = soundLabel(locale, soundId, soundId);
       const state = store.sounds[soundId];
 
-      if (!state?.isSelected) {
-        if (!state || state.volume < 0.55) store.setVolume(soundId, 0.55);
-        store.select(soundId);
+      if (state?.isSelected) {
+        store.unselect(soundId);
+        showSnackbar(t('library.unselectToast', { name }), 2000);
+        return;
       }
 
+      if (!state || state.volume < 0.55) store.setVolume(soundId, 0.55);
+      store.select(soundId);
       store.play();
 
-      showSnackbar(
-        t('library.loadToast', {
-          name: soundLabel(locale, soundId, soundId),
-        }),
-        2000,
-      );
+      showSnackbar(t('library.loadToast', { name }), 2000);
     },
     [locale, showSnackbar, t],
   );
+
+  if (!ready) return <Container className={styles.panel}>{null}</Container>;
 
   return (
     <Container className={styles.panel}>
@@ -140,7 +146,7 @@ function SoundLibraryInner() {
                 className={cn(styles.item, selected && styles.itemActive)}
                 key={sound.id}
                 type="button"
-                onClick={() => loadSound(sound.id)}
+                onClick={() => toggleSound(sound.id)}
               >
                 <span className={styles.itemText}>
                   <span className={styles.itemTitle}>

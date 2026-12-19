@@ -58,7 +58,7 @@ export function getMaxMixesPerUser(): number {
 }
 
 export function isTrustedProxyEnabled(): boolean {
-  return envFlag(process.env.TRUST_PROXY, true);
+  return envFlag(process.env.TRUST_PROXY, false);
 }
 
 export const MIX_NAME_MAX_LENGTH = 60;

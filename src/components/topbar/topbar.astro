@@ -13,6 +13,7 @@ const tabs = [
   { id: 'overview', label: t(locale, 'nav.overview') },
   { id: 'mixer', label: t(locale, 'nav.mixer') },
   { id: 'library', label: t(locale, 'nav.library') },
+  { id: 'tools', label: t(locale, 'nav.tools') },
 ];
 ---
 
@@ -27,10 +28,19 @@ const tabs = [
       <span aria-hidden="true" class="brand-mark">
         <img
           alt=""
+          class="brand-logo brand-logo-dark"
           decoding="async"
-          height="34"
-          src="/brand/rainzen-logo.svg"
-          width="34"
+          height="36"
+          src="/brand/rainzen-logo-dark.svg"
+          width="36"
+        />
+        <img
+          alt=""
+          class="brand-logo brand-logo-light"
+          decoding="async"
+          height="36"
+          src="/brand/rainzen-logo-light.svg"
+          width="36"
         />
       </span>
       <span class="brand-text">
@@ -108,7 +118,7 @@ const tabs = [
   .topbar {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: var(--z-topbar);
     background: var(--topbar-bg);
     border-bottom: 1px solid var(--color-border);
     backdrop-filter: var(--glass-blur);
@@ -119,19 +129,19 @@ const tabs = [
 
   .topbar-inner {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
     width: 90%;
     max-width: 1180px;
-    padding: 12px 0;
+    padding: 10px 0;
     margin: 0 auto;
   }
 
   .brand {
     display: flex;
     flex: none;
-    gap: 10px;
+    gap: 3px;
     align-items: center;
     padding: 0;
     color: var(--color-foreground);
@@ -151,42 +161,59 @@ const tabs = [
     flex: none;
     width: 34px;
     height: 34px;
-    overflow: hidden;
-    border-radius: 9px;
-    box-shadow:
-      0 0 0 1px var(--color-border),
-      0 4px 12px rgb(0 0 0 / 16%);
     place-items: center;
-
-    & img {
-      display: block;
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-    }
   }
 
+  .brand-logo {
+    display: block;
+    grid-area: 1 / 1;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 8px rgb(0 0 0 / 18%));
+  }
+
+  .brand-logo-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .brand-logo-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .brand-logo-light {
+    display: block;
+  }
+
+  /* The two lines form one signature the height of the logo, centred on the
+     logo's midline: 听雨 stays bold on top, RainZen is kept deliberately
+     small and tucked underneath so it reads as a quiet caption. */
   .brand-text {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    line-height: 1.15;
-    text-align: center;
+    gap: 1.5px;
+    justify-content: center;
+    width: max-content;
+    height: 34px;
+    text-align: left;
   }
 
   .brand-title {
-    padding-left: 0em;
     font-family: var(--font-heading);
     font-size: 14px;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    line-height: 1;
+    letter-spacing: 0.04em;
   }
 
   .brand-sub {
-    padding-left: 0.16em;
-    margin-top: 3px;
-    font-size: 10px;
-    letter-spacing: 0.16em;
+    /* Seven mono glyphs at half of 听雨's size are 0.16em wider than the two
+       CJK glyphs, so pull the caption left by half that difference: it sits
+       centred under 听雨 while the Chinese keeps its position under the logo. */
+    margin-left: -0.16em;
+    font-size: 7px;
+    line-height: 1;
+    letter-spacing: 0.04em;
     color: var(--color-foreground-subtler);
     text-transform: uppercase;
   }
@@ -194,10 +221,10 @@ const tabs = [
   .nav-tabs {
     display: flex;
     flex: 0 1 auto;
-    gap: 4px;
+    gap: 2px;
     align-items: center;
     min-width: 0;
-    padding: 4px;
+    padding: 3px;
     margin: 0 auto;
     overflow-x: auto;
     background: var(--glass-control-bg);
@@ -212,10 +239,11 @@ const tabs = [
   }
 
   .nav-tab {
-    padding: 6px 14px;
+    padding: 5px 12px;
     font-family: var(--font-heading);
     font-size: 13px;
     font-weight: 500;
+    line-height: 1.25;
     color: var(--color-foreground-subtle);
     white-space: nowrap;
     cursor: pointer;
@@ -246,7 +274,7 @@ const tabs = [
   .topbar-right {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
     min-width: 0;
   }
@@ -254,7 +282,7 @@ const tabs = [
   @media (width <= 640px) {
     .topbar-inner {
       gap: 8px;
-      padding: 10px 0;
+      padding: 8px 0;
     }
 
     .brand-title {
@@ -262,11 +290,11 @@ const tabs = [
     }
 
     .brand-sub {
-      font-size: 9px;
+      font-size: 6.5px;
     }
 
     .nav-tab {
-      padding: 5px 12px;
+      padding: 5px 11px;
       font-size: 12.5px;
     }
   }
@@ -280,7 +308,7 @@ const tabs = [
         'brand tabs right'
         'live live live';
       grid-template-columns: auto minmax(0, 1fr) auto;
-      row-gap: 8px;
+      row-gap: 7px;
     }
 
     .brand {

@@ -18,7 +18,9 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
-      TRUST_PROXY: ${TRUST_PROXY:-true}
+      # Set to true only behind a reverse proxy that sets/overwrites the
+      # X-Forwarded-* headers (see docker-compose.example.yml).
+      TRUST_PROXY: ${TRUST_PROXY:-false}
     volumes:
       - rainzen-data:/app/data
 

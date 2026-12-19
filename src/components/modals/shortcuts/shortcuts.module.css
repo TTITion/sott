@@ -18,7 +18,7 @@
   & .divider {
     flex-grow: 1;
     height: 1px;
-    background-color: var(--color-surface-hover);
+    background-color: var(--color-border);
   }
 
   & .keys {
@@ -31,7 +31,7 @@
 .key {
   padding: 6px 8px;
   font-size: var(--font-2xsm);
-  background-color: var(--color-surface);
+  background: var(--switch-bg);
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: 8px;
 }

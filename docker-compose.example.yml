@@ -12,13 +12,17 @@
 # release workflow defaults; to bake a custom domain, set the SITE_URL
 # repository variable before publishing a tag or build locally with
 # docker-compose.yml. The runtime SITE_URL below is still used for cookie
-# Secure detection and same-origin checks.
+# Secure detection, HSTS emission and same-origin checks.
+#
+# HTTPS: terminate TLS at a reverse proxy (Caddy, Nginx, Traefik) that sets or
+# overwrites X-Forwarded-For, X-Forwarded-Host and X-Forwarded-Proto, forward to
+# port 8080, set SITE_URL=https://your.domain and TRUST_PROXY=true.
 
 name: rainzen
 
 services:
   rainzen:
-    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.1.6}
+    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.3.0}
     container_name: rainzen
     restart: unless-stopped
     ports:
@@ -34,8 +38,10 @@ services:
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       # Login session lifetime in days (clamped to 1-365).
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
-      # Keep true behind a trusted reverse proxy; set false when directly exposed.
-      TRUST_PROXY: ${TRUST_PROXY:-true}
+      # Set true only behind a reverse proxy you control that sets/overwrites
+      # X-Forwarded-For, X-Forwarded-Host and X-Forwarded-Proto. Keep false when
+      # port 8080 is exposed directly (forwarded headers are then ignored).
+      TRUST_PROXY: ${TRUST_PROXY:-false}
       # Password hashing cost (4-15). Default 12; lower only for testing.
       BCRYPT_COST: ${BCRYPT_COST:-12}
       # Maximum saved cloud mixes per account (clamped to 1-1000).

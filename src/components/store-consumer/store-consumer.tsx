@@ -5,7 +5,7 @@ import { useSettingsStore } from '@/stores/settings';
 import { useNoteStore } from '@/stores/note';
 import { usePresetStore } from '@/stores/preset';
 import { useTodoStore } from '@/stores/todo';
-import { useWidgetLayoutStore } from '@/stores/widgets';
+import { useToolLayoutStore } from '@/stores/tool-layout';
 
 interface StoreConsumerProps {
   children: React.ReactNode;
@@ -18,7 +18,7 @@ export function StoreConsumer({ children }: StoreConsumerProps) {
     useNoteStore.persist.rehydrate();
     usePresetStore.persist.rehydrate();
     useTodoStore.persist.rehydrate();
-    useWidgetLayoutStore.persist.rehydrate();
+    useToolLayoutStore.persist.rehydrate();
   }, []);
 
   return <>{children}</>;

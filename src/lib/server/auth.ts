@@ -20,6 +20,7 @@ import {
   clearAttempts,
   countRecentAttempts,
   createSession,
+  deleteAttempt,
   deleteSession,
   getSessionUser,
   getUserForLogin,
@@ -175,26 +176,31 @@ function assertUnderLimit(key: string, max: number, windowMs: number): void {
   }
 }
 
-export function assertLoginAllowed(ip: string, username: string): void {
-  assertUnderLimit(
-    `login:ip:${ip}`,
-    RATE_LIMIT_LOGIN_MAX,
-    RATE_LIMIT_WINDOW_MS,
-  );
-  assertUnderLimit(
-    `login:user:${username.toLowerCase()}`,
-    RATE_LIMIT_LOGIN_USER_MAX,
-    RATE_LIMIT_WINDOW_MS,
-  );
-}
+/**
+ * Checks both login windows and immediately reserves one attempt in each.
+ *
+ * The checks and the inserts run synchronously (better-sqlite3) so concurrent
+ * requests cannot all pass the check while earlier attempts are still waiting
+ * on async bcrypt verification. Without the reservation, a burst of parallel
+ * requests could exceed the configured quota before any failure was recorded.
+ * Returns the row id of the IP attempt so it can be released on success.
+ */
+function reserveLoginAttempt(ip: string, username: string): number {
+  const ipKey = `login:ip:${ip}`;
+  const userKey = `login:user:${username.toLowerCase()}`;
 
-export function recordLoginFailure(ip: string, username: string): void {
+  assertUnderLimit(ipKey, RATE_LIMIT_LOGIN_MAX, RATE_LIMIT_WINDOW_MS);
+  assertUnderLimit(userKey, RATE_LIMIT_LOGIN_USER_MAX, RATE_LIMIT_WINDOW_MS);
+
   const now = Date.now();
-  recordAttempt(`login:ip:${ip}`, now);
-  recordAttempt(`login:user:${username.toLowerCase()}`, now);
+  recordAttempt(userKey, now);
+  return recordAttempt(ipKey, now);
 }
 
-export function clearLoginUserFailures(username: string): void {
+function releaseSuccessfulLogin(ipAttemptId: number, username: string): void {
+  // Successful logins do not consume the per-IP failure budget and reset the
+  // per-username failure window.
+  deleteAttempt(ipAttemptId);
   clearAttempts(`login:user:${username.toLowerCase()}`);
 }
 
@@ -220,17 +226,15 @@ export async function authenticate(
   const username = validateUsername(usernameInput);
   const password = validatePassword(passwordInput);
 
-  assertLoginAllowed(ip, username);
+  const ipAttemptId = reserveLoginAttempt(ip, username);
 
   const record = getUserForLogin(username);
   if (!record) {
-    recordLoginFailure(ip, username);
     throw new AppError('INVALID_CREDENTIALS', 401);
   }
 
   const valid = await verifyPassword(password, record.passwordHash);
   if (!valid) {
-    recordLoginFailure(ip, username);
     throw new AppError('INVALID_CREDENTIALS', 401);
   }
 
@@ -240,7 +244,7 @@ export async function authenticate(
     updatePasswordHash(record.id, rehash);
   }
 
-  clearLoginUserFailures(username);
+  releaseSuccessfulLogin(ipAttemptId, username);
 
   return { rehash, user: { id: record.id, username: record.username } };
 }

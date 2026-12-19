@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: var(--z-dialog);
   padding: 0;
   cursor: default;
   background: rgb(4 8 14 / 46%);
@@ -13,7 +13,7 @@
   position: fixed;
   top: 50%;
   left: 50%;
-  z-index: 81;
+  z-index: var(--z-dialog-content);
   display: flex;
   flex-direction: column;
   width: min(720px, calc(100vw - 28px));
@@ -30,6 +30,7 @@
 
 .head {
   display: flex;
+  flex: none;
   gap: 10px;
   align-items: flex-start;
   justify-content: space-between;
@@ -83,6 +84,7 @@
 
 .controls {
   display: flex;
+  flex: none;
   gap: 10px;
   align-items: center;
   padding: 0 18px;
@@ -138,7 +140,9 @@
 
 .categories {
   display: flex;
+  flex: none;
   gap: 6px;
+  align-items: center;
   padding: 0 18px 10px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -149,11 +153,17 @@
 }
 
 .chip {
+  display: inline-flex;
   flex: none;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
   padding: 5px 11px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.2;
   color: var(--color-foreground-subtle);
   white-space: nowrap;
   cursor: pointer;

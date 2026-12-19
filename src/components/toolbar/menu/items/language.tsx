@@ -1,4 +1,4 @@
-import { IoLanguage } from 'react-icons/io5/index';
+import { IoLanguage } from 'react-icons/io5';
 
 import { useT } from '@/contexts/locale';
 import { switchLocale } from '@/lib/locale';

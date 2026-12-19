@@ -87,6 +87,7 @@ export function MediaSessionTrack() {
     <audio
       id="media-session-track"
       loop
+      preload="none"
       ref={masterAudioSoundRef}
       src="/sounds/silence.wav"
     />

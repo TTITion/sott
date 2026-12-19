@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { defineConfig, fontProviders } from 'astro/config';
@@ -50,10 +52,73 @@ function webkitBackdropFilter() {
   };
 }
 
+const require = createRequire(import.meta.url);
+const iconsLibDir = dirname(require.resolve('react-icons/lib/esm/index.js'));
+
+function readIconRuntime() {
+  const stripReactImport = source =>
+    source.replace(/^import React from ["']react["'];?\s*/m, '');
+  const context = stripReactImport(
+    readFileSync(join(iconsLibDir, 'iconContext.js'), 'utf8'),
+  );
+  const base = stripReactImport(
+    readFileSync(join(iconsLibDir, 'iconBase.js'), 'utf8'),
+  ).replace(
+    /^import \{ IconContext, DefaultContext \} from ["']\.\/iconContext["'];?\s*/m,
+    '',
+  );
+  return `import React from 'react';\n${context}\n${base}\n`;
+}
+
+/**
+ * react-icons v4 entry files (`react-icons/<pack>`) point at ESM bundles whose
+ * `import { GenIcon } from '../lib'` uses an extensionless directory import:
+ * Node rejects it during SSR, and the CJS fallback prevents tree-shaking (one
+ * 22 MB chunk for every icon pack). Serving each pack as a virtual ESM module
+ * with the tiny runtime inlined fixes both: it works in dev and build SSR and
+ * only the icons actually referenced are bundled.
+ */
+function reactIconsEsm() {
+  const runtime = readIconRuntime();
+  const PREFIX = '\0rainzen-icons:';
+
+  return {
+    name: 'rainzen-react-icons-esm',
+    enforce: 'pre',
+    resolveId(source) {
+      const pack = /^react-icons\/([a-z0-9]+)$/.exec(source);
+      return pack ? `${PREFIX}${pack[1]}` : null;
+    },
+    load(id) {
+      if (!id.startsWith(PREFIX)) return null;
+      const pack = id.slice(PREFIX.length);
+      const file = require.resolve(`react-icons/${pack}/index.esm.js`);
+      const code = readFileSync(file, 'utf8').replace(
+        /import\s*\{\s*GenIcon\s*\}\s*from\s*["']\.\.\/lib["'];?/,
+        '',
+      );
+      return runtime + code;
+    },
+  };
+}
+
 export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
+  security: {
+    // Behind a TLS reverse proxy Astro's built-in origin check compares the
+    // Origin header against a localhost fallback URL (SITE_URL is not part of
+    // Astro's allowedDomains config, which must be known at build time) and
+    // therefore rejects same-origin body-less requests such as logout or mix
+    // deletion. Every mutating API route runs assertSameOrigin() from
+    // src/lib/server/http.ts instead, which checks SITE_URL or the forwarded
+    // host from a trusted proxy (TRUST_PROXY).
+    checkOrigin: false,
+  },
   devToolbar: { enabled: false },
+  vite: {
+    plugins: [reactIconsEsm()],
+  },
   fonts: [
     {
       cssVariable: '--font-inter',
@@ -90,25 +155,47 @@ export default defineConfig({
         lang: 'zh-CN',
         display: 'standalone',
         icons: [
-          ...[72, 128, 144, 152, 192, 256, 512].map(size => ({
+          ...[128, 192, 256, 512].map(size => ({
             sizes: `${size}x${size}`,
             src: `/assets/pwa/${size}.png`,
             type: 'image/png',
           })),
         ],
-        name: 'RainZen · 听雨',
+        name: 'RainZen 听雨 · 静谧自成',
         orientation: 'any',
         scope: '/',
         short_name: 'RainZen',
         start_url: '/',
         theme_color: '#080b10',
       },
-      maximumFileSizeToCacheInBytes: Number.MAX_SAFE_INTEGER,
+      maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       registerType: 'prompt',
       generateSW: {
-        globPatterns: ['**/*'],
-        globIgnores: ['**/server/**', '**/manifest.webmanifest'],
+        // Precache the app shell only. The 117 MB audio library is fetched on
+        // demand and cached at runtime as individual sounds get played.
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico,webmanifest,json}'],
+        globIgnores: [
+          '**/server/**',
+          '**/manifest.webmanifest',
+          '**/sounds/**',
+          '**/og.jpg',
+        ],
         navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: /\/sounds\/.*\.(?:mp3|wav)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'rainzen-audio-v1',
+              expiration: {
+                maxEntries: 120,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: { statuses: [0, 200] },
+              rangeRequests: true,
+            },
+          },
+        ],
       },
     }),
   ],

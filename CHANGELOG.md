@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.3.0 (2026-12-19)
+
+### ✨ Features
+
+* **Hero play capsule & dot spectrum**: replaced the gold hero button and 31-bar meter with a card-glass play capsule (inset spectrum slot · fixed-width label · round play/pause key) built from the shared card, tile and control tokens. The capsule and its spectrum slot keep one identical size in idle and playing states, always drawing all 21 dots (amber centre, accent flanks); dots hop on real FFT energy under spring-return gravity while playing and settle onto the centre line when paused, staying static under reduced motion. Labels are “开始聆听 / 正在聆听” (“Start listening / Listening”); a built-in `pauseAria` label keeps the button accessible. The spectrum reads `--color-accent` / `--color-amber` and repaints on theme change.
+* **Tools tab**: fourth top tab (right of Library) with 9 tool cards — sleep timer, countdown, notepad, todo, breathing guide (4-7-8 circle toggle with per-second countdown, circle-left/copy-right), binaural beats, isochronic tones, Lofi player and music radio — laid out in one ungrouped three-column grid (2 columns ≤900px, 1 column ≤620px). Every card can be dragged (pointer, drop before/after any target; on coarse pointers the handle grows to 38×40px and holding a drag near the viewport edges auto-scrolls the list) anywhere in the layout, removed, re-added via “Manage cards”, and reset; keyboard arrow reordering was removed (it did not work reliably), along with its copy. Guests persist in localStorage, signed-in users load/save through `GET/PUT /api/tools-layout` (new `tool_layouts` SQLite table, migration v2).
+* **Unified action language**: every start / stop / add / continue button in the Tools tab, the radio play key, the hero round play key, sliders and checkboxes now use the glass + sky-accent system shared with the scene cards (no gold); running states become solid accent. Modal neutral buttons, close buttons, account input focus rings and error hints share the same rounded glass tokens. Tool names and copy were harmonised (呼吸引导 / Breathing Guide, updated descriptions, grip hint).
+* **Menu trimmed to three groups**: language + theme; presets / shuffle / share; settings / shortcuts / about. Added an About dialog with version, sound count, license and the RainZen repository link; shortcuts for tools jump straight to the matching card.
+* **Overview presets**: “Quick scenes / My presets” switch beside the scene cards; guests see local presets, signed-in users also see cloud presets (load, delete, counts, login prompt).
+* **Save preset buttons** next to mixer Add track / Clear and next to Restore scene (opens the presets dialog).
+* **Unified copy**: page title and Media Session metadata now use “RainZen 听雨 · 静谧自成” with artist “RainZen”; removed the old crescent-drop icon family and switched to the full transparent icon pack (light/dark favicons, ICO, PNGs, SVG logos, theme-aware topbar logo, PWA icons, Apple Touch, About credits).
+* **Glass design language**: reworked Alabaster light tokens (cool-to-warm translucent sheen, visible glass edges) and tuned Obsidian; unified legacy modal/toolbox cards to rounded glass tiles; removed per-card `backdrop-filter` and kept blur only on floating chrome (topbar, dock, menus, modals, popovers).
+* **Performance**: react-icons imports now resolve to virtual tree-shakeable ESM modules (initial JS 24.0 MB raw / 6.5 MB gzip → 0.64 MB raw / 0.22 MB gzip); PWA precache reduced from 142 MB to 1.55 MB (73 entries) with runtime caching for `/sounds/**`; audio voices mount only for selected sounds and unload decoded buffers when unselected; removed `background-attachment: fixed`, page-card `backdrop-filter`, canvas `shadowBlur` and per-frame layout reads; the hero spectrum only runs rAF while playing or settling; hidden tabs hydrate with `client:idle`.
+* **Layout fixes**: unified z-index scale so menus, modals and dialogs always sit above topbar/dock; mobile modal breakpoints; track-palette category chips no longer collapse; bottom dock narrowed to 520px; baseline-aligned live pills; when idle the dB readout renders plain “−∞” text (no split spans or transforms), so it sits naturally centred with the pill text; mixer channels now form a full-width 3-column grid (2 columns ≤1120px, 1 column ≤640px).
+* **Compact topbar & fixed tab icon**: the browser tab icon (ICO/PNG/SVG) is now always the dark-theme mark with white inner strokes — no `prefers-color-scheme` switching and no light favicon files in `public/` — while the topbar LOGO still swaps between dark and light SVGs with the app theme. The brand lockup was tightened (34px logo, 7px gap, left-aligned 听雨 / RAINZEN), the tab pill and live/scheme pills were compacted (topbar ~57px on desktop, ~132px at 390px), and the secondary 48 kHz readout hides ≤1120px so all four tabs stay visible at 961–1200px widths.
+
+### 🔒 Security
+
+* **Reverse proxy trust is opt-in**: `TRUST_PROXY` now defaults to `false` (config, `server.mjs`, `.env.example`, compose files). Forwarded headers are ignored on directly exposed instances, and when enabled only the last `X-Forwarded-For` entry appended by the proxy (fallback `X-Real-IP`) is used for rate limiting and logs, so clients can no longer spoof their IP to bypass login/registration limits. Same-origin checks prefer `SITE_URL` and only read `X-Forwarded-Host` / `X-Forwarded-Proto` when `TRUST_PROXY=true`.
+* **Bounded JSON request bodies**: request bodies are now read as a stream with a hard 64 KB cap; chunked uploads without `Content-Length` are cancelled as soon as the limit is crossed and receive `413 PAYLOAD_TOO_LARGE` instead of being buffered in memory.
+* **Atomic login rate limiting**: each login attempt is reserved synchronously before bcrypt verification, closing the concurrent burst window that could exceed the per-IP / per-username quotas. Successful logins release their own IP reservation and reset the username failure window.
+* **Security headers**: `Permissions-Policy: camera=(), microphone=(), geolocation=()` is sent on every response and `Strict-Transport-Security: max-age=15552000` on HTTPS deployments (direct TLS, `SITE_URL=https://…`, `COOKIE_SECURE=true`, or a trusted proxy sending `X-Forwarded-Proto: https`). Baseline headers are also applied in `server.mjs`, so prerendered HTML pages and static assets are covered as well as API/SSR responses.
+
+### 🐛 Bug Fixes
+
+* **Reverse proxy logout / delete**: replaced Astro's built-in origin check (`security.checkOrigin: false`) with the application's own `assertSameOrigin()` on every mutating API route. Behind an HTTPS reverse proxy Astro compared `Origin` against a `localhost` fallback URL (no `allowedDomains` is configured at build time) and rejected body-less same-origin requests such as `POST /api/auth/logout` and `DELETE /api/mixes/:id` with 403.
+* **Legacy database migration**: `scripts/migrate-wheesys-db.mjs` now records `PRAGMA user_version = 1` after creating a fresh target schema (without touching already newer databases), so the first application start applies migration v2 (`tool_layouts`) instead of re-running v1 and failing on existing tables.
+
+### 🗑️ Removed
+
+* Mixer side widgets in all forms (two-slot `WidgetRail`, widget picker, breathing/notepad/timer/todo widgets and their store/icons/i18n/styles) — every tool now lives in the Tools tab, and the mixer keeps only tracks.
+* Tool categories / grouping in the Tools tab (`tools.categories` copy, card eyebrow labels, category-restricted keyboard sorting).
+* Flowmodoro / flow timer in all forms (menu item, modal toolbox, side widget, stores, i18n and styles).
+* Old crescent-drop icon resources (`brand/rainzen-icon.jpg`, legacy `public/brand/icon-*.png`, old favicon/logo assets, old PWA icon sizes).
+
 ## [0.2.0](https://github.com/TTITion/RainZen/releases/tag/v0.2.0) (2026-12-18)
 
 ### ✨ Features

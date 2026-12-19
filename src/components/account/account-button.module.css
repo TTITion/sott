@@ -13,7 +13,6 @@
   border: 1px solid var(--color-border);
   border-radius: 50%;
   box-shadow: var(--glass-control-shadow);
-  backdrop-filter: var(--surface-blur);
   transition:
     color 180ms ease,
     background 180ms ease,
@@ -69,14 +68,15 @@
   padding: 0 12px;
   font-size: var(--font-sm);
   color: var(--color-foreground);
-  background-color: var(--color-background);
+  background: var(--switch-bg);
   border: 1px solid var(--color-border);
-  border-radius: 0;
+  border-radius: 12px;
   outline: none;
 
   &:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
+    border-color: var(--color-accent-border);
+    box-shadow: 0 0 0 2px var(--color-accent-soft);
+    outline: none;
   }
 
   &:disabled {
@@ -92,13 +92,14 @@
 }
 
 .error {
-  padding: 10px 12px;
+  padding: 9px 11px;
   margin: 0;
-  font-size: var(--font-sm);
-  line-height: 1.45;
-  color: var(--color-foreground);
-  background-color: var(--color-surface-hover);
-  border-left: 3px solid var(--color-danger);
+  font-size: var(--font-xsm);
+  line-height: 1.5;
+  color: var(--color-danger);
+  background: var(--switch-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
 }
 
 .primary,
@@ -113,7 +114,7 @@
   font-weight: 500;
   cursor: pointer;
   border: none;
-  border-radius: 0;
+  border-radius: 999px;
   outline: none;
   transition:
     background-color 180ms ease,
@@ -131,8 +132,15 @@
 }
 
 .primary {
-  color: var(--color-inverted-foreground);
-  background-color: var(--color-inverted-background);
+  color: var(--gold-button-foreground);
+  background-color: var(--color-amber);
+  background-image: linear-gradient(
+    180deg,
+    var(--gold-button-top) 0%,
+    var(--gold-button-mid) 52%,
+    var(--gold-button-bottom) 100%
+  );
+  border: 1px solid var(--gold-button-border);
 
   &:hover:not(:disabled) {
     background-color: var(--color-inverted-background-hover);
@@ -141,10 +149,11 @@
 
 .secondary {
   color: var(--color-foreground);
-  background-color: var(--color-surface-hover);
+  background: var(--switch-bg);
+  border: 1px solid var(--color-border);
 
   &:hover:not(:disabled) {
-    background-color: var(--color-surface-active);
+    border-color: var(--color-border-strong);
   }
 }
 

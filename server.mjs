@@ -40,13 +40,36 @@ function getPathname(url) {
   }
 }
 
+function lastHeaderValue(value) {
+  const raw = Array.isArray(value) ? value.join(',') : value;
+  if (typeof raw !== 'string') return undefined;
+  const parts = raw
+    .split(',')
+    .map(part => part.trim())
+    .filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : undefined;
+}
+
 const requestedTimeZone = process.env.TZ?.trim() || DEFAULT_TIMEZONE;
 const timeZone = resolveLogTimeZone(process.env.TZ);
 const logger = createLogger({
   minLevel: process.env.LOG_LEVEL,
   timeZone,
 });
-const trustProxy = envFlag(process.env.TRUST_PROXY, true);
+const trustProxy = envFlag(process.env.TRUST_PROXY, false);
+// Mirrors isCookieSecure() in src/lib/server/config.ts.
+const secureCookies =
+  process.env.COOKIE_SECURE !== undefined
+    ? envFlag(process.env.COOKIE_SECURE, false)
+    : Boolean(process.env.SITE_URL?.trim().startsWith('https://'));
+
+function isHttpsRequest(req) {
+  if (req.socket.encrypted === true || secureCookies) return true;
+  if (!trustProxy) return false;
+  return (
+    lastHeaderValue(req.headers['x-forwarded-proto'])?.toLowerCase() === 'https'
+  );
+}
 const portValue = Number.parseInt(process.env.PORT || '', 10);
 const port = Number.isFinite(portValue) && portValue > 0 ? portValue : 8080;
 const host = process.env.HOST?.trim() || '0.0.0.0';
@@ -109,6 +132,20 @@ function listener(req, res) {
   res.on('close', () => {
     if (!logged) writeAccessLog(!res.writableEnded);
   });
+
+  // Prerendered HTML pages and static files are served without running Astro
+  // middleware, so the baseline security headers are applied here for every
+  // response. SSR/API routes receive the same headers from src/middleware.ts.
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=()',
+  );
+  if (isHttpsRequest(req)) {
+    res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  }
 
   try {
     handler(req, res);

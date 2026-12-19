@@ -1,213 +1,219 @@
-# RainZen 项目文档（v0.2.0）
+# RainZen 项目文档（v0.3.0）
 
-> 面向后续开发会话的完整技术交接文档。更新于 2026-12-18。
+> 面向后续开发会话的完整技术交接文档。更新于 2026-12-19。
 
 ## 1. 项目定位与现状
 
 - **产品**：RainZen（听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
 - **仓库**：https://github.com/TTITion/RainZen （默认分支 `main`）
-- **当前版本**：`v0.2.0`（界面重设计大版本；上一版本 `v0.1.6`）
-- **镜像**：`ghcr.io/ttition/rainzen:0.2.0`（推送 `v*` tag 后由 GitHub Actions 自动发布 amd64 + arm64，并自动创建 GitHub Release）
-- **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`
-- **在线/本地**：`pnpm dev` 默认 4321；本轮开发用 `astro dev --host 127.0.0.1 --port 4343`
+- **当前版本**：`0.3.0`（tag `v0.3.0`；上一发布版 `v0.2.0`）
+- **统一文案**：网站标题与媒体会话标题均为 `RainZen 听雨 · 静谧自成`，媒体歌手 `RainZen`；界面主标题「云舒雨落 / 静谧自成」。
+- **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
+- **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
+- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 96/96（10 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 73 项约 1.48 MB；`smoke-api` 32/32（直连 HTTP 与 HTTPS 反向代理各一次）；安全回归 E2E 54 项通过。
 
 ## 2. 技术栈
 
 | 层 | 技术 |
 |---|---|
 | 框架 | Astro 7（`output: 'server'`, `@astrojs/node` standalone）+ React 19 Islands |
-| 样式 | 原生 CSS + CSS Modules（PostCSS nesting）、双主题 CSS 变量 token；`astro.config.mjs` 构建钩子为产物补 `-webkit-backdrop-filter` |
-| 状态 | Zustand 4（含 `persist` 中间件，localStorage） |
+| 样式 | 原生 CSS + CSS Modules（PostCSS nesting）、双主题 token；构建钩子为产物补 `-webkit-backdrop-filter` |
+| 状态 | Zustand 4（`persist` + localStorage，`skipHydration`，由 `StoreConsumer` 统一 rehydrate） |
 | 音频 | Howler.js 2 + Web Audio `AnalyserNode`（挂到 Howler `masterGain`） |
-| 图标/动效 | react-icons（Bi/Io/Ri 等）、motion（`motion/react`）、Radix DropdownMenu |
-| 字体 | `@fontsource` 经 Astro `experimental.fonts` / `astro:assets` Font API：Inter / Inter Tight / JetBrains Mono；中文走系统字体栈 |
+| 图标/动效 | react-icons（经 `astro.config.mjs` 的 `rainzen-react-icons-esm` 虚拟 ESM 模块按需打包）、motion、Radix DropdownMenu/Select/Slider/Checkbox、cmdk |
+| 字体 | `@fontsource` 经 Astro `experimental.fonts`：Inter / Inter Tight / JetBrains Mono；中文系统字体栈 |
 | 后端 | Astro API Routes + better-sqlite3 + bcryptjs，独立 `server.mjs` 启动器 |
-| PWA | `@vite-pwa/astro`（generateSW，prompt 更新） |
-| 测试/规范 | Vitest 5（76 项）、Biome 2（0 error）、`@astrojs/check`、GitHub Actions CI |
-| 部署 | 单容器多阶段 Dockerfile（linux/amd64 + arm64），数据卷 `/data`（SQLite） |
+| PWA | `@vite-pwa/astro`（generateSW，precache 只含应用壳，`/sounds/**` 运行时 CacheFirst） |
+| 测试/规范 | Vitest 5（96 项 / 10 文件）、Biome 2、`@astrojs/check`、GitHub Actions CI |
+| 部署 | 单容器多阶段 Dockerfile（amd64 + arm64），数据卷 `/app/data`（SQLite，migration v2） |
 
-## 3. 目录结构（`src/`）
+## 3. 目录结构（`src/` 重点）
 
 ```
 pages/
-  index.astro / en.astro / zh.astro   → Layout + Home（同一套 React 岛，locale 由页面传入）
+  index.astro / en.astro / zh.astro
   api/auth/{register,login,logout,me}.ts
   api/mixes/index.ts, [id].ts
+  api/tools-layout.ts            GET/PUT 用户工具卡片布局
   api/health.ts
-layouts/layout.astro        HTML 外壳、SEO/OG/hreflang、主题预设脚本、语言跳转脚本、PWA link、字体、Reload 岛
+layouts/layout.astro             图标（固定暗色主题 favicon/ICO/PNG/SVG，不随主题切换）、SEO、主题/语言脚本、PWA
 components/
-  home.astro                Topbar + 三个 tab 面板（概览/混音台/声景库）+ PlayerDock
-  topbar/                   topbar.astro（品牌/标签页/右侧容器）、topbar-actions.tsx、live-pills.tsx、
-                            theme-toggle.tsx、account/account-button.tsx（账号弹窗在 account/）
-  hero.astro                布局壳，挂载 HeroAmbient / HeroIntro / HeroActions / HeroStage
-  hero/
-    hero-intro.tsx          标题两行+简介（跟随场景文案注册表，内容变化淡入）
-    hero-ambient.tsx        主图色系模糊光晕（跟随场景主图交叉淡入，向左淡出）
-    hero-stage.tsx          主图（无边际渐变遮罩、场景图交叉淡入、alt 跟随文案）
-    hero-actions.tsx        金色 CTA（内部嵌入 HeroMeter + 文案 + 播放/暂停圆钮）
-    hero-meter.tsx          31 柱实时频谱胶囊（Howler masterGain FFT）
-  scenes/quick-scenes.tsx   概览「快捷声景」6 张预设卡（载入并播放）
+  home.astro                     顶部 4 标签页 + 4 个 view-panel + PlayerDock
+  topbar/                        topbar.astro（4 标签、主题感知透明 logo）、topbar-actions、live-pills、theme-toggle
+  hero/                          hero-intro / hero-ambient / hero-stage / hero-actions（卡片玻璃播放胶囊） / hero-meter（21 点滴落频谱）
+  scenes/quick-scenes.tsx        概览「快捷声景 / 我的预设」切换 + 6 预设卡 + 本机/云端方案卡片
   mixer/
-    mixer-panel.tsx         混音台：经典场景画廊 + 动态声轨 rack + 信息条 + 添加声轨弹窗入口
-    widget-rail.tsx         侧栏模块（可拖拽/键盘交换、替换、恢复默认布局图标按钮）
-    widgets/*               呼吸引导 / 助眠定时 / 心流计时 / 便签 / 待办
-    track-palette.tsx       添加声轨弹窗（84 声音搜索+分类）
-  library/sound-library.tsx 声景库（分类、搜索、选中开关、收藏等）
-  player/
-    player-dock.tsx         底部单一播放条（标题跟随方案、静音切换、音量、定时剩余）
-    audio-engine.tsx        Howler 音频引擎（创建/更新/销毁 sound，全局音量，播放锁）
-    player-dock.module.css
-  toolbar/menu/             顶部「菜单」下拉（Radix）：语言/预设/分享/随机/定时/倒计时/心流/便签/待办/呼吸/
-                            双耳/等时/Lofi/电台/设置/主题/快捷键/源码 + 对应弹窗与 toolbox
-  modals/                   预设（本地+云端）、设置、快捷键、助眠定时、分享、呼吸、双耳、等时、Lofi、电台
-  toolbox/                  countdown / flowmodoro / notepad / todo（旧菜单工具，与混音台侧栏模块并存）
-  sound-search/             Cmd/Ctrl+K 声音搜索（cmdk）
-  reload/                   PWA 更新提示
-  store-consumer/           Zustand persist 水合（rehydrate）协调
-  account/, media-controls/, snackbar/ 等
-contexts/                   locale.tsx（LocaleProvider/useT）、snackbar
-stores/                     sound / settings / preset / cloud-mixes / auth / widget / breathing / flow-timer /
-                            sleep-timer / note / todo / flowmodoro / loading / api
+    mixer-panel.tsx              工具栏（添加声轨 / 保存方案 / 清空）、经典场景、混音信息条（保存方案 + 恢复场景）、全宽 3 列声轨 rack（无侧栏）
+    track-palette.tsx            添加声轨弹窗（84 声搜索+分类）
+  library/sound-library.tsx      声景库（点击选中/取消选中并切换提示）
+  player/                        player-dock（520px 胶囊）、audio-engine（仅选中声轨挂载声部，取消选中卸载解码缓存）
+  tools/
+    tools-panel.tsx              第 4 标签「工具」：单一 3 列网格（无分组）、任意卡片拖拽（触屏加大手柄 + 拖到边缘自动滚动；无方向键排序）、管理面板增删、云端同步
+    tool-meta.tsx                9 个工具的名称/图标/描述元数据
+    tool-bodies/*                9 个工具卡片内容（sleep-timer/countdown/notepad/todo/breathing/binaural/isochronic/lofi/radio）
+    tools.module.css             卡片 + 工具主体统一样式
+  toolbar/menu/                  主菜单（三组）与弹窗：presets / share / settings / shortcuts / about
+  modals/                        about / presets / settings / share-link / shared / shortcuts
+  account/, cloud/, sound-search/, modal/, slider/, checkbox/, portal/, snackbar/, reload/, store-consumer/
+contexts/                        locale.tsx / snackbar.tsx
+stores/                          sound / settings / preset / cloud-mixes / auth / sleep-timer /
+                                 note / todo / breathing / loading / api / tool-layout
 lib/
-  scenes.ts                 6 预设（SCENE_PRESETS / DEFAULT_PRESET=SC-01）+ 8 经典场景（CLASSIC_SCENES）
-  scene-images.ts           主图注册表（PRESET_IMAGES / SCENE_IMAGES / responsiveSceneImage / resolveSceneImage）
-  scene-content.ts          场景文案注册表（PRESET_COPY / SCENE_COPY / DEFAULT_SCENE_COPY / resolveSceneCopy）
-  mix.ts, mix-identity.ts   混音快照、方案识别（preset/scene/saved/custom/empty）、标签 10 汉字截断
-  audio-analyser.ts         基于 Howler.masterGain 的 AnalyserNode 单例
-  tabs.ts, widgets.ts, theme.ts, modal.ts, motion.ts, event.ts, site.ts, sounds.ts, preset-migration.ts
-  server/                   auth/config/db/http/logger/logging/mixes/session
-hooks/                      use-is-playing（useIsPlaying/useAudibleCount）、use-mix-identity、use-scene-content、
-                            use-close-listener、use-copy、use-local-storage、use-sound、use-sound-effect 等
-i18n/                       zh-CN.ts / en.ts / index.ts（messages 需保持 zh/en 键集合一致）
-styles/
-  global.css → variables/index.css（color.css / typography.css）+ base/base.css
-data/                       sounds.ts（8 类 84 个声音）、sound-ids.ts、sounds/* 分类数据
+  tools.ts                       ToolId（9 个）、默认布局、sanitizeToolLayout（前后端共用）
+  scenes.ts                      6 预设 + 8 经典场景 + ALL_SOUNDS / SOUND_BY_ID 等
+  scene-images.ts / scene-content.ts  场景图文注册表（当前为空，回退默认）
+  mix.ts / mix-identity.ts       混音快照、方案识别、HUD 名称截断
+  audio-analyser.ts              Howler masterGain AnalyserNode
+  tabs.ts                        overview | mixer | library | tools
+  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.0、REPO_URL 默认项目仓库）
+  server/                        auth/config/db（migration v2: tool_layouts）/http/logger/logging/mixes/session
+hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
+i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
+styles/                          global.css → variables（color/typography）+ base（含 --z-* 层级 token）
+data/                            84 声音 8 分类（图标改从 `react-icons/<pack>` 入口导入）
 ```
 
-## 4. 界面与设计系统（v0.2.0）
+## 4. 界面与设计系统
 
 ### 4.1 双主题 token
-- **暗色 `Obsidian night`**（默认）：`--rz-night #080b10`、`--rz-dusk #0f151e`、`--rz-gold #f5b041`、`--rz-accent #38bdf8`、`--rz-teal #407d8c`。
-- **亮色 `Alabaster`**：浅雾底 `#f3f5f8` 系、天青 `#0284c7`、琥珀 `#d97706`。
-- 主题存 `localStorage['moodist-theme']`（`dark|light|system`，保留旧键兼容），`layout.astro` 内联脚本在首屏前写入 `data-theme`。
+- **暗色 Obsidian**：`--rz-night #080b10`、`--rz-dusk #0f151e`、`--rz-gold #f5b041`、`--rz-accent #38bdf8`。
+- **亮色 Alabaster**：背景 `#f3f5f8`、天青 `#0284c7`、琥珀 `#d97706`。
+- 主题存 `localStorage['moodist-theme']`（`dark|light|system`）。
 
-### 4.2 玻璃与关键组件 token（`styles/variables/color.css`）
-- `--glass-control-bg / -hover / -shadow / -shadow-hover`：控件级玻璃（顶栏按钮、标签胶囊、实时胶囊、声景库芯片等）。
-- `--popup-glass-bg / border / highlight / shadow / blur`：弹窗、菜单、添加声轨/模块替换弹窗。
-- `--dock-glass-bg / border / shadow`：底部播放条专用玻璃；暗色更深（`rgb(6 10 16 / 82%)`），亮色复用 popup-glass。
-- `--gold-button-top/mid/bottom/border/foreground/icon/highlight/shadow`：金色主按钮与底部播放圆钮共用。暗色 #d7a24b / #be8a3d / #9e722c；亮色 #ee8a12 / #d97706 / #c56a05。主按钮为实色渐变 + `::before` 顶部柔光。
-- `--hero-title-color` / `--hero-title-shadow`：主标题纯色（暗 #9db1c9 / 亮 #566f8e），无渐变字。
-- `--hero-ambient-opacity` / `--hero-ambient-filter`：主图色系光晕强度与模糊滤镜。
-- 文本不可选：`base.css` 对 `body` 设 `user-select: none`，输入框/文本域恢复可选。
+### 4.2 玻璃与层级 token
+- `--surface-glass / -hover`：页内卡片轻量玻璃（径向冷色高光 + 斜向白/暖渐变 + 半透明底；亮色降低白度使底层网格可见）。**页内卡片不再使用 `backdrop-filter`**，只保留半透明渐变 + 高光 + 阴影。
+- `--glass-control-bg / -hover / -shadow`：胶囊与控件玻璃；`--glass-tile-bg / -shadow`：内嵌小块（表单行、计时面板、场景小卡、关于信息行）。
+- `--popup-glass-bg / border / highlight / shadow / blur`：弹窗、菜单、下拉、picker、移动端控制台；`--dock-glass-*`：底部播放条。
+- `backdrop-filter` 仅用于悬浮层：topbar、dock、menu、modal、track-palette、sound-search、snackbar、工具弹层、dev ghoster。**Hero 播放胶囊不再使用独立 token 或 blur**，直接复用卡片玻璃语言：壳 `--surface-glass / -hover` + `--color-border` / `--color-accent-border` + `--shadow-card / -hover`，频谱槽 `--glass-tile-bg` + `--glass-tile-shadow`，圆形播放键 `--glass-control-bg`（空闲）→ `--color-accent-soft` + `--color-accent-border` + `--color-accent`（播放态，带柔和 accent 光晕）。频谱点颜色直接读取 `--color-accent` 与 `--color-amber`，切换主题时重绘。
+- **交互色约定**：卡片内主操作（工具开始/继续/添加、混音台添加声轨、电台播放键、Hero 播放键、滑块、复选框）统一为 `--color-accent`（accent-soft 底 + accent 边/字，悬停或运行态实心 accent）；工具里不再使用金色。金色 `--gold-button-*` / `--color-amber` 只保留在品牌与“已保存/当前”语义：底部 dock 播放键、弹窗提交按钮（账号/云端/预设/通用 Modal）、本地预设徽标、已选场景高亮与呼吸屏息阶段。
+- **z-index 阶梯**（`src/styles/base/base.css`）：`--z-topbar 40`、`--z-dock 45`、`--z-popover 60`、`--z-modal 70`、`--z-modal-content 71`、`--z-dialog 80`、`--z-dialog-content 81`、`--z-ghost 90`、`--z-toast 100`、`--z-tooltip 110`。菜单/弹窗永远在顶栏与播放条之上。
+- 金色主按钮 `--gold-button-*`：暗色 `#d7a24b/#be8a3d/#9e722c`，亮色 `#ee8a12/#d97706/#c56a05`；主按钮实色渐变 + 顶部柔光。
 
-### 4.3 版式
-- 标题：`--font-display`（Inter Tight + 系统 sans），两行错落（第二行 `padding-left: 1.05em`，≤600px 0.9em；英文不缩进），字号 clamp(2.5rem, 4.4vw, 3.75rem)，≤600px clamp(2.05rem, 9.4vw, 2.6rem)。
-- 主图：16:10 无边框，`hero-stage.module.css` 四边遮罩溶解；环境光晕由其模糊取色向左扩散（≤960px 改为下方上淡）。
-- 断点：960px（Hero 单列、顶栏实时胶囊下移独立行）、640px/600px（紧凑字号）、560px（顶栏三行）、380/420px（实时胶囊精简：≤420 隐藏 `· 48 kHz`，≤360 进一步压缩字号与间距保持单行）。
+### 4.3 品牌与图标
+- 源文件：`brand/transparent-icon-pack/`（17 个文件：favicon 16/32/48/64、`favicon.ico` / `favicon-light.ico`、icon 128/192/256/512（含 light）、`rainzen_logo_dark/light.svg` 与 1024 PNG）。
+- 发布路径：`public/favicon.ico`、`public/favicon-{16,32,48,64}.png`（均为**暗色主题版本**，内部白色笔画）、`public/brand/icon-{128,192,256,512}.png`、`public/brand/rainzen-logo-{dark,light}.svg`、`public/assets/pwa/{128,192,256,512}.png`、`public/apple-touch-icon.png`（深色底 180px）。`pnpm brand:assets` 负责同步与重生成；浅色 favicon（`favicon-light.ico`、`favicon-32x32-light.png`）与浅色 icon PNG 不再复制到 `public/`，仅保留在源包中。
+- **浏览器标签图标固定**：`layout.astro` 只输出一组暗色主题图标链接（`/favicon.ico`、`favicon-32x32.png`、`favicon-16x16.png`、`favicon-48x48.png`、`/brand/rainzen-logo-dark.svg`），不再带 `media="(prefers-color-scheme: …)"`，因此不随系统/应用主题切换。
+- **顶栏 LOGO 仍随主题切换**：`topbar.astro` 按 `html[data-theme]` 在 `rainzen-logo-dark.svg`（白芯）与 `rainzen-logo-light.svg`（深蓝芯）间切换，34px、无底色方块。现行图标包为**竖条波形 + 中心琥珀圆点**（5 列圆角竖条，外四列蓝、中列亮/深；替换早期 45° 斜向条形版本）。
 
-### 4.4 顶栏结构
-- 左：品牌 logo（原图 34×34 不裁切）+ 两行居中「听雨 / RAINZEN」（≤640 保留，≤380 仅 logo）。
-- 中：三标签胶囊（`data-tab=overview|mixer|library`，`lib/tabs.ts` 切换；`#hash` 直达）。
-- 右：`data-topbar-live` 两枚实时胶囊（`LivePills`）+ 账号圆钮 + 明暗切换 + 菜单按钮。
-  - 左胶囊：`STANDBY|LIVE · 48 kHz · −16.2 dB`（≤420 隐藏 kHz 段；dB 为估算输出 `20*log10(avgVol*master)-6`）。
-  - 右胶囊：`方案名 · N LAYERS`（保留 `data-mix-label` 与 title 全名，超过 10 汉字宽省略）。
-  - 数字（48、dB、层数）用 `var(--color-accent)`。
-  - 旧的 `StatusPill`（84 SOUNDS/PLAYING）与主图 HUD 已删除，不再存在重复状态。
+### 4.4 版式与断点
+- 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面：品牌锁排 34px logo + 3px 间距 + 34px 高居中双行签名（`.brand-text` 为 flex 列 `justify-content: center; gap: 1.5px; width: max-content; height: 34px`：听雨 14px / 行高 1、RAINZEN 7px / 行高 1 / 字距 0.04em / 颜色 `--color-foreground-subtler` / `margin-left: -0.16em` 使英文与听雨水平居中对齐（听雨位置不动，仅英文左移 1.12px）；`≤640px` 听雨 13px、RAINZEN 6.5px；品牌按钮宽 67.3px / 390 宽 65.1px），导航胶囊内边距 3px、标签 5px 12px（高约 36px），实时/方案胶囊高 32px（padding 0 10px、字号 10.5px），顶栏整体高约 57px；`≤1120px` 隐藏 `48 kHz` 次要读数以保证 4 个标签不被挤压，`≤960px` 实时胶囊独立成行，`≤560px` 三行（390px 实测顶栏约 132px）。
+- 弹窗 ≤640px 收窄内边距（`modal.module.css`）；快捷声景/声景库卡片网格：桌面 3 列、≤960px 2 列、≤620px 1 列；工具页卡片网格：桌面 3 列、≤900px 2 列、≤620px 1 列；混音台声轨 rack：桌面 3 列、≤1120px 2 列、≤640px 1 列。
+- Hero 播放胶囊：桌面 `min(416px, 100%) × 62px`（`minmax(0,1fr) 112px 46px`，标签列固定 112px）；≤440px 高 56px / 标签列 92px / 播放键 42px / 标签 12.5px；≤380px 标签列 88px / 标签 12px。固定标签列让空闲与播放两态的胶囊、频谱槽、21 点布局完全一致（桌面槽 212px / 画布 184px；390 宽槽 167.5px；360 宽槽 147.5px）。
+- 底部播放条 `width: min(520px, calc(100% - 28px))`。
 
 ## 5. 核心数据流
 
 ### 5.1 混音与播放
-- `stores/sound.ts`：`sounds`（84 条 `{isSelected, volume, isFavorite, isOscillating}`）、`isPlaying`、不可变更新；初始选择由 `DEFAULT_PRESET`（SC-01 雨夜书房，5 层）派生，首屏为已载入未播放。无可用声音时强制暂停。
-- `hooks/use-is-playing.ts`：`useIsPlaying()` = `isPlaying && 至少一条选中且 volume>0`；`useAudibleCount()`。
-- `lib/mix-identity.ts`：`identifyMix(sounds)` → `preset | scene | saved | custom | empty`；`useMixIdentity()` 解析当前名称（预设 → 经典场景 → 本地/云端保存方案 → 自定义混音 → 尚未选择声音）并给 `presetId/sceneId/kind/label/fullLabel`。
-- `lib/scenes.ts`：
-  - 预设 SC-01 雨夜书房 / SC-02 都市雨夜 / SC-03 夜行列车 / SC-04 山寺听雨 / SC-05 溪畔篝火 / SC-06 晨林鸟语（多元素多音效，概览卡只列元素名不显示配比）。
-  - 经典场景 8 个：自然现场 `forest_shower/ocean_tide/summer_crickets/mountain_stream`；人类场合 `rainy_window/library_noon/late_office/cafe_rain`。混音台点击场景 → 载入其 levels 并按音量降序生成声轨；调音即变自定义，可「恢复场景」。
-- `components/player/audio-engine.tsx`：Howler 实例管理、锁定态淡出、`useSoundEffect` 用于 alarm；`media-controls` 同步系统媒体会话。
+- `stores/sound.ts`：84 条 `{isSelected, volume, isFavorite, isOscillating}`、`isPlaying`、`locked`；初始选择 SC-01（5 层、未播放）。`unselectAll/applyMix/select/setVolume` 等不可变更新并保证无可用声音时停播。
+- `player/audio-engine.tsx`：以 `selectedKey` 字符串 selector 只渲染**已选中**的 `EngineVoice`；每个声部用 `useSound`（`preload:false`），首次播放才加载；`useSound` 卸载时 `stop()` + `unload()` 释放解码 PCM。全局音量变化只重渲染已选声部（5–10 个）。
+- 混音台：`mixer-panel.tsx` 动态 rack（全宽 3 列网格，无侧栏工具卡片；所有工具统一在「工具」标签页）、保存方案按钮（`OPEN_PRESETS`）、经典场景、恢复场景。
+- 声音库：点击条目切换选中 — 未选中则设最低音量 0.55、选中并播放；已选中则 `unselect` 并提示“已移出”。
 
-### 5.2 实时频谱（HeroMeter）
-- `lib/audio-analyser.ts` 在 Howler `masterGain` 接 `AnalyserNode`（fftSize 默认 512 → 256 bins，48 kHz）。
-- `hero-meter.tsx`：31 根圆角细柱（canvas，DPR≤3）；对数等相对带宽 55–6500 Hz；`band = 0.6*peak + 0.4*avg`；逐段增益 `1 + 2.4*(i/31)^1.35`、总增益 0.58、`^1.05`，避免只跳左侧且不饱和；播放态冰青渐变 `#ffffff → #a5e9ff → #4cc9f5 → #0ea5e9` + 发光 + 白色端帽；空闲/静音为低亮缓波；支持 `prefers-reduced-motion`、离屏暂停（IntersectionObserver）。
-- CSS 胶囊：实底 `#0c1a2a → #112a41`、天青描边、顶部内侧高光、深底部内阴影与外圈。
+### 5.2 Hero 播放胶囊与实时频谱
+- `hero/hero-actions.tsx`：卡片玻璃胶囊（`--surface-glass` / `--color-border` / `--shadow-card`，悬停上浮 2px + accent 边框，无 blur）内三段式布局：左侧频谱槽、中间固定 112px 标签列（`hero.cta`「开始聆听」/ `hero.ctaPlaying`「正在聆听」，无障碍标签 `hero.pauseAria`「暂停聆听」）、右侧 46px 圆形播放键。播放态胶囊切 accent 边框 + accent 柔光，播放键空闲为玻璃控件（foreground 图标）→ 悬停/播放为 accent 字 + accent-soft 底 + accent 边框 + 柔光；`prefers-reduced-motion` 关闭位移与过渡。
+- `lib/audio-analyser.ts` + `hero/hero-meter.tsx`：**空闲与播放都绘制 21 个圆点**（正中一颗琥珀色且略大，其余为 `--color-accent`），圆点半径在槽宽不足 129.7px 时按比例缩小、间距按实测宽度铺满，两态布局完全一致。播放时读取 Howler masterGain 的 `AnalyserNode`（512 FFT），按距中心的距离映射频段（bin 1–35）与包络，频段上升或随机触发时给圆点一个脉冲，圆点在弹簧重力（`S=0.115, D=0.88`，位移上限 10.5px）下弹起并回到中线，暂停时缓动归零。空闲/暂停时只画静态一行点，rAF 仅在播放或回落途中运行；离屏自动停帧，尺寸由 ResizeObserver 写入画布，DPR 上限 2，不使用 `shadowBlur`；`themechange` 时重新读取主色重绘；`prefers-reduced-motion` 下不跳动。
 
-### 5.3 场景图文联动（后续扩展重点）
-- **图片**：`lib/scene-images.ts`
-  - 约定 `public/images/<name>-{960,1440,1920}.webp`（16:9，`responsiveSceneImage('/images/<name>')` 生成 src/srcSet，宽高 1536×864）。
-  - 在 `PRESET_IMAGES[presetId]` 或 `SCENE_IMAGES[sceneId]` 登记；未登记/自定义混音回退 `DEFAULT_SCENE_IMAGE = /images/hero-rainzen-1440.webp`。
-  - 生效位置：`HeroStage` 主图、`HeroAmbient` 左侧色系光晕（均 950ms 交叉淡入，旧层淡出后卸载）。
-- **文案**：`lib/scene-content.ts`
-  - `SceneCopy = { titleLine1Key, titleLine2Key, descriptionKey, imageAltKey }`（均为 `MessageKey`），`DEFAULT_SCENE_COPY` 指向现有 `hero.titleLine1/titleLine2/description/imageAlt`。
-  - 在 `PRESET_COPY[presetId]` / `SCENE_COPY[sceneId]` 登记局部覆盖（缺省字段自动回落默认）。
-  - 建议 i18n 命名：`hero.scenes.<camelId>.{titleLine1,titleLine2,description,imageAlt}`，需同时补 `zh-CN.ts` 与 `en.ts`（键集合必须一致）。
-  - 生效位置：`useSceneContent()` → `HeroIntro`（标题+简介，`contentKey` 变化时 `copyIn` 淡入上浮；回退默认时不重复动画）与 `HeroStage` alt；`data-scene-key` 标记当前 `presetId ?? sceneId ?? kind`。
-- **接入新场景素材的步骤**：
-  1. 生成三档 WebP 放到 `public/images/`（建议 16:9；主体别贴边，用于 `object-fit: cover` + 四边溶解遮罩；若画面贴边可调 `hero-stage.module.css` 的 `--edge-mask`）。
-  2. 在 `scene-images.ts` 的 `PRESET_IMAGES` / `SCENE_IMAGES` 登记。
-  3. （可选）补中英文案并在 `scene-content.ts` 登记 keys。
-  4. 运行 `pnpm typecheck && pnpm test && pnpm build`，切换对应预设/场景验证主图、光晕、标题、简介、alt 同步切换。
+### 5.3 场景图文联动（仍待补素材）
+- `scene-images.ts`（`PRESET_IMAGES` / `SCENE_IMAGES`，`public/images/<name>-{960,1440,1920}.webp`）与 `scene-content.ts`（`PRESET_COPY` / `SCENE_COPY`）当前为空，全部回退默认主图与文案；`useSceneContent()` 驱动 `HeroStage` / `HeroAmbient` / `HeroIntro` 交叉淡入。
 
-### 5.4 侧栏模块（混音台右栏）
-- `lib/widgets.ts`：`WidgetId = breathing | sleepTimer | flow | notepad | todo`，默认槽位 `[breathing, sleepTimer]`。
-- `stores/widgets.ts`：两槽位持久化顺序、拖拽 ghost + 吸附、键盘方向键交换、替换、`reset`。
-- 卡片头部：拖拽柄 / 复位图标按钮（`data-reset-button`，`disabled` 时仍可点击复位，title=恢复默认布局）/ 替换按钮。
-- 心流计时 `stores/flow-timer.ts`：专注正计时，结束按 `break = max(1, round(focusSeconds × breakPercent / 100))` 折算休息，归零播放 `/sounds/alarm.mp3`。
-- 原「番茄钟」已删除（与倒计时重复）；菜单里的 Flowmodoro/Countdown 弹窗仍在，但不属于侧栏模块。
+### 5.4 概览与预设
+- `quick-scenes.tsx` 头部提供「快捷声景 / 我的预设」分段切换：快捷声景为 6 张预设卡；我的预设分「本机保存」（`stores/preset.ts`，本地 `moodist-presets`）与「云端方案」（`stores/cloud-mixes.ts`，登录后 `load(user.id)`）两组卡片，可载入播放/删除；未登录显示登录提示（派发 `OPEN_ACCOUNT_EVENT`）。
+- 保存方案：菜单「我的预设」、混音台工具栏「保存方案」、混音信息条「恢复场景」旁按钮均打开 `PresetsModal`（<List> 重命名/删除/播放，<New> 保存本机当前混音，<CloudMixes> 登录后保存/导入/重命名/删除云端方案）。
+
+### 5.5 工具标签页
+- `lib/tools.ts`：9 个 ToolId（`sleepTimer, countdown, notepad, todo, breathing, binaural, isochronic, lofi, radio`）、`DEFAULT_TOOL_LAYOUT`、`sanitizeToolLayout`（允许空数组、拒绝重复/未知/过长）；已取消分类概念。
+- `stores/tool-layout.ts`：`layout`（有序可见卡片）、`addTool / removeTool / toggleTool / moveTool(id,target,placement) / reset / setLayout`，本地持久化 `rainzen-tools-layout`。
+- `components/tools/tools-panel.tsx`：单一 3 列网格按 `layout` 顺序渲染全部卡片（无分组标题、无分类眉标），卡片支持指针拖拽（标题左侧手柄，ghost 浮层，按落点在目标卡前后插入，可跨任意卡片）、× 移除；**已移除方向键排序**（不做键盘换序，`gripTitle` / `manageHint` 文案同步去掉方向键提示）。面向触屏：`@media (pointer: coarse)` 下手柄放大到 38×40px 并带玻璃底框，拖拽时若指针停留在视口上下边缘 84px 内会以最高 14px/帧自动滚动（避让顶部 sticky 顶栏与底部 dock 各 112px），滚动期间持续刷新落点高亮；「管理卡片」面板提供 9 个开关与「恢复默认」；`OPEN_TOOL` 事件（菜单快捷键 Shift+Alt+T/C/N/T/B）会自动补回被移除的卡片、滚动并高亮。
+- 云端同步：登录后 `GET /api/tools-layout` → 若有服务端布局则覆盖本地；若为 `null` 则把当前本地布局 `PUT` 上去；之后本地变更 450ms 防抖 `PUT`。
+- 工具内容：睡眠定时器复用 `stores/sleep-timer.ts`（`start(minutes)` / `clear()`，与 dock 倒计时同步）；倒计时用 `useSoundEffect('/sounds/alarm.mp3')`；便签/待办复用本地 store（待办复选框选中态为 accent）；**呼吸引导**（`tool-bodies/breathing-tool.tsx` + `stores/breathing.ts`）：圆圈本身是 `<button>`（`aria-pressed`，点击启停），布局圆左文右，空闲显示「点击圆圈启动呼吸引导」+「4-7-8 节律 · 跟随圆圈呼吸」，运行时内圈随阶段缩放（吸气 4s / 屏息 7s 琥珀边 / 呼气 8s）并在圆内逐秒倒数 4→3→2→1 → 7→… → 8→…，右侧显示阶段名 +「再次点击圆圈停止」；双耳/等时用 Web Audio 振荡器；Lofi 为 YouTube 嵌入；音乐电台用 Radio Browser API（IntersectionObserver 可见后才拉取，离线显示重试态）。
+- 工具按钮与控件样式：`.btn` 为玻璃控件胶囊（`--glass-control-bg` + border + shadow，悬停 accent 边框），`.btnPrimary` 为 accent-soft 胶囊（悬停实心 accent），运行态加 `.btnActive`（实心 accent，禁用时保持不透明）；`.radioPlay` 圆形播放键与 Hero 播放键同一配方（玻璃 → 播放态 accent-soft + 光晕）；共享 `Slider` 与 `Checkbox` 选中/进度色均为 accent，不再使用金色。
+- 主菜单 `toolbar/menu/menu.tsx`：三组 — ①语言切换、主题（跟随系统/浅色/深色）②我的预设、随机选择声音、分享声音组合 ③设置、快捷键、关于；`AboutModal` 展示版本、声音数、开源状态、仓库链接 `https://github.com/TTITion/RainZen`。
 
 ## 6. 后端与部署
 
-- **入口**：`server.mjs` 读取 `astro build` 产物（`dist/server/entry.mjs`）自启 Node 服务；处理 `TZ`/`LOG_LEVEL`/`TRUST_PROXY`/`PORT`/`HOST`、JSON Lines 日志（`server.start`、`http.request`、`auth.*`、`mix.*`）。
-- **配置**：`lib/server/config.ts`：`DATA_DIR`（默认 `./data`）、`RAINZEN_DB_PATH`、`ALLOW_REGISTRATION`、`SESSION_TTL_DAYS`、`COOKIE_SECURE`/`SITE_URL`、`BCRYPT_COST`、`MAX_MIXES_PER_USER`、限流参数、`SITE_URL` 等。
-- **API**：`POST /api/auth/register|login|logout`、`GET /api/auth/me`、`GET/POST /api/mixes`、`GET/PUT/DELETE /api/mixes/[id]`、`GET /api/health`。
-- **Docker**：`Dockerfile` 多阶段（build → runtime）、`docker-compose.yml` / `docker-compose.example.yml`；`.github/workflows/ci.yml`（biome/typecheck/test/build + API 冒烟 + 容器矩阵）；`docker-publish.yml`（push `v*` tag → GHCR 镜像 + 自动 GitHub Release）。
-- **冒烟**：`pnpm smoke:api`（`SMOKE_BASE_URL`）；脚本：`brand:assets`（由 `brand/rainzen-icon.jpg` 与 `assets/hero-rainzen-master.webp` 生成图标/主图/og/banner）、`backup`、`migrate:wheesys`、`reset:password`。
+- **入口**：`server.mjs` 读取 `astro build` 产物；处理 `TZ`/`LOG_LEVEL`/`TRUST_PROXY`（默认 `false`）/`PORT`/`HOST`，JSON Lines 日志（`server.start`、`http.request`、`auth.*`、`mix.*`、`tools.layout.save`）。静态文件与预渲染 HTML 不经过 Astro middleware，因此 `server.mjs` 在交给 handler 前为全部响应设置 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`，并在 HTTPS 部署下设置 `Strict-Transport-Security`（与 `src/middleware.ts` 对 SSR/API 的设置一致）。
+- **配置**：`lib/server/config.ts`：`DATA_DIR`、`RAINZEN_DB_PATH`、`ALLOW_REGISTRATION`、`SESSION_TTL_DAYS`、`COOKIE_SECURE`/`SITE_URL`、`BCRYPT_COST`、`MAX_MIXES_PER_USER`、`TRUST_PROXY`（默认 `false`）、限流参数等。
+- **数据库**（`lib/server/db.ts`，`user_version` 迁移）：
+  - v1：`users`、`sessions`、`mixes`、`auth_attempts`。
+  - v2：`tool_layouts (user_id PK REFERENCES users ON DELETE CASCADE, layout TEXT, updated_at TEXT)`；`getToolLayout(userId)` / `saveToolLayout(userId, layout)`（UPSERT）。
+- **API**：`POST /api/auth/register|login|logout`、`GET /api/auth/me`、`GET/POST /api/mixes`、`GET/PUT/DELETE /api/mixes/[id]`、`GET/PUT /api/tools-layout`（PUT 校验同源、仅允许 `layout` 字段、`sanitizeToolLayout` 失败返回 `INVALID_INPUT`）、`GET /api/health`。
+- **PWA**：`astro.config.mjs` 中 `generateSW` 仅预缓存 JS/CSS/HTML/字体/图标（约 1.5MB），忽略 `sounds/**`、`og.jpg`；`runtimeCaching` 对 `/sounds/*.mp3|wav` 使用 `CacheFirst`（缓存 `rainzen-audio-v1`，最多 120 条 / 30 天，支持 Range）。
+- **react-icons 构建插件**：`astro.config.mjs` 的 `reactIconsEsm()` 将 `react-icons/<pack>` 解析为虚拟 ESM 模块（内联 `iconContext/iconBase` 运行时代码，去掉对 `../lib` 的无扩展名目录导入），使 dev/build SSR 与客户端摇树都正常。
+- **Docker / CI**：`Dockerfile`、`docker-compose*.yml`、`.github/workflows/ci.yml`、`docker-publish.yml`（行为不变）。
+
+### 6.1 安全与反向代理部署（v0.3.0 审计修复）
+
+- **客户端 IP 与 `TRUST_PROXY`**：默认 `false`，直接暴露时忽略所有转发头并取 socket 地址；仅在反向代理后显式设为 `true`。开启后 `resolveClientIp`（`lib/server/logging.js`）取 `X-Forwarded-For` **最后一个**非空条目（代理追加的真实来源），缺失时回退 `X-Real-IP`；`server.mjs` 会把结果写入内部头 `x-rainzen-client-ip`（先删除客户端自带的同名头），限流与日志共用该受信值。反向代理必须设置或覆盖 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto`（Nginx：`$proxy_add_x_forwarded_for` / `$host` / `$scheme`；Caddy 默认追加）。
+- **同源校验（`assertSameOrigin`，`lib/server/http.ts`）**：写接口（7 个方法：register/login/logout/mixes POST/mixes PATCH/mixes DELETE/tools-layout PUT）均先调用。预期来源优先取 `SITE_URL`（origin）；未设置且 `TRUST_PROXY=true` 时取代理转发的最后一个 `X-Forwarded-Host` + `X-Forwarded-Proto`（仅接受 http/https，缺省 https）；否则取请求自身 origin。缺失 `Origin` 时放行（SameSite=Lax + 强制 JSON 已挡住跨站表单，兼容非浏览器客户端），`Sec-Fetch-Site: cross-site` 直接拒绝。
+- **Astro 内置同源检查关闭**：`astro.config.mjs` 设置 `security.checkOrigin: false`。原因：`security.allowedDomains` 需在构建时写死域名，而本项目的 `SITE_URL` 是运行时变量；未配置 `allowedDomains` 时 Astro 会把 `Origin` 与 `http://localhost:8080` 比较，在 HTTPS 反代后会把无请求体的同源请求（`POST /api/auth/logout`、`DELETE /api/mixes/:id`）误判为跨站并返回 403。应用层 `assertSameOrigin` 覆盖全部写接口。
+- **请求体上限**：`readJsonObject` 用 `request.body.getReader()` 流式读取并累计字节数，超过 64 KB（`JSON_BODY_LIMIT_BYTES`）立即 `reader.cancel()` 并返回 `413 PAYLOAD_TOO_LARGE`；`Content-Length` 仅作提前拒绝，不依赖它（缺失或伪造时由流式计数兜底）。
+- **登录限流预占**：`authenticate` 在 `bcrypt` 之前同步完成两项配额检查并各写入一条 `auth_attempts`（`reserveLoginAttempt`），消除并发突发绕过窗口；成功后删除本次 IP 预占记录（失败计数保留）并清空该用户名失败记录（`releaseSuccessfulLogin`）。注册限流原本即为同步「先查后记」。
+- **安全响应头**：`Permissions-Policy: camera=(), microphone=(), geolocation=()` 全站所有响应；`Strict-Transport-Security: max-age=15552000`（不含 `includeSubDomains`）仅在 HTTPS 部署输出——直连 TLS、`SITE_URL=https://…`、`COOKIE_SECURE=true`、或 `TRUST_PROXY=true` 且可信代理传入 `X-Forwarded-Proto: https`。`src/middleware.ts` 负责 SSR/API，`server.mjs` 负责静态文件与预渲染 HTML（含 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`）。未启用完整 CSP。
+- **迁移脚本**：`scripts/migrate-wheesys-db.mjs` 创建新目标库后仅在 `user_version < 1` 时写入 `PRAGMA user_version = 1`，不降级更高版本库；首次启动自动执行 v2 创建 `tool_layouts`。
+- **部署配置建议**：HTTPS 反代场景设 `SITE_URL=https://实际域名`、`TRUST_PROXY=true`（代理覆盖转发头）；纯 HTTP 或直接暴露 8080 时保持 `TRUST_PROXY=false`。`COOKIE_SECURE` 通常留空由 `SITE_URL` 推导。审计中未实施项：SEC-003 代码默认值改严（用上述环境变量解决）、SEC-006 登录时序枚举、SEC-009 共享浏览器布局串号、SEC-010 待办 store 校验、SEC-011 Actions 固定 SHA。
 
 ## 7. 命令与验证
 
 ```bash
-pnpm install                 # Node ≥22.12，pnpm 10.18
-pnpm dev                     # 本地开发（本机默认 4321）
-pnpm build                   # 生产构建（dist/）
-pnpm start:prod              # node ./server.mjs（需先 build）
-pnpm check                   # biome check .
-pnpm typecheck               # astro check
-pnpm test                    # vitest run（当前 76 项 / 6 文件）
-pnpm smoke:api               # 需启动服务后
-pnpm brand:assets            # 重新生成品牌图片资产
+pnpm install
+pnpm dev
+pnpm build
+pnpm start:prod
+pnpm check       # biome check .
+pnpm typecheck   # astro check
+pnpm test        # vitest run（96 项 / 10 文件）
+pnpm smoke:api   # SMOKE_BASE_URL，默认 http://127.0.0.1:8080
+pnpm brand:assets
 ```
 
-- 提交前校验顺序：`biome check .` → `astro check` → `vitest run` → `astro build`。CI 亦同。
-- 本机注意：全局 PATH 无 `pnpm`，用 `node "C:/Users/TITion/AppData/Local/npm-cache/_npx/befc1f3f601ebb2e/node_modules/pnpm/bin/pnpm.cjs" <cmd>`；`node_modules/.bin/astro` 等可直接运行。
-- 开发服务器长时间运行 + 大量文件改动后，Vite HMR 可能出现缓存错乱（表现为 React "Element type is invalid" 假报错或 CSS Modules 失效）：重启 `astro dev` 即可。
-- Astro 模板的 scoped `<style>` 不会作用于 React 岛内部节点：岛内样式必须放在对应 `.module.css`（Hero 标题/简介/环境光晕已按此拆分）。
+- 提交前校验顺序：`biome check .` → `astro check` → `vitest run` → `astro build`。
+- 本机注意：全局 PATH 无 `pnpm`，用 `node "C:/Users/TITion/AppData/Local/npm-cache/_npx/befc1f3f601ebb2e/node_modules/pnpm/bin/pnpm.cjs" <cmd>`；`node_modules/.bin/*` 可直接运行。
+- 开发服务器长时间运行 + 大量改动后 HMR 可能缓存错乱（React "Element type is invalid" / CSS Modules 空）：重启 `astro dev`。
+- Astro 模板 `<style>` 不作用于 React 岛内部节点，岛内样式放 `.module.css`。
+- 新增 i18n 词条需同时改 `zh-CN.ts` 与 `en.ts`（`tests/i18n.test.ts` 校验键集合、占位符与已用键存在）。
 
-## 8. 本版本（v0.2.0）主要变更
+## 8. v0.3.0 主要变更
 
-- **整体界面重设计**：顶部标签页（概览/混音台/声景库）、顶栏实时胶囊、无边框主图 + 场景色系光晕、全站玻璃磨砂双主题、底部单一播放条。
-- **Hero**：主文案「云舒雨落 / 静谧自成」，纯色 slate-blue 标题（暗 #9db1c9 / 亮 #566f8e），无金色印章；金色 CTA 内嵌 31 柱真实 FFT 频谱胶囊并兼任播放/暂停；`::before` 柔光。
-- **混音台重构**：8 经典场景画廊 + 动态声轨 rack + 84 声添加弹窗 + 自动识别预设/场景/自定义/空态 + 恢复场景；6 个多元素预设；侧栏可拖拽/替换模块。
-- **场景图文联动基础**：图片、环境光晕、标题、简介、alt 统一经 `scene-images.ts` / `scene-content.ts` 注册表与 `useSceneContent` 解析切换（当前所有场景均回退默认素材，等待后续按场景补图与文案）。
-- **深色优化**：暗色金色主按钮/播放圆钮调暗（#d7a24b/#be8a3d/#9e722c），底部播放条独立深墨玻璃 `--dock-glass-*`；播放按钮三角光学居中（`translateX(1px)`，仅空闲态）。
-- **清理**：删除 59 个未引用的旧版 Moodist UI 文件及随之孤立的 helper/hook（buttons/categories/sounds/toolbar/toolbox 旧版、旧 app/binary、locale-toggle、shuffle、starter-mixes、special-button、about/footer/source 等）；移除未使用依赖 `react-wrap-balancer`；`brand:assets` 改用去字后的 `assets/hero-rainzen-master.webp`。
+- **安全加固（发布前代码审计修复）**：`TRUST_PROXY` 默认 `false`，开启时 `X-Forwarded-For` 仅取代理追加的最后一跳（回退 `X-Real-IP`）；`assertSameOrigin` 优先 `SITE_URL`，转发头仅在 `TRUST_PROXY=true` 时采信；`readJsonObject` 流式读取并硬限制 64 KB（分块上传超限立即 413）；登录限流改为 bcrypt 前同步预占（并发突发无法超额），成功登录释放 IP 预占并清空用户名失败记录；`Permissions-Policy` 全站、HTTPS 下输出 HSTS（`max-age=15552000`），`server.mjs` 为预渲染 HTML/静态资源补齐安全头；关闭 Astro 内置 `security.checkOrigin`（反代 HTTPS 下会误拒无请求体的同源 logout/DELETE），由应用层 `assertSameOrigin` 统一防护；`migrate-wheesys-db.mjs` 为新库写入 `user_version = 1`。详见 §6.1。
+- **工具标签页 + 菜单重构**：9 张工具卡片（单一 3 列网格、无分组、任意拖拽排序、增删、云端持久化）、`/api/tools-layout` + `tool_layouts` 表、关于弹窗、快捷键跳转卡片；删除心流计时全部代码与词条；混音台侧栏工具卡片（WidgetRail、相关 store/lib/i18n/样式与呼吸 store）全部删除，工具统一在「工具」页。
+- **第四轮界面优化**：浏览器标签 ICO/favicon 固定使用暗色主题版本（白芯，不再按 `prefers-color-scheme` 切换，浅色 favicon 移出 `public/`），顶栏 LOGO 仍随应用主题切换；方向键卡片排序移除（文案同步）；移动端拖拽加大手柄（38×40）并支持拖拽边缘自动滚动；顶栏品牌锁排（34px logo、左对齐文字、更小间距）、导航标签与实时/方案胶囊整体收紧，修复 961–1120px 区间标签被裁切的问题，顶栏高度桌面约 57px / 390px 移动端约 132px。
+- **Hero 播放胶囊重设计**：金色按钮 + 31 柱频谱改为卡片玻璃胶囊（左侧 21 点滴落式频谱槽、中间固定宽度标签、右侧圆形播放/暂停键），复用 `--surface-glass` / `--glass-tile-bg` / `--glass-control-bg` / accent token（不再有独立 `--hero-play-*` token 与 blur）；空闲与播放两态胶囊与频谱槽等宽、始终 21 个点；播放时圆点按真实 FFT 在弹簧重力下跳动、暂停回落中线，空闲与 `prefers-reduced-motion` 静态不耗帧。
+- **设计语言统一**：工具页所有开始/停止/添加/继续按钮、电台播放键、滑块与复选框去掉金色，统一为玻璃 + accent 语言（与声景卡片、Hero 播放胶囊一致），运行态为实心 accent；呼吸引导圆钮 + 逐秒倒数迁入工具卡片（原多呼吸法选择器移除）；顶部未播放时的 `−∞ dB` 改为纯文本 `−∞`（去掉拆分 span 与位移，随文本自然垂直居中）；弹窗通用按钮、关闭键、账号输入聚焦环与错误提示统一为玻璃圆角样式；工具/呼吸引导中英文命名与说明同步（呼吸引导 / Breathing Guide）。
+- **概览我的预设**：快捷声景 / 我的预设切换，本机 + 云端方案卡片；混音台保存方案按钮两处。
+- **交互修复**：声音库点击取消选中；声轨分类芯片不再被压缩错位；底部播放条收窄到 520px；弹窗/菜单层级高于顶栏与播放条；弹窗移动端适配；顶部胶囊基线对齐；未播放时 `−∞ dB` 直接以文本渲染（不再有对齐偏移）；混音台声轨 rack 全宽 3 列。
+- **性能**：图标摇树（首屏 JS 24.0MB→0.65MB raw）、PWA 预缓存 142MB→1.8MB + 音频运行时缓存、音频声部按需挂载/卸载、去掉固定背景与页内卡片 blur、频谱去 `shadowBlur`/缓存尺寸/离屏停帧、隐藏标签页 `client:idle`。
+- **图标与玻璃**：透明图标包全套启用（亮/暗 favicon、ICO、SVG/PNG logo、PWA/Apple Touch/媒体封面），删除旧月牙水滴图标系列；亮色玻璃 token 重做、弹窗旧式卡片统一为圆角玻璃、支持主题切换的透明顶栏 logo。**图标包更新**：`brand/transparent-icon-pack/` 换为竖条波形 + 琥珀圆点新版并 `brand:assets` 同步 `public/`。**品牌锁排定稿**（按用户草图「缩小英文是关键」迭代）：logo 与文字间距 3px，文字区 34px 高 flex 列垂直居中（听雨 14px 加粗保持主体地位，RAINZEN 缩至 7px / 字距 0.04em 作小号副标；≤640px 为 13px / 6.5px），品牌按钮宽 91.2→67.3px（390 宽 65.1px）；英文再左移 `-0.16em`（7 个等宽字符比两个汉字宽 0.16em，取一半抵消）与听雨水平居中对齐——实测墨迹中心桌面 听雨 51.88 / RAINZEN 51.75、390 均为 51.00（听雨墨迹 38.25–65.50 不变）；纵向墨迹：桌面听雨 7.0–20.0（中心 13.5，LOGO 中心 16.88）、RAINZEN 21.75–26.75（行间 1.75px，底边 26.75），390 听雨 8.0–20.0、RAINZEN 21.25–25.75（行间 1.25px）；与参考草图缩放对齐后逐项吻合（听雨中心 13.15、EN 21.35–26.2）。
+- **文案**：标题/媒体统一 `RainZen 听雨 · 静谧自成` / 歌手 `RainZen`；修正快捷声景与声景库说明。
 
 ## 9. 已知事项 / 下一步建议
 
-1. **按场景补主图与文案**（用户已明确计划）：当前注册表为空，全部回退默认「雨夜书房」主图与「云舒雨落 / 静谧自成」。按 §5.3 步骤逐个场景补素材即可；如不同场景图色调差异大，分别检查 `--hero-ambient-opacity` 光晕与遮罩边缘。
-2. **移动端顶栏高度**：≤560px 顶栏为三行（约 144–180px sticky），若觉得占屏可考虑将实时胶囊折叠进二级栏或纵向滚动隐藏。
-3. **旧 i18n 词条**：删除旧组件后 i18n 中仍保留部分仅旧弹窗使用的键（如部分 home/menu 文案），不影响构建；若要继续瘦身可做未引用 key 清理（需同时保留 `scenes.ts` 的 nameKey/descriptionKey/tagKeys）。
-4. **旧工具箱弹窗**（心流/倒计时/便签/待办/呼吸等）与混音台侧栏模块功能有重叠，后续可评估是否收敛为同一套实现。
-5. **PWA 缓存**：`registerType: 'prompt'`，发版后旧客户端会触发 `Reload` 提示；调试样式异常先清 Service Worker / 强刷。
+1. **按场景补主图与文案**（尚未开始）：注册表为空，全部回退默认主图与文案；按 §5.3 接入。
+2. **移动端顶栏高度**：390px 下顶栏三行约 132px（已收紧品牌、标签与胶囊），如需可折叠实时胶囊或滚动隐藏。
+3. **旧 i18n 词条**：清理旧组件后仍有部分未被引用的键（如 `menu.source`、`about.*` 等），不影响构建与测试；`widgets.*`、`tools.categories.*` 已随本轮删除。
+4. **旧品牌文档/主图**：`brand/rainzen-hero.jpg`（带旧文案“竹林听雨，心归宁静”）与 `brand/rainzen-brand-guidelines.pdf` 仍保留在仓库但不再被脚本使用；如确认不再需要可删除。
+5. **PWA 缓存**：`registerType: 'prompt'`，发版后旧客户端会触发 `Reload` 提示；调试样式异常先清 Service Worker / 强刷；首次播放某声音需联网，之后由 SW 运行时缓存。
+6. **旧本地缓存键**：`rainzen-tools-layout` 正常沿用；旧侧栏模块的本地存储键（若曾写入）已不再读取，可忽略。
+7. **Hero 频谱响应幅度**：圆点跳动采用参考实现的固定脉冲/弹簧参数（物理幅度上限约 10.5px）；若后续希望不同混音音量下跳动更夸张，可调 `step()` 内 `impulse` 增益与触发概率。
+8. **呼吸引导范围**：工具卡片现只保留 4-7-8 圆钮引导（逐秒倒数）；原箱式/共振呼吸与旧 `breathing.exercises.*` 词条已移除，如需多呼吸法可在卡片内加回切换器。
+9. **弹窗金色主按钮**：工具页内已去金色；账号/云端/预设保存与通用 Modal 的确认按钮仍保留品牌金色渐变（与 dock 播放键同一品牌语义），如希望全部改 accent 可再统一。
+10. **审计未实施项（按“自用托管 + 保留游客/注册”评估暂缓）**：SEC-003 代码默认值改严（由 `SITE_URL=https://…` 或 `COOKIE_SECURE=true` 配置解决）、SEC-006 登录时序用户名枚举、SEC-009 共享浏览器工具布局跨账号上传、SEC-010 待办 store 异常数据校验、SEC-011 GitHub Actions 固定 commit SHA。依赖 CVE 联网核验（`pnpm audit` / OSV-Scanner）亦尚未接入 CI。
 
 ## 10. 关键文件速查
 
 | 想改什么 | 先看哪里 |
 |---|---|
-| 主题色 / 玻璃 / 金色按钮 | `src/styles/variables/color.css` |
-| 顶栏布局/断点 | `src/components/topbar/topbar.astro`、`topbar-actions.*`、`live-pills.*` |
-| Hero 标题/简介/场景文案 | `src/components/hero/hero-intro.*`、`src/lib/scene-content.ts`、`src/i18n/{zh-CN,en}.ts` |
-| Hero 主图/光晕/切图 | `src/components/hero/hero-stage.*`、`hero-ambient.*`、`src/lib/scene-images.ts` |
-| 金色主按钮 + 迷你频谱 | `src/components/hero/hero-actions.*`、`hero-meter.*`、`src/lib/audio-analyser.ts` |
-| 混音台 / 声轨 / 场景 | `src/components/mixer/mixer-panel.*`、`track-palette.*`、`src/lib/scenes.ts`、`src/stores/sound.ts` |
-| 侧栏模块 | `src/components/mixer/widget-rail.*`、`widgets/*`、`src/stores/{widgets,breathing,flow-timer}.ts` |
-| 底部播放条 / 音频引擎 | `src/components/player/player-dock.*`、`audio-engine.tsx` |
-| 菜单与弹窗 | `src/components/toolbar/menu/*`、`src/components/modals/*` |
-| 后端 / 部署 | `server.mjs`、`src/lib/server/*`、`Dockerfile`、`.github/workflows/*` |
+| 主题色 / 玻璃 / 层级 / 金色按钮 | `src/styles/variables/color.css`、`src/styles/base/base.css` |
+| 顶栏 / 标签页 / 实时胶囊 / logo | `src/components/topbar/topbar.astro`、`live-pills.*`、`lib/tabs.ts` |
+| 工具标签页 | `src/components/tools/tools-panel.tsx`、`tool-bodies/*`、`tools.module.css`、`lib/tools.ts`、`stores/tool-layout.ts` |
+| 工具布局接口 / 数据表 | `src/pages/api/tools-layout.ts`、`src/lib/server/db.ts`（migration v2） |
+| 概览预设 / 保存按钮 | `scenes/quick-scenes.tsx`、`mixer/mixer-panel.tsx`、`modals/presets/*`、`cloud/cloud-mixes.tsx` |
+| 主菜单 / 关于弹窗 | `toolbar/menu/menu.tsx`、`items/*`、`modals/about/*` |
+| 混音台 | `mixer/mixer-panel.tsx`、`mixer-panel.module.css`、`mixer/track-palette.tsx` |
+| 音频引擎 / 内存 | `player/audio-engine.tsx`、`hooks/use-sound.ts`、`stores/sound.ts` |
+| Hero 播放大按键 | `hero/hero-actions.tsx`、`hero/hero-actions.module.css` |
+| Hero 频谱 | `hero/hero-meter.tsx`、`hero/hero-meter.module.css`、`lib/audio-analyser.ts` |
+| 呼吸引导 | `tools/tool-bodies/breathing-tool.tsx`、`stores/breathing.ts` |
+| 工具/共享控件颜色 | `tools/tools.module.css`（`.btn/.btnPrimary/.btnActive/.radioPlay`）、`slider/slider.module.css`、`checkbox/checkbox.module.css` |
+| 图标资产 | `brand/transparent-icon-pack/`、`scripts/generate-brand-assets.mjs`、`layouts/layout.astro` |
+| 构建 / PWA / 图标摇树插件 | `astro.config.mjs` |
+| 后端与部署 | `server.mjs`、`src/lib/server/*`、`Dockerfile`、`.github/workflows/*` |
