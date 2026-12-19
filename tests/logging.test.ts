@@ -1,11 +1,25 @@
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import {
+  closeFileSink,
   createLogger,
   DEFAULT_LOG_TIMEZONE,
   formatLogRecord,
   formatLogTime,
+  formatPrettyRecord,
+  parseLogSize,
   resolveClientIp,
+  resolveLogFileConfig,
+  resolveLogFormat,
   resolveLogLevel,
   resolveLogTimeZone,
   shouldLog,
@@ -75,6 +89,7 @@ describe('log records', () => {
     const stderr: string[] = [];
     const logger = createLogger({
       minLevel: 'warn',
+      format: 'json',
       stdout: { write: chunk => stdout.push(chunk) },
       stderr: { write: chunk => stderr.push(chunk) },
       timeZone: 'UTC',
@@ -96,6 +111,273 @@ describe('log records', () => {
     expect(warn.reason).toBe('INVALID_CREDENTIALS');
     expect(warn.time.endsWith('+00:00')).toBe(true);
     expect(JSON.parse(stderr[1]).event).toBe('api.error');
+  });
+
+  it('writes human-readable lines by default and keeps JSON optional', () => {
+    const stdout: string[] = [];
+    const logger = createLogger({
+      stdout: { write: chunk => stdout.push(chunk) },
+      stderr: { write: () => {} },
+      timeZone: 'Asia/Shanghai',
+    });
+    logger.info('server.start', {
+      host: '0.0.0.0',
+      port: 8080,
+      timeZone: 'Asia/Shanghai',
+      logLevel: 'info',
+      trustProxy: false,
+    });
+
+    expect(stdout[0]).toMatch(
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} {2}INFO {3}server\.start {10}listening on http:\/\/0\.0\.0\.0:8080 · timezone Asia\/Shanghai · level info · trust proxy off\n$/,
+    );
+    expect(stdout[0].startsWith('{')).toBe(false);
+
+    const jsonStdout: string[] = [];
+    const jsonLogger = createLogger({
+      format: 'json',
+      stdout: { write: chunk => jsonStdout.push(chunk) },
+      stderr: { write: () => {} },
+      timeZone: 'UTC',
+    });
+    jsonLogger.info('server.stop', { signal: 'SIGTERM' });
+    expect(JSON.parse(jsonStdout[0])).toMatchObject({
+      level: 'info',
+      event: 'server.stop',
+      signal: 'SIGTERM',
+    });
+  });
+});
+
+describe('pretty log formatting', () => {
+  const instant = new Date('2026-12-17T03:32:30.123Z');
+
+  it('formats access logs as compact human-readable lines', () => {
+    const line = formatPrettyRecord({
+      event: 'http.request',
+      fields: {
+        method: 'GET',
+        path: '/zh',
+        status: 200,
+        durationMs: 5,
+        ip: '203.0.113.10',
+      },
+      level: 'info',
+      time: instant,
+      timeZone: 'Asia/Shanghai',
+    });
+
+    expect(line).toBe(
+      '2026-12-17 11:32:30.123  INFO   http.request          GET /zh 200 · 5ms · 203.0.113.10',
+    );
+    expect(line).not.toContain('\x1b[');
+  });
+
+  it('formats auth and error events as readable key=value pairs', () => {
+    const warn = formatPrettyRecord({
+      event: 'auth.login.failure',
+      fields: {
+        ip: '203.0.113.10',
+        reason: 'INVALID_CREDENTIALS',
+        username: 'alice',
+      },
+      level: 'warn',
+      time: instant,
+      timeZone: 'Asia/Shanghai',
+    });
+    expect(warn).toBe(
+      '2026-12-17 11:32:30.123  WARN   auth.login.failure    ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice',
+    );
+
+    const error = formatPrettyRecord({
+      event: 'api.error',
+      fields: { error: 'Error: boom' },
+      level: 'error',
+      time: instant,
+      timeZone: 'Asia/Shanghai',
+    });
+    expect(error).toBe(
+      '2026-12-17 11:32:30.123  ERROR  api.error             error="Error: boom"',
+    );
+
+    const debug = formatPrettyRecord({
+      event: 'http.request',
+      fields: {
+        aborted: true,
+        method: 'GET',
+        path: '/api/health',
+        status: 499,
+        durationMs: 12,
+        ip: '127.0.0.1',
+        userAgent: 'curl/8.0',
+      },
+      level: 'debug',
+      time: instant,
+      timeZone: 'Asia/Shanghai',
+      color: true,
+    });
+    expect(debug).toContain('\x1b[');
+    expect(debug).toContain('aborted');
+    expect(debug).toContain('curl/8.0');
+    expect(debug).toContain('499');
+  });
+
+  it('returns JSON when format is json', () => {
+    const input = {
+      event: 'server.stop',
+      fields: { signal: 'SIGTERM' },
+      level: 'info' as const,
+      time: instant,
+      timeZone: 'Asia/Shanghai',
+    };
+    expect(
+      JSON.parse(formatPrettyRecord({ ...input, format: 'json' })),
+    ).toEqual(JSON.parse(formatLogRecord(input)));
+  });
+
+  it('resolves log formats with pretty as the default', () => {
+    expect(resolveLogFormat(undefined)).toBe('pretty');
+    expect(resolveLogFormat('JSON')).toBe('json');
+    expect(resolveLogFormat('pretty')).toBe('pretty');
+    expect(resolveLogFormat('invalid')).toBe('pretty');
+  });
+});
+
+describe('log file rotation', () => {
+  it('parses byte sizes and clamps the total limit', () => {
+    expect(parseLogSize('10m', 1)).toBe(10 * 1024 * 1024);
+    expect(parseLogSize('512k', 1)).toBe(512 * 1024);
+    expect(parseLogSize('1.5g', 1)).toBe(1.5 * 1024 ** 3);
+    expect(parseLogSize('2MiB', 1)).toBe(2 * 1024 * 1024);
+    expect(parseLogSize('2048', 1)).toBe(2048);
+    expect(parseLogSize('nonsense', 77)).toBe(77);
+    expect(parseLogSize('0', 77)).toBe(77);
+    expect(parseLogSize(undefined, 77)).toBe(77);
+
+    expect(resolveLogFileConfig({})).toBeNull();
+    expect(resolveLogFileConfig({ LOG_DIR: '  ' })).toBeNull();
+    expect(resolveLogFileConfig({ LOG_DIR: '/app/logs' })).toEqual({
+      dir: '/app/logs',
+      maxSizeBytes: 10 * 1024 * 1024,
+      maxTotalBytes: 50 * 1024 * 1024,
+    });
+    expect(
+      resolveLogFileConfig({
+        LOG_DIR: '/app/logs',
+        LOG_MAX_SIZE: '1k',
+        LOG_MAX_TOTAL_SIZE: '3k',
+      }),
+    ).toEqual({ dir: '/app/logs', maxSizeBytes: 1024, maxTotalBytes: 3072 });
+    expect(
+      resolveLogFileConfig({
+        LOG_DIR: '/app/logs',
+        LOG_MAX_SIZE: '5m',
+        LOG_MAX_TOTAL_SIZE: '1m',
+      }),
+    ).toEqual({
+      dir: '/app/logs',
+      maxSizeBytes: 5 * 1024 * 1024,
+      maxTotalBytes: 5 * 1024 * 1024,
+    });
+  });
+
+  it('rotates the active file and caps the total size on disk', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'rainzen-log-'));
+    try {
+      const maxSizeBytes = 400;
+      const maxTotalBytes = 1000;
+      const logger = createLogger({
+        file: { dir, maxSizeBytes, maxTotalBytes },
+        format: 'json',
+        stderr: { write: () => {} },
+        stdout: { write: () => {} },
+        timeZone: 'UTC',
+      });
+
+      expect(logger.logFile?.file).toBe(join(dir, 'rainzen.log'));
+      for (let i = 0; i < 40; i++) {
+        logger.info('http.request', {
+          durationMs: i,
+          ip: '203.0.113.10',
+          method: 'GET',
+          path: `/item/${i}`,
+          status: 200,
+          userAgent: `Mozilla/5.0 (X11; Linux x86_64) Chrome/120 Safari/537.36 entry-${i}`,
+        });
+      }
+      logger.close();
+
+      const names = readdirSync(dir).sort();
+      const active = names.filter(name => name === 'rainzen.log');
+      const archives = names.filter(name => name !== 'rainzen.log');
+      expect(active).toHaveLength(1);
+      expect(archives.length).toBeGreaterThanOrEqual(2);
+      for (const name of archives) {
+        expect(name).toMatch(/^rainzen-\d{8}-\d{6}-\d{3}(?:-\d+)?\.log$/);
+      }
+
+      let totalBytes = 0;
+      for (const name of names) {
+        const info = statSync(join(dir, name));
+        totalBytes += info.size;
+        expect(info.size).toBeLessThanOrEqual(maxSizeBytes);
+        const lines = readFileSync(join(dir, name), 'utf8').trim().split('\n');
+        for (const line of lines) expect(() => JSON.parse(line)).not.toThrow();
+      }
+      expect(totalBytes).toBeLessThanOrEqual(maxTotalBytes);
+
+      const activeText = readFileSync(join(dir, 'rainzen.log'), 'utf8');
+      expect(activeText).toContain('entry-39');
+    } finally {
+      rmSync(dir, { force: true, recursive: true });
+    }
+  });
+
+  it('shares one rotated file between logger instances via LOG_DIR', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'rainzen-shared-log-'));
+    const previousDir = process.env.LOG_DIR;
+    const previousFormat = process.env.LOG_FORMAT;
+    try {
+      process.env.LOG_DIR = dir;
+      process.env.LOG_FORMAT = 'pretty';
+      const sink = { write: () => {} };
+      const first = createLogger({
+        stdout: sink,
+        stderr: sink,
+        timeZone: 'UTC',
+      });
+      const second = createLogger({
+        stdout: sink,
+        stderr: sink,
+        timeZone: 'UTC',
+      });
+      expect(first.logFile?.file).toBe(join(dir, 'rainzen.log'));
+      first.info('server.start', {
+        host: '0.0.0.0',
+        port: 8080,
+        timeZone: 'UTC',
+        logLevel: 'info',
+        trustProxy: false,
+      });
+      second.info('auth.logout', { ip: '127.0.0.1', userId: 1 });
+      closeFileSink();
+
+      const lines = readFileSync(join(dir, 'rainzen.log'), 'utf8')
+        .trim()
+        .split('\n');
+      expect(lines).toHaveLength(2);
+      expect(lines[0]).toMatch(
+        /INFO +server\.start +listening on http:\/\/0\.0\.0\.0:8080/,
+      );
+      expect(lines[1]).toMatch(/INFO +auth\.logout +ip=127\.0\.0\.1 userId=1/);
+    } finally {
+      closeFileSink();
+      if (previousDir === undefined) delete process.env.LOG_DIR;
+      else process.env.LOG_DIR = previousDir;
+      if (previousFormat === undefined) delete process.env.LOG_FORMAT;
+      else process.env.LOG_FORMAT = previousFormat;
+      rmSync(dir, { force: true, recursive: true });
+    }
   });
 });
 

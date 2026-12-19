@@ -1,4 +1,4 @@
-# RainZen 项目文档（v0.3.0）
+# RainZen 项目文档（v0.3.1）
 
 > 面向后续开发会话的完整技术交接文档。更新于 2026-12-19。
 
@@ -6,11 +6,11 @@
 
 - **产品**：RainZen（听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
 - **仓库**：https://github.com/TTITion/RainZen （默认分支 `main`）
-- **当前版本**：`0.3.0`（tag `v0.3.0`；上一发布版 `v0.2.0`）
+- **当前版本**：`0.3.1`（tag `v0.3.1`；上一发布版 `v0.3.0`）
 - **统一文案**：网站标题与媒体会话标题均为 `RainZen 听雨 · 静谧自成`，媒体歌手 `RainZen`；界面主标题「云舒雨落 / 静谧自成」。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
 - **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
-- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 96/96（10 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 73 项约 1.48 MB；`smoke-api` 32/32（直连 HTTP 与 HTTPS 反向代理各一次）；安全回归 E2E 54 项通过。
+- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 104/104（10 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 73 项约 1.48 MB；`smoke-api` 32/32（直连 HTTP 与 HTTPS 反向代理各一次）；安全回归 E2E 54 项通过。
 
 ## 2. 技术栈
 
@@ -65,7 +65,7 @@ lib/
   mix.ts / mix-identity.ts       混音快照、方案识别、HUD 名称截断
   audio-analyser.ts              Howler masterGain AnalyserNode
   tabs.ts                        overview | mixer | library | tools
-  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.0、REPO_URL 默认项目仓库）
+  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.1、REPO_URL 默认项目仓库）
   server/                        auth/config/db（migration v2: tool_layouts）/http/logger/logging/mixes/session
 hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
 i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
@@ -87,6 +87,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - `backdrop-filter` 仅用于悬浮层：topbar、dock、menu、modal、track-palette、sound-search、snackbar、工具弹层、dev ghoster。**Hero 播放胶囊不再使用独立 token 或 blur**，直接复用卡片玻璃语言：壳 `--surface-glass / -hover` + `--color-border` / `--color-accent-border` + `--shadow-card / -hover`，频谱槽 `--glass-tile-bg` + `--glass-tile-shadow`，圆形播放键 `--glass-control-bg`（空闲）→ `--color-accent-soft` + `--color-accent-border` + `--color-accent`（播放态，带柔和 accent 光晕）。频谱点颜色直接读取 `--color-accent` 与 `--color-amber`，切换主题时重绘。
 - **交互色约定**：卡片内主操作（工具开始/继续/添加、混音台添加声轨、电台播放键、Hero 播放键、滑块、复选框）统一为 `--color-accent`（accent-soft 底 + accent 边/字，悬停或运行态实心 accent）；工具里不再使用金色。金色 `--gold-button-*` / `--color-amber` 只保留在品牌与“已保存/当前”语义：底部 dock 播放键、弹窗提交按钮（账号/云端/预设/通用 Modal）、本地预设徽标、已选场景高亮与呼吸屏息阶段。
 - **z-index 阶梯**（`src/styles/base/base.css`）：`--z-topbar 40`、`--z-dock 45`、`--z-popover 60`、`--z-modal 70`、`--z-modal-content 71`、`--z-dialog 80`、`--z-dialog-content 81`、`--z-ghost 90`、`--z-toast 100`、`--z-tooltip 110`。菜单/弹窗永远在顶栏与播放条之上。
+- **移动端点击无高亮方框**（`src/styles/base/base.css`）：`html` 设置 `-webkit-tap-highlight-color: transparent`（继承到所有可点击元素），焦点轮廓只在 `:focus-visible`（键盘导航）时出现；触屏点按按钮、标签、卡片、图标按钮均不再闪现浏览器默认的半透明选中块。
 - 金色主按钮 `--gold-button-*`：暗色 `#d7a24b/#be8a3d/#9e722c`，亮色 `#ee8a12/#d97706/#c56a05`；主按钮实色渐变 + 顶部柔光。
 
 ### 4.3 品牌与图标
@@ -96,7 +97,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - **顶栏 LOGO 仍随主题切换**：`topbar.astro` 按 `html[data-theme]` 在 `rainzen-logo-dark.svg`（白芯）与 `rainzen-logo-light.svg`（深蓝芯）间切换，34px、无底色方块。现行图标包为**竖条波形 + 中心琥珀圆点**（5 列圆角竖条，外四列蓝、中列亮/深；替换早期 45° 斜向条形版本）。
 
 ### 4.4 版式与断点
-- 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面：品牌锁排 34px logo + 3px 间距 + 34px 高居中双行签名（`.brand-text` 为 flex 列 `justify-content: center; gap: 1.5px; width: max-content; height: 34px`：听雨 14px / 行高 1、RAINZEN 7px / 行高 1 / 字距 0.04em / 颜色 `--color-foreground-subtler` / `margin-left: -0.16em` 使英文与听雨水平居中对齐（听雨位置不动，仅英文左移 1.12px）；`≤640px` 听雨 13px、RAINZEN 6.5px；品牌按钮宽 67.3px / 390 宽 65.1px），导航胶囊内边距 3px、标签 5px 12px（高约 36px），实时/方案胶囊高 32px（padding 0 10px、字号 10.5px），顶栏整体高约 57px；`≤1120px` 隐藏 `48 kHz` 次要读数以保证 4 个标签不被挤压，`≤960px` 实时胶囊独立成行，`≤560px` 三行（390px 实测顶栏约 132px）。
+- 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面：品牌锁排 34px logo + 3px 间距 + 34px 高双行签名（`.brand-text` 为 flex 列 `justify-content: center; gap: 1.5px; width: max-content; height: 34px; transform: translateY(2px)`，签名整体较 logo 中线再下移 2px，让「听雨」更贴近图形水平中心、RAINZEN 底边仍落在图形高度内：听雨 14px / 行高 1、RAINZEN 7px / 行高 1 / 字距 0.04em / 颜色 `--color-foreground-subtler` / `margin-left: -0.16em` 使英文与听雨水平居中对齐（听雨位置不动，仅英文左移 1.12px）；`≤640px` 听雨 13px、RAINZEN 6.5px；品牌按钮宽 67.3px / ≤640px 65.1px，原先 `≤380px` 隐藏文字的规则已移除，360/320 宽仍显示完整「LOGO + 听雨/RAINZEN」（360 宽品牌 65.1px，距右侧按钮组 108.9px；320 宽余量 72.9px）），导航胶囊内边距 3px、标签 5px 12px（高约 36px），实时/方案胶囊高 32px（padding 0 10px、字号 10.5px），顶栏整体高约 57px；`≤1120px` 隐藏 `48 kHz` 次要读数以保证 4 个标签不被挤压，`≤960px` 实时胶囊独立成行，`≤560px` 三行（390px 实测顶栏约 132px）。
 - 弹窗 ≤640px 收窄内边距（`modal.module.css`）；快捷声景/声景库卡片网格：桌面 3 列、≤960px 2 列、≤620px 1 列；工具页卡片网格：桌面 3 列、≤900px 2 列、≤620px 1 列；混音台声轨 rack：桌面 3 列、≤1120px 2 列、≤640px 1 列。
 - Hero 播放胶囊：桌面 `min(416px, 100%) × 62px`（`minmax(0,1fr) 112px 46px`，标签列固定 112px）；≤440px 高 56px / 标签列 92px / 播放键 42px / 标签 12.5px；≤380px 标签列 88px / 标签 12px。固定标签列让空闲与播放两态的胶囊、频谱槽、21 点布局完全一致（桌面槽 212px / 画布 184px；390 宽槽 167.5px；360 宽槽 147.5px）。
 - 底部播放条 `width: min(520px, calc(100% - 28px))`。
@@ -131,7 +132,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 
 ## 6. 后端与部署
 
-- **入口**：`server.mjs` 读取 `astro build` 产物；处理 `TZ`/`LOG_LEVEL`/`TRUST_PROXY`（默认 `false`）/`PORT`/`HOST`，JSON Lines 日志（`server.start`、`http.request`、`auth.*`、`mix.*`、`tools.layout.save`）。静态文件与预渲染 HTML 不经过 Astro middleware，因此 `server.mjs` 在交给 handler 前为全部响应设置 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`，并在 HTTPS 部署下设置 `Strict-Transport-Security`（与 `src/middleware.ts` 对 SSR/API 的设置一致）。
+- **入口**：`server.mjs` 读取 `astro build` 产物；处理 `TZ`/`LOG_LEVEL`/`LOG_FORMAT`/`LOG_DIR`/`LOG_MAX_SIZE`/`LOG_MAX_TOTAL_SIZE`/`TRUST_PROXY`（默认 `false`）/`PORT`/`HOST`。日志（`server.start`、`http.request`、`auth.*`、`mix.*`、`tools.layout.save`）由 `src/lib/server/logging.js` 输出：默认 `LOG_FORMAT=pretty` 单行可读文本（`日期 时间  LEVEL  事件  key=value…`，访问日志为 `方法 路径 状态码 · 耗时 · IP · UA`，TTY 下着色、文件不带 ANSI），`LOG_FORMAT=json` 输出 JSON Lines；设置 `LOG_DIR`（镜像/compose 默认 `/app/logs`，挂在 `rainzen-logs` 卷）时同时追加到 `rainzen.log`，达到 `LOG_MAX_SIZE`（默认 `10m`）轮转为 `rainzen-<UTC时间戳>.log`，目录内总量不超过 `LOG_MAX_TOTAL_SIZE`（默认 `50m`，删除最旧归档）；`server.mjs` 与打包后的应用通过 `globalThis` 共享同一文件 sink。静态文件与预渲染 HTML 不经过 Astro middleware，因此 `server.mjs` 在交给 handler 前为全部响应设置 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`，并在 HTTPS 部署下设置 `Strict-Transport-Security`（与 `src/middleware.ts` 对 SSR/API 的设置一致）。
 - **配置**：`lib/server/config.ts`：`DATA_DIR`、`RAINZEN_DB_PATH`、`ALLOW_REGISTRATION`、`SESSION_TTL_DAYS`、`COOKIE_SECURE`/`SITE_URL`、`BCRYPT_COST`、`MAX_MIXES_PER_USER`、`TRUST_PROXY`（默认 `false`）、限流参数等。
 - **数据库**（`lib/server/db.ts`，`user_version` 迁移）：
   - v1：`users`、`sessions`、`mixes`、`auth_attempts`。
@@ -161,7 +162,7 @@ pnpm build
 pnpm start:prod
 pnpm check       # biome check .
 pnpm typecheck   # astro check
-pnpm test        # vitest run（96 项 / 10 文件）
+pnpm test        # vitest run（104 项 / 10 文件）
 pnpm smoke:api   # SMOKE_BASE_URL，默认 http://127.0.0.1:8080
 pnpm brand:assets
 ```
@@ -172,7 +173,12 @@ pnpm brand:assets
 - Astro 模板 `<style>` 不作用于 React 岛内部节点，岛内样式放 `.module.css`。
 - 新增 i18n 词条需同时改 `zh-CN.ts` 与 `en.ts`（`tests/i18n.test.ts` 校验键集合、占位符与已用键存在）。
 
-## 8. v0.3.0 主要变更
+## 8. v0.3.1 主要变更（在 v0.3.0 基础上）
+
+- **可读日志与轮转落盘**：默认 `LOG_FORMAT=pretty` 单行可读日志（`LOG_FORMAT=json` 可切回）；`LOG_DIR` 下落盘 `rainzen.log` 并按 `LOG_MAX_SIZE`（默认 10m）轮转、`LOG_MAX_TOTAL_SIZE`（默认 50m）限制总量；Dockerfile/compose 新增 `/app/logs` 与 `rainzen-logs` 卷；CI 同步校验 pretty、json 与文件日志。
+- **LOGO 锁排与移动端**：文字标志整体下移 2px（听雨更贴近图形中线）；移除 `≤380px` 隐藏文字规则（360/320 宽显示完整 LOGO + 听雨/RAINZEN）；全站 `-webkit-tap-highlight-color: transparent` 消除移动端点击选中方框。
+
+## 8.1 v0.3.0 主要变更
 
 - **安全加固（发布前代码审计修复）**：`TRUST_PROXY` 默认 `false`，开启时 `X-Forwarded-For` 仅取代理追加的最后一跳（回退 `X-Real-IP`）；`assertSameOrigin` 优先 `SITE_URL`，转发头仅在 `TRUST_PROXY=true` 时采信；`readJsonObject` 流式读取并硬限制 64 KB（分块上传超限立即 413）；登录限流改为 bcrypt 前同步预占（并发突发无法超额），成功登录释放 IP 预占并清空用户名失败记录；`Permissions-Policy` 全站、HTTPS 下输出 HSTS（`max-age=15552000`），`server.mjs` 为预渲染 HTML/静态资源补齐安全头；关闭 Astro 内置 `security.checkOrigin`（反代 HTTPS 下会误拒无请求体的同源 logout/DELETE），由应用层 `assertSameOrigin` 统一防护；`migrate-wheesys-db.mjs` 为新库写入 `user_version = 1`。详见 §6.1。
 - **工具标签页 + 菜单重构**：9 张工具卡片（单一 3 列网格、无分组、任意拖拽排序、增删、云端持久化）、`/api/tools-layout` + `tool_layouts` 表、关于弹窗、快捷键跳转卡片；删除心流计时全部代码与词条；混音台侧栏工具卡片（WidgetRail、相关 store/lib/i18n/样式与呼吸 store）全部删除，工具统一在「工具」页。

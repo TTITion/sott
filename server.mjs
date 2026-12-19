@@ -2,7 +2,9 @@
 /**
  * Production HTTP server wrapper for the built Astro Node standalone bundle.
  *
- * It adds structured JSON logs (access, startup, errors) to stdout/stderr while
+ * It adds human-readable logs (access, startup, errors; set LOG_FORMAT=json
+ * for JSON lines) to stdout/stderr and, when LOG_DIR is set, to a size-rotated
+ * file in that directory (mounted as a persistent volume in Docker), while
  * delegating all routing and static file serving to Astro's exported handler.
  * Run `pnpm build` first, then `node ./server.mjs`.
  */
@@ -11,6 +13,7 @@ import http from 'node:http';
 import https from 'node:https';
 
 import {
+  closeFileSink,
   createLogger,
   resolveClientIp,
   resolveLogTimeZone,
@@ -192,7 +195,13 @@ server.listen(port, host, () => {
     timeZone: logger.timeZone,
     logLevel: logger.minLevel,
     trustProxy,
+    logFormat: logger.format,
+    ...(logger.logFile ? { logFile: logger.logFile.file } : {}),
   });
+});
+
+process.on('exit', () => {
+  closeFileSink();
 });
 
 let shuttingDown = false;

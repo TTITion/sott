@@ -22,6 +22,9 @@
 }
 
 html {
+  /* Inherited by every control: touch taps must not flash the translucent
+     "selected" tap-highlight box on mobile Chrome/Safari. */
+  -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
   scrollbar-gutter: stable;

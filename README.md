@@ -12,7 +12,7 @@ Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base pro
 
 RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity (since v0.3.0: four tabs — Overview / Mixer / Library / Tools — with lightweight dual-theme glass, edgeless hero artwork and a live FFT spectrum), full English and Simplified Chinese support, and optional account-backed cloud presets and tool layouts. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and transparent icon pack are original brand assets included in `brand/`.
 
-> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the v0.3.0 architecture, design tokens, scene media/copy linkage, tools-layout API, testing and release workflow (Chinese).
+> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the current architecture, design tokens, scene media/copy linkage, tools-layout API, testing and release workflow (Chinese).
 
 ## Visual identity
 
@@ -41,7 +41,7 @@ Obsidian dark mode is the default theme; the Alabaster light theme is available 
 - **Scene-linked hero media & copy (foundation)** — artwork, ambient wash, title and intro are resolved through the `scene-images.ts` / `scene-content.ts` registries and cross-fade when the preset or scene changes; per-scene assets will be added later.
 - **PWA** — installable with an app-shell precache (~1.5 MB, 73 entries); the 117 MB sound library is fetched on demand and cached at runtime as sounds are played. Dark/light/system themes.
 - **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.
-- **Structured container logs** — JSON lines for HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes; timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
+- **Readable logs with automatic rotation** — HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes are written as human-readable single lines (`LOG_FORMAT=pretty`; set `json` for log collectors). In Docker they are also stored in the mounted `rainzen-logs` volume at `/app/logs/rainzen.log` and rotated by `LOG_MAX_SIZE` (per-file rotation size) and `LOG_MAX_TOTAL_SIZE` (total size cap, oldest archives removed first); timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
 
 ## Quick start (local development)
 
@@ -61,13 +61,13 @@ pnpm build
 HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node ./server.mjs
 ```
 
-The production entrypoint `server.mjs` serves the built app and writes structured JSON logs to stdout/stderr (see [Container logs](#container-logs)).
+The production entrypoint `server.mjs` serves the built app and writes readable logs to stdout/stderr; when `LOG_DIR` is set it also writes size-rotated log files, and `LOG_FORMAT=json` switches to JSON lines (see [Container logs](#container-logs)).
 
 ## Self-hosting with Docker
 
 Two compose files are provided:
 
-- [`docker-compose.example.yml`](docker-compose.example.yml) — recommended user deployment. It pulls the prebuilt multi-architecture image from GitHub Container Registry and stores SQLite in the `rainzen-data` volume.
+- [`docker-compose.example.yml`](docker-compose.example.yml) — recommended user deployment. It pulls the prebuilt multi-architecture image from GitHub Container Registry and stores SQLite and logs in the `rainzen-data` and `rainzen-logs` volumes.
 - [`docker-compose.yml`](docker-compose.yml) — builds the image from this checkout using `Dockerfile`; use it when you want to modify the code or bake a different `SITE_URL` yourself.
 
 ### Deploy the prebuilt image
@@ -77,27 +77,28 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.0`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite volume).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.1`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.3.0**:
+Releases are driven by version tags. The current version is **0.3.1**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.3.0
+docker pull ghcr.io/ttition/rainzen:0.3.1
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
-  ghcr.io/ttition/rainzen:0.3.0
+  -v rainzen-logs:/app/logs \
+  ghcr.io/ttition/rainzen:0.3.1
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.0` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.1` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.3.0 -m "RainZen 0.3.0"
-git push origin v0.3.0
+git tag -a v0.3.1 -m "RainZen 0.3.1"
+git push origin v0.3.1
 ```
 
 ### Build from source with Docker Compose
@@ -109,7 +110,7 @@ docker compose up -d --build
 curl http://localhost:8080/api/health
 ```
 
-`SITE_URL` and `PUBLIC_REPO_URL` are build args for the local build, so rebuild the image after changing them. SQLite data is stored in a named volume at `/app/data` and survives container restarts and rebuilds.
+`SITE_URL` and `PUBLIC_REPO_URL` are build args for the local build, so rebuild the image after changing them. SQLite data is stored in the `rainzen-data` volume at `/app/data` and log files in the `rainzen-logs` volume at `/app/logs`; both survive container restarts and rebuilds.
 
 ### Docker image parameters
 
@@ -117,12 +118,13 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.0` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.1` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
+| Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `rainzen.log` and rotated archives `rainzen-<UTC timestamp>.log`; the example compose file mounts the `rainzen-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |
 | Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
 | Healthcheck | `GET /api/health` every 30s | Built-in check with a 20s start period, 5s timeout and 3 retries; `/api/health` verifies database connectivity. |
-| Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./server.mjs` (structured JSON logs + Node standalone server); `NODE_ENV=production` is set in the image. |
+| Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./server.mjs` (readable or JSON logs + rotated file logging + Node standalone server); `NODE_ENV=production` is set in the image. |
 
 **Build-time arguments** (used only when building with `Dockerfile`; already baked into GHCR images):
 
@@ -136,8 +138,12 @@ curl http://localhost:8080/api/health
 | Variable | Default | Description |
 |---|---|---|
 | `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime: when it starts with `https://` it enables `Secure` cookies and HSTS, and it is the expected origin for same-origin checks (preferred over forwarded headers). Set it to your public `https://` URL when serving through an HTTPS reverse proxy. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
-| `TZ` | `Asia/Shanghai` | IANA timezone for container time and all structured log timestamps, such as `UTC`, `Europe/Berlin` or `America/New_York`. Invalid values fall back to `Asia/Shanghai` with a `server.timezone.invalid` warning. Set it in `.env` (`TZ=Europe/Berlin`) or as `TZ` under `environment` in Compose. |
-| `LOG_LEVEL` | `info` | Minimum structured log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors are written to stderr. |
+| `TZ` | `Asia/Shanghai` | IANA timezone for container time and all log timestamps, such as `UTC`, `Europe/Berlin` or `America/New_York`. Invalid values fall back to `Asia/Shanghai` with a `server.timezone.invalid` warning. Set it in `.env` (`TZ=Europe/Berlin`) or as `TZ` under `environment` in Compose. |
+| `LOG_LEVEL` | `info` | Minimum log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors go to stderr on the terminal. |
+| `LOG_FORMAT` | `pretty` | Log format: `pretty` writes human-readable single lines (time, level, event, `key=value` fields, colored when stdout is a terminal); `json` writes one JSON object per line for log collectors. |
+| `LOG_DIR` | `/app/logs` in the image and compose; unset = no files | Directory for rotated log files. Compose mounts the `rainzen-logs` volume at `/app/logs`; leave empty to log to stdout/stderr only. If the directory is not writable the server falls back to stdout/stderr only. |
+| `LOG_MAX_SIZE` | `10m` | Per-file rotation size: once the next line would push `rainzen.log` past this size it is renamed to `rainzen-<UTC timestamp>.log` and a fresh file is started. Accepts byte counts or `512k`, `10m`, `1g` (1k = 1024 bytes). |
+| `LOG_MAX_TOTAL_SIZE` | `50m` | Total size cap for every log file in `LOG_DIR` (active file plus rotated archives); the oldest archives are deleted first. Values below `LOG_MAX_SIZE` are treated as `LOG_MAX_SIZE`. |
 | `DATA_DIR` | `/app/data` | Directory containing the SQLite database. If changed, mount the persistent volume at the new path. |
 | `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database file path override; also honoured by the admin scripts. Keep it inside the mounted volume if changed. |
 | `HOST` | `0.0.0.0` | Bind address inside the container. Keep `0.0.0.0` so published ports work. |
@@ -158,22 +164,31 @@ For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik), forward to 
 
 ### Container logs
 
-The production server writes one JSON object per line to stdout/stderr, so logs work with `docker logs`, `docker compose logs`, and log collectors:
+By default logs are written as **human-readable single lines** to stdout/stderr (so `docker logs` and `docker compose logs` are easy to read) and, in the Docker image and compose files, also to `/app/logs/rainzen.log` inside the mounted `rainzen-logs` volume:
 
 ```bash
 docker compose -f docker-compose.example.yml logs -f rainzen
-# or
-docker logs -f rainzen
+# or read the persisted file directly (older content moves to /app/logs/rainzen-<UTC timestamp>.log)
+docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rainzen.log
 ```
 
 Example lines:
 
-```json
-{"time":"2026-12-17T11:32:30.123+08:00","level":"info","event":"server.start","host":"0.0.0.0","port":8080,"timeZone":"Asia/Shanghai","logLevel":"info","trustProxy":true}
-{"time":"2026-12-17T11:32:35.456+08:00","level":"info","event":"http.request","method":"GET","path":"/zh","status":200,"durationMs":5,"ip":"203.0.113.10","userAgent":"Mozilla/5.0 ..."}
-{"time":"2026-12-17T11:32:40.789+08:00","level":"info","event":"auth.login.success","ip":"203.0.113.10","userId":1,"username":"alice"}
-{"time":"2026-12-17T11:32:44.012+08:00","level":"warn","event":"auth.login.failure","ip":"203.0.113.10","reason":"INVALID_CREDENTIALS","username":"alice"}
+```text
+2026-12-17 11:32:30.123  INFO   server.start          listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/rainzen.log
+2026-12-17 11:32:35.456  INFO   http.request          GET /zh 200 · 5ms · 203.0.113.10 · Mozilla/5.0 (X11; Linux x86_64) ...
+2026-12-17 11:32:40.789  INFO   auth.login.success    ip=203.0.113.10 userId=1 username=alice
+2026-12-17 11:32:44.012  WARN   auth.login.failure    ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice
+2026-12-17 11:32:49.345  ERROR  api.error             error="Error: boom"
 ```
+
+- Each line reads `date time  LEVEL  event  message`: access logs show `METHOD path status · duration · client IP · User-Agent` (2xx/3xx green, 4xx yellow, 5xx red, only when writing to a terminal without `NO_COLOR`), everything else is space-separated `key=value` pairs (values containing spaces are quoted). The log file gets the same lines without ANSI color codes.
+- **Rotation and size limits**: the active file in `LOG_DIR` is `rainzen.log`; when the next line would push it past `LOG_MAX_SIZE` (default `10m`, rotation size) it is renamed to `rainzen-<UTC timestamp>.log` and a fresh `rainzen.log` is opened. The active file plus all archives never exceed `LOG_MAX_TOTAL_SIZE` (default `50m`, total size cap); the oldest archives are deleted first. Both can be set in `.env` or compose `environment` (for example `LOG_MAX_SIZE=5m`, `LOG_MAX_TOTAL_SIZE=30m`) and accept `512k`, `10m`, `1g` or plain byte counts (1k = 1024 bytes). A `LOG_MAX_TOTAL_SIZE` below `LOG_MAX_SIZE` is treated as `LOG_MAX_SIZE` (active file only).
+- **JSON mode**: set `LOG_FORMAT=json` for log collectors; stdout/stderr and the log file switch to one JSON object per line (fields as listed in the table below), for example:
+  ```json
+  {"time":"2026-12-17T11:32:35.456+08:00","level":"info","event":"http.request","method":"GET","path":"/zh","status":200,"durationMs":5,"ip":"203.0.113.10","userAgent":"Mozilla/5.0 ..."}
+  ```
+  Outside Docker, log files are written only when `LOG_DIR` is set; leave `LOG_DIR` unset or empty for stdout/stderr only. If the directory is not writable or a write fails, the server keeps running, prints one notice to stderr and continues on stdout/stderr only.
 
 | Event | Level | Key fields |
 |---|---|---|
@@ -268,7 +283,7 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 |---|---|
 | `pnpm dev` | Astro dev server. |
 | `pnpm build` | Prerender Chinese (default) and English pages and build the Node server bundle + PWA. |
-| `pnpm start:prod` | Run the built production server with structured JSON logs (after `pnpm build`). |
+| `pnpm start:prod` | Run the built production server with readable logs and a rotated log file when `LOG_DIR` is set (after `pnpm build`). |
 | `pnpm typecheck` | `astro check` (Astro + TypeScript). |
 | `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, rate limiting, HTTP security, i18n parity). |
 | `pnpm check` | Biome lint/format check. |

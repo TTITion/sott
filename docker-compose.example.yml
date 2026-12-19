@@ -22,7 +22,7 @@ name: rainzen
 
 services:
   rainzen:
-    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.3.0}
+    image: ghcr.io/ttition/rainzen:${RAINZEN_VERSION:-0.3.1}
     container_name: rainzen
     restart: unless-stopped
     ports:
@@ -34,6 +34,15 @@ services:
       TZ: ${TZ:-Asia/Shanghai}
       # Log level: debug, info, warn or error.
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      # Log format: pretty (human-readable, default) or json (one JSON object per line).
+      LOG_FORMAT: ${LOG_FORMAT:-pretty}
+      # Rotated log files are written to the rainzen-logs volume at /app/logs.
+      LOG_DIR: ${LOG_DIR:-/app/logs}
+      # Rotate rainzen.log once it reaches this size; keep all log files in
+      # LOG_DIR within this total size (oldest rotated files are removed first).
+      # Accepts byte values such as 512k, 10m or 1g.
+      LOG_MAX_SIZE: ${LOG_MAX_SIZE:-10m}
+      LOG_MAX_TOTAL_SIZE: ${LOG_MAX_TOTAL_SIZE:-50m}
       # Set to false after creating accounts to close public registration.
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       # Login session lifetime in days (clamped to 1-365).
@@ -59,9 +68,13 @@ services:
       # PORT: 8080
     volumes:
       - rainzen-data:/app/data
-      # Alternative persistent bind mount (must be writable by uid 1001):
+      - rainzen-logs:/app/logs
+      # Alternative persistent bind mounts (must be writable by uid 1001):
       # - ./data:/app/data
+      # - ./logs:/app/logs
 
 volumes:
   rainzen-data:
     name: rainzen-data
+  rainzen-logs:
+    name: rainzen-logs

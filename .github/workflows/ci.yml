@@ -50,20 +50,45 @@ jobs:
           done
           SMOKE_BASE_URL="http://127.0.0.1:4321" pnpm smoke:api
 
-      - name: Check structured JSON logs
+      - name: Check readable logs (pretty default)
         run: |
-          grep -q '"event":"server.start"' server.log
-          grep -q '"timeZone":"Asia/Shanghai"' server.log
-          grep -q '+08:00"' server.log
-          grep -q '"event":"http.request"' server.log
-          grep -q '"event":"auth.register.success"' server.log
-          grep -q '"event":"auth.register.failure"' server.log
-          grep -q '"event":"auth.login.success"' server.log
-          grep -q '"event":"auth.login.failure"' server.log
-          if grep -q '"path":"/api/health"' server.log; then
+          grep -q 'INFO   server.start ' server.log
+          grep -q 'timezone Asia/Shanghai' server.log
+          grep -Eq 'http\.request +GET / ' server.log
+          grep -Eq 'auth\.register\.success +ip=' server.log
+          grep -Eq 'auth\.register\.failure +ip=' server.log
+          grep -Eq 'auth\.login\.success +ip=' server.log
+          grep -Eq 'auth\.login\.failure +ip=' server.log
+          if grep -q '/api/health' server.log; then
             echo "health check should be debug-only at default log level"
             exit 1
           fi
+
+      - name: Check JSON log mode and rotated log file
+        run: |
+          DATA_DIR="$RUNNER_TEMP/rainzen-json-data" \
+          LOG_DIR="$RUNNER_TEMP/rainzen-json-logs" \
+          SITE_URL="http://127.0.0.1:4322" \
+          HOST="127.0.0.1" \
+          PORT="4322" \
+          BCRYPT_COST="4" \
+          LOG_FORMAT=json \
+          LOG_LEVEL=debug \
+          node server.mjs > server-json.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4322/api/health > /dev/null; then break; fi
+            sleep 1
+          done
+          grep -q '"event":"server.start"' server-json.log
+          grep -q '"timeZone":"Asia/Shanghai"' server-json.log
+          grep -q '+08:00"' server-json.log
+          grep -q '"event":"http.request"' server-json.log
+          grep -q '"path":"/api/health"' server-json.log
+          test -s "$RUNNER_TEMP/rainzen-json-logs/rainzen.log"
+          grep -q '"event":"server.start"' "$RUNNER_TEMP/rainzen-json-logs/rainzen.log"
+          grep -q '"path":"/api/health"' "$RUNNER_TEMP/rainzen-json-logs/rainzen.log"
 
   docker:
     runs-on: ubuntu-latest

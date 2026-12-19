@@ -185,9 +185,11 @@ const tabs = [
     display: block;
   }
 
-  /* The two lines form one signature the height of the logo, centred on the
-     logo's midline: 听雨 stays bold on top, RainZen is kept deliberately
-     small and tucked underneath so it reads as a quiet caption. */
+  /* The two lines form one signature the height of the logo: 听雨 stays bold
+     on top, RainZen is kept deliberately small and tucked underneath so it
+     reads as a quiet caption. The signature is nudged 2px below the logo's
+     midline so 听雨 reads closer to the mark's horizontal centre, while the
+     caption's base still sits just inside the mark's height. */
   .brand-text {
     display: flex;
     flex-direction: column;
@@ -196,6 +198,7 @@ const tabs = [
     width: max-content;
     height: 34px;
     text-align: left;
+    transform: translateY(2px);
   }
 
   .brand-title {
@@ -347,12 +350,6 @@ const tabs = [
 
     .nav-tabs {
       margin: 0;
-    }
-  }
-
-  @media (width <= 380px) {
-    .brand-text {
-      display: none;
     }
   }
 </style>

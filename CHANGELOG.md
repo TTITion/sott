@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.1 (2026-12-19)
+
+### ✨ Features
+
+* **Human-readable logs**: the production server and API logger now write single-line logs by default (`date time · LEVEL · event · message`) instead of JSON — access logs read `GET /zh 200 · 5ms · 203.0.113.10 · User-Agent`, while auth and mix events use `key=value` pairs; colors are applied only on terminals. Set `LOG_FORMAT=json` to restore JSON lines for log collectors.
+* **Rotated log files in a persistent volume**: when `LOG_DIR` is set, every log line is also appended to `rainzen.log` in that directory. The file is renamed to `rainzen-<UTC timestamp>.log` once it would exceed `LOG_MAX_SIZE` (default `10m`), and all log files together stay within `LOG_MAX_TOTAL_SIZE` (default `50m`, oldest archives removed first). The image and both compose files default to `/app/logs`, backed by the new `rainzen-logs` volume; `LOG_FORMAT`, `LOG_DIR`, `LOG_MAX_SIZE` and `LOG_MAX_TOTAL_SIZE` can be set in `.env` or compose. Unwritable directories fall back to stdout/stderr with a single warning.
+
+### 🐛 Bug Fixes
+
+* **LOGO wordmark alignment**: the 听雨 / RAINZEN signature is nudged 2px below the mark's midline so 听雨 sits closer to the logo's horizontal centre while RAINZEN still ends inside the mark's height.
+* **Brand wordmark on small phones**: removed the ≤380px rule that hid the wordmark; 360px and 320px viewports now show the full 34px LOGO plus 听雨 / RAINZEN lockup without crowding the top-right actions.
+* **Mobile tap highlight**: `-webkit-tap-highlight-color: transparent` on the root element removes the translucent "selected" box that briefly appeared after tapping buttons, tabs, cards and icon buttons on mobile Chrome/Safari.
+
+### 🚚 Chores
+
+* **CI log checks and docs**: CI now verifies the readable default output, `LOG_FORMAT=json` and `LOG_DIR` file logging; `tests/logging.test.ts` grows to 15 cases (104 tests total) covering pretty formatting, size parsing, rotation/total caps and the shared file sink; README, `docs/PROJECT.md`, `.env.example` and both compose files document the log variables and the `rainzen-logs` volume.
+
 ## 0.3.0 (2026-12-19)
 
 ### ✨ Features

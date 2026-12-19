@@ -43,12 +43,16 @@ ENV HOST=0.0.0.0
 ENV PORT=8080
 ENV TZ=Asia/Shanghai
 ENV LOG_LEVEL=info
+ENV LOG_FORMAT=pretty
+ENV LOG_DIR=/app/logs
+ENV LOG_MAX_SIZE=10m
+ENV LOG_MAX_TOTAL_SIZE=50m
 
 RUN apk add --no-cache tzdata \
   && addgroup -S -g 1001 nodejs \
   && adduser -S -u 1001 -G nodejs rainzen \
-  && mkdir -p /app/data /app/node_modules/.astro/sessions /app/src/lib/server \
-  && chown -R rainzen:nodejs /app/data /app/node_modules /app/src
+  && mkdir -p /app/data /app/logs /app/node_modules/.astro/sessions /app/src/lib/server \
+  && chown -R rainzen:nodejs /app/data /app/logs /app/node_modules /app/src
 
 COPY --from=prod-deps --chown=rainzen:nodejs /app/node_modules ./node_modules
 COPY --from=build --chown=rainzen:nodejs /app/dist ./dist
@@ -60,7 +64,7 @@ COPY --from=build --chown=rainzen:nodejs /app/src/lib/server/logging.js ./src/li
 USER rainzen
 
 EXPOSE 8080
-VOLUME ["/app/data"]
+VOLUME ["/app/data", "/app/logs"]
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 8080) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"

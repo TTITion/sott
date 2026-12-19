@@ -16,6 +16,14 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       TZ: ${TZ:-Asia/Shanghai}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      # pretty (human-readable, default) or json (one JSON object per line).
+      LOG_FORMAT: ${LOG_FORMAT:-pretty}
+      # Rotated log files live in the rainzen-logs volume mounted at /app/logs.
+      LOG_DIR: ${LOG_DIR:-/app/logs}
+      # Rotate rainzen.log at this size; cap all log files in LOG_DIR at this
+      # total size (oldest rotated files are removed first).
+      LOG_MAX_SIZE: ${LOG_MAX_SIZE:-10m}
+      LOG_MAX_TOTAL_SIZE: ${LOG_MAX_TOTAL_SIZE:-50m}
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
       # Set to true only behind a reverse proxy that sets/overwrites the
@@ -23,6 +31,8 @@ services:
       TRUST_PROXY: ${TRUST_PROXY:-false}
     volumes:
       - rainzen-data:/app/data
+      - rainzen-logs:/app/logs
 
 volumes:
   rainzen-data:
+  rainzen-logs:
