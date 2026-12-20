@@ -1,87 +1,87 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="RainZen 听雨 — Natural Rain Sounds for Deep Sleep" width="900" />
+  <img src="assets/banner.jpg" alt="RainZen 听雨 — 自然雨声助眠" width="900" />
 </p>
 
 <p align="center">
-  <strong>English</strong> | <a href="README.zh-CN.md">简体中文</a>
+  <strong>简体中文</strong>（默认） | <a href="README.en.md">English</a>
 </p>
 
 # RainZen 听雨
 
-Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base project) · [wheesys/moodist](https://github.com/wheesys/moodist) (reference fork).
+上游项目：[remvze/moodist](https://github.com/remvze/moodist)（基础项目）· [wheesys/moodist](https://github.com/wheesys/moodist)（参考分支）。
 
-RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity (since v0.3.0: four tabs — Overview / Mixer / Library / Tools — with lightweight dual-theme glass, edgeless hero artwork and a live FFT spectrum), full English and Simplified Chinese support, and optional account-backed cloud presets and tool layouts. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and transparent icon pack are original brand assets included in `brand/`.
+RainZen（听雨）是一个**自托管**的自然雨声助眠与冥想声音混音应用，主视觉文案是 **云舒雨落，静谧自成**。它收录 84 个精心挑选的自然与环境声音，采用深邃冷蓝与暖金微光交织的“静谧自成”视觉体系（v0.3.0 起为四标签页：概览 / 混音台 / 声景库 / 工具，双主题轻量玻璃界面 + 无边际主图 + 实时频谱），完整支持英文与简体中文，并可选开启账号，把声音组合与工具卡片布局保存到自己的服务器、在不同设备间使用。它是基于 Maze 的 [Moodist](https://github.com/remvze/moodist) 构建的独立分支；RainZen 品牌、插画与透明图标包是随仓库提供的原创品牌资产（见 `brand/`）。
 
-> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the current architecture, design tokens, scene media/copy linkage, tools-layout API, testing and release workflow (Chinese).
+> **开发者请看 [docs/PROJECT.md](docs/PROJECT.md)**：当前架构、设计 token、场景图文联动接入步骤、工具布局接口、测试与发布流程。
 
-## Visual identity
+## 品牌视觉
 
-The RainZen visual system uses the following brand palette:
+RainZen 的界面视觉使用以下品牌色板：
 
-| Token | HEX | Role |
+| 色值名称 | HEX | 角色 |
 |---|---|---|
-| Night Ink | `#0A1220` | Main background |
-| Dusk Blue | `#16243A` | Cards, panels, surfaces |
-| Zen Teal | `#407D8C` | Ripples, secondary accents |
-| Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
-| Moon White | `#FFF5E6` | Primary text and light edges |
+| 深夜微澜 | `#0A1220` | 主背景基底色 |
+| 暮雨幽蓝 | `#16243A` | 卡片、面板等环境层次色 |
+| 禅意水青 | `#407D8C` | 涟漪、辅助声学色 |
+| 禅心暖金 | `#EAA63F` | 主按钮、新月与温暖高光 |
+| 弦月柔白 | `#FFF5E6` | 主标题与可读文本 |
 
-Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes, while the topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon, and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`.
+默认主题为暗色模式（Obsidian），主题菜单中仍保留浅色（Alabaster）与跟随系统选项。透明图标与 LOGO 源自 `brand/transparent-icon-pack/`：浏览器标签图标（ICO/PNG/SVG）固定使用暗色主题版本（内部白色笔画），不随主题切换；顶栏 LOGO 仍按当前主题在深/浅色透明 SVG 间切换。`pnpm brand:assets` 会将该图标包同步到 `public/`、生成 180px Apple Touch 图标，并从 `assets/hero-art/manga-default.webp` 重新生成 OG 图与 README 横幅；`pnpm hero:art` 把 `assets/hero-art/` 的 16 张母图导出为 `public/images/hero/<skin>/<key>-{960,1440}.webp` 响应式主图。界面另提供「图案风格」切换（日系漫画 / 3D 黏土微缩，默认 `manga`）；浏览器与安装后的 PWA 通过随主题同步的 `theme-color` 让地址栏/状态栏底色与顶栏上缘保持一致。
 
-## Features
+## 功能
 
-- **84 curated ambient sounds** across 8 categories to browse in the Library and layer freely in the Mixer, plus 6 multi-element presets (Rainy Night Study, City Rain, Night Train, Temple Rain, Creek Campfire, Forest Dawn) and 8 adjustable classic scenes (4 nature, 4 everyday places).
-- **Complete bilingual UI** — Simplified Chinese (`/`, the default) and English (`/en`, with `/zh` kept as a Chinese alias). Root `/` follows the browser language to `/en` when English is preferred, including every modal, tooltip, error message, and sound name.
-- **Local-first presets** stored in your browser, with automatic migration from the original Moodist preset format.
-- **Optional cloud mixes** — register an account to save, rename, play, and delete mixes in a small SQLite database on your own server, then pick them up on any device. Guest mode needs no account.
-- **Shareable mixes** via URL, compatible with legacy Moodist `?share=` links.
-- **Hero play capsule & live spectrum** — a card-glass play capsule (inset 21-dot raindrop spectrum slot, fixed-width label column and round play/pause key) built from the same surface, tile and control tokens as the scene/tool cards. The capsule and slot keep one identical size in idle and playing states with all 21 dots always drawn; while playing, dots hop on real FFT energy under spring-gravity and settle back to the centre line when paused, staying static and frame-free when idle or under reduced motion. The mixer keeps only tracks; every tool card now lives in the Tools tab.
-- **Tools tab** — a fourth top tab collects nine calm tools as cards (sleep timer, countdown, notepad, todo, 4-7-8 breathing guide with a tap-to-toggle circle and per-second countdown, binaural beats, isochronic tones, Lofi player, music radio) in one ungrouped three-column grid; any card can be dragged anywhere (on touch screens the drag handle is enlarged and holding near a viewport edge auto-scrolls the list), removed and re-added freely; guests persist locally and signed-in accounts sync through `GET/PUT /api/tools-layout`. Tool actions, the radio play key, sliders and checkboxes use the shared glass + sky-accent language (no gold), with solid accent while running. The main menu is trimmed to language/theme, presets/shuffle/share, and settings/shortcuts/about.
-- **Overview “My presets”** — switch between Quick scenes and My presets next to the scenes; guests see local presets, signed-in users also see cloud presets. Save-preset buttons sit next to mixer Add track / Clear and Restore scene.
-- **Scene-linked hero media & copy (foundation)** — artwork, ambient wash, title and intro are resolved through the `scene-images.ts` / `scene-content.ts` registries and cross-fade when the preset or scene changes; per-scene assets will be added later.
-- **PWA** — installable with an app-shell precache (~1.5 MB, 73 entries); the 117 MB sound library is fetched on demand and cached at runtime as sounds are played. Dark/light/system themes.
-- **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.
-- **Readable logs with automatic rotation** — HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes are written as human-readable single lines (`LOG_FORMAT=pretty`; set `json` for log collectors). In Docker they are also stored in the mounted `rainzen-logs` volume at `/app/logs/rainzen.log` and rotated by `LOG_MAX_SIZE` (per-file rotation size) and `LOG_MAX_TOTAL_SIZE` (total size cap, oldest archives removed first); timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
+- **84 个精心挑选的环境声音**，分为 8 类，可在「声景库」浏览、「混音台」自由混音；内置 6 个多元素预设（SC-01 雨夜书房、SC-02 都市雨夜、SC-03 夜行列车、SC-04 山寺听雨、SC-05 溪畔篝火、SC-06 晨林鸟语）和 8 个可自由调整的经典场景（自然现场 4 + 人类场合 4）。
+- **完整双语界面**：简体中文（`/`，默认）与英文（`/en`，另保留 `/zh` 作为中文别名）。根路径 `/` 会读取浏览器语言，英文环境自动跳转 `/en`；覆盖所有弹窗、提示、错误信息和声音名称。
+- **本机优先的预设**：声音组合保存在浏览器本地，并自动迁移原版 Moodist 的预设格式。
+- **可选的云端混音**：注册账号后，可把当前声音组合保存、重命名、播放、删除到自托管服务器上的 SQLite 数据库，换设备登录即可继续使用；游客模式无需账号。
+- **分享声音组合**：通过链接分享，兼容原版 Moodist 的旧 `?share=` 链接。
+- **Hero 播放大按键与实时频谱**：卡片玻璃播放胶囊（左侧 21 点滴落式频谱槽、中间固定宽度标签、右侧圆形播放/暂停键），沿用声景卡片的表面、内嵌玻璃槽与控件 token（无独立配色与模糊）。空闲与播放两态胶囊与频谱槽尺寸一致、始终绘制 21 个频率点；播放时圆点按真实频谱在弹簧重力下弹起再回落中线，暂停即归位，空闲与「减少动态效果」下保持静态不耗帧。混音台只保留声轨，工具卡片全部集中在「工具」页。
+- **工具标签页**：顶部第四标签「工具」以三列网格收纳 9 个静心工具（睡眠定时器、倒计时、便签、待办清单、4-7-8 呼吸引导「圆钮点击启停 + 圆内逐秒倒数」、双耳节拍、等时音、Lofi 音乐播放器、音乐电台），不分组，任意卡片可拖拽自由排序（触屏设备拖拽手柄加大，拖到视口上下边缘会自动滚动列表）、自由增减；游客存本地，登录后通过 `GET/PUT /api/tools-layout` 同步到服务端。工具的开始/停止/添加按钮、电台播放键、滑块与复选框统一为玻璃 + 天青强调色（不再使用金色，运行态为实心强调色）。主菜单精简为语言/主题、预设/随机/分享、设置/快捷键/关于三组。
+- **概览「我的预设」**：快捷声景旁提供「快捷声景 / 我的预设」切换，未登录显示本机保存方案，登录后同时显示云端与本机方案；混音台「添加声轨 / 清空」和「恢复场景」旁均可直接打开保存方案弹窗。
+- **场景图文联动与两套图案风格**：主图、环境光晕、标题与简介由 `scene-images.ts` / `scene-content.ts` 注册表统一解析，切换预设/场景时交叉淡入。未选声轨、经典场景与未显式选择的默认预设使用默认主图「云舒雨落 / 静谧自成」；6 个快捷声景各有专属主图与短标题；自定义混音与已保存方案使用自定义主图「随心混响 / 自在听雨」。16 张母图（漫画 / 黏土两种风格 × 8 主题）导出为 960/1440 两档 WebP，首帧只下载当前风格。
+- **PWA**：支持安装到桌面；Service Worker 仅预缓存应用壳（约 1.35 MB，68 项），约 105 MB 声音库在首次播放时按需获取并按条目缓存；提供深色、浅色、跟随系统主题，主题色同步到地址栏与安装后的状态栏。
+- **单容器自托管**：一个 Node 进程同时提供预渲染页面与运行时 API，数据保存在挂载的 SQLite 数据卷中。
+- **可读日志与自动轮转**：访问日志（IP、方法、路径、状态码、耗时）以及注册/登录/退出和云端混音变更事件输出为便于阅读的单行文本（`LOG_FORMAT=pretty`，日志采集器可改用 `json`）；在 Docker 中日志同时写入挂载卷 `rainzen-logs` 的 `/app/logs/rainzen.log`，并按 `LOG_MAX_SIZE`（单文件轮转大小）与 `LOG_MAX_TOTAL_SIZE`（日志总大小上限）自动轮转、清理最旧的归档；时间戳默认 `Asia/Shanghai`，可通过 `TZ` 调整。
 
-## Quick start (local development)
+## 本地开发
 
-Requirements: **Node.js ≥ 22.12** (Node 24 recommended) and **pnpm 10.18**.
+环境要求：**Node.js ≥ 22.12**（推荐 Node 24）以及 **pnpm 10.18**。
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open http://localhost:4321. The database is created automatically at `data/rainzen.db`.
+打开 http://localhost:4321。数据库会自动创建在 `data/rainzen.db`。
 
-Production build:
+生产构建与启动：
 
 ```bash
 pnpm build
 HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node ./server.mjs
 ```
 
-The production entrypoint `server.mjs` serves the built app and writes readable logs to stdout/stderr; when `LOG_DIR` is set it also writes size-rotated log files, and `LOG_FORMAT=json` switches to JSON lines (see [Container logs](#container-logs)).
+生产入口 `server.mjs` 会托管构建产物，并把可读日志写入 stdout/stderr；设置 `LOG_DIR` 后还会同时写入按大小轮转的日志文件，`LOG_FORMAT=json` 可切换为 JSON Lines（详见[容器日志](#容器日志)）。
 
-## Self-hosting with Docker
+## 使用 Docker 自托管
 
-Two compose files are provided:
+仓库提供两份 Compose 文件：
 
-- [`docker-compose.example.yml`](docker-compose.example.yml) — recommended user deployment. It pulls the prebuilt multi-architecture image from GitHub Container Registry and stores SQLite and logs in the `rainzen-data` and `rainzen-logs` volumes.
-- [`docker-compose.yml`](docker-compose.yml) — builds the image from this checkout using `Dockerfile`; use it when you want to modify the code or bake a different `SITE_URL` yourself.
+- [`docker-compose.example.yml`](docker-compose.example.yml)：推荐用户部署使用，直接拉取 GitHub Container Registry 上预构建的多架构镜像，并把 SQLite 数据与日志分别保存在 `rainzen-data`、`rainzen-logs` 数据卷中。
+- [`docker-compose.yml`](docker-compose.yml)：使用当前源码通过 `Dockerfile` 本地构建镜像；需要修改代码或自行写入不同 `SITE_URL` 时使用。
 
-### Deploy the prebuilt image
+### 使用预构建镜像部署
 
 ```bash
 docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.2`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
+打开 `http://localhost:8080`（或你配置的 `SITE_URL`）。可以通过 Compose 同目录下的 `.env` 或导出的环境变量传入配置。`RAINZEN_VERSION`（默认 `0.3.2`，覆盖镜像标签）与 `RAINZEN_PORT`（默认 `8080`，映射到容器 `8080` 的宿主机端口）是 Compose 侧的变量；下表中的所有运行时变量都可以写进 `.env`。停止服务使用 `docker compose -f docker-compose.example.yml down`（只有同时想删除 SQLite 数据卷与日志卷时才加 `-v`）。
 
-### Prebuilt image (GitHub Container Registry)
+### 预构建镜像（GitHub Container Registry）
 
-Releases are driven by version tags. The current version is **0.3.2**:
+镜像按版本标签（tag）发布，当前版本为 **0.3.2**：
 
 ```bash
 docker pull ghcr.io/ttition/rainzen:0.3.2
@@ -92,88 +92,88 @@ docker run -d --name rainzen -p 8080:8080 \
   ghcr.io/ttition/rainzen:0.3.2
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.2` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+每个版本都是面向 **`linux/amd64` 与 `linux/arm64`** 的多架构镜像，`docker pull` 会自动选择与当前主机匹配的架构（适用于 x86_64 服务器、64 位 ARM 服务器、64 位树莓派以及 Apple Silicon 上的 Docker Desktop）。推送 `v*` 标签（例如 `v0.3.2`）后，会在两种架构上运行 CI、构建并冒烟测试镜像，推送为 `ghcr.io/ttition/rainzen:<版本号>`（去掉前缀 `v`，同时更新 `latest`），并创建带自动生成说明与源码归档的 GitHub Release。已发布的标签见[容器包页面](https://github.com/TTITion/RainZen/pkgs/container/rainzen)。
 
-To cut a new release, bump `version` in `package.json`, commit, then tag and push:
+发布新版本时，先更新 `package.json` 中的 `version` 并提交，然后打标签推送：
 
 ```bash
 git tag -a v0.3.2 -m "RainZen 0.3.2"
 git push origin v0.3.2
 ```
 
-### Build from source with Docker Compose
+### 从源码构建并启动（Docker Compose）
 
 ```bash
 cp .env.example .env
-# Set SITE_URL to the address your users open, e.g. https://rainzen.example.com
+# 把 SITE_URL 设为用户实际访问的地址，例如 https://rainzen.example.com
 docker compose up -d --build
 curl http://localhost:8080/api/health
 ```
 
-`SITE_URL` and `PUBLIC_REPO_URL` are build args for the local build, so rebuild the image after changing them. SQLite data is stored in the `rainzen-data` volume at `/app/data` and log files in the `rainzen-logs` volume at `/app/logs`; both survive container restarts and rebuilds.
+这里的 `SITE_URL` 与 `PUBLIC_REPO_URL` 是本地构建参数，修改后需要重新构建镜像。SQLite 数据保存在 `rainzen-data` 卷的 `/app/data` 中，日志文件保存在 `rainzen-logs` 卷的 `/app/logs` 中，重启容器或重建镜像都不会丢失。
 
-### Docker image parameters
+### Docker 镜像参数
 
-**Container basics**
+**容器基础参数**
 
-| Parameter | Default | Description |
+| 参数 | 默认值 | 说明 |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.2` and `latest`, built for `linux/amd64` and `linux/arm64`. |
-| Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
-| Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
-| Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `rainzen.log` and rotated archives `rainzen-<UTC timestamp>.log`; the example compose file mounts the `rainzen-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |
-| Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
-| Healthcheck | `GET /api/health` every 30s | Built-in check with a 20s start period, 5s timeout and 3 retries; `/api/health` verifies database connectivity. |
-| Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./server.mjs` (readable or JSON logs + rotated file logging + Node standalone server); `NODE_ENV=production` is set in the image. |
+| 镜像 | `ghcr.io/ttition/rainzen:<版本号>` | 按版本标签发布的多架构镜像，例如 `0.3.2` 与 `latest`，支持 `linux/amd64` 和 `linux/arm64`。 |
+| 暴露端口 | `8080`（`PORT`） | 容器内 HTTP 端口，可用 `-p 8080:8080` 或 `RAINZEN_PORT` 映射到宿主机。 |
+| 数据卷 | `/app/data`（`DATA_DIR`） | 保存 `rainzen.db` 以及 SQLite 的 WAL/SHM 文件；请持久化此路径，并且只运行单个副本（SQLite 为本地文件）。 |
+| 日志卷 | `/app/logs`（`LOG_DIR`） | 保存当前日志 `rainzen.log` 与轮转归档 `rainzen-<UTC 时间戳>.log`；compose 示例已挂载 `rainzen-logs` 卷，按 `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE` 自动轮转。 |
+| 运行用户 | `rainzen`（uid `1001`，gid `1001`） | 容器以非 root 用户运行；若改为宿主机目录挂载，宿主机目录需要对 uid `1001` 可写。 |
+| 健康检查 | 每 30 秒请求 `GET /api/health` | 镜像内置健康检查（启动等待 20 秒、超时 5 秒、重试 3 次）；`/api/health` 会检查数据库连通性。 |
+| 运行环境 | Node 24 Alpine + 仅生产依赖 | 启动命令为 `node ./server.mjs`（可读日志/JSON 可选 + 轮转文件日志 + Node 独立服务），镜像内已设置 `NODE_ENV=production`。 |
 
-**Build-time arguments** (used only when building with `Dockerfile`; already baked into GHCR images):
+**构建参数**（仅在使用 `Dockerfile` 构建镜像时生效；GHCR 预构建镜像已经写入）：
 
-| Argument | Default | Description |
+| 参数 | 默认值 | 说明 |
 |---|---|---|
-| `SITE_URL` | `http://localhost:8080` | Base URL embedded in prerendered HTML for canonical, hreflang and Open Graph tags. Rebuild or publish a new tag to change it. The official publish workflow reads the repository variable `SITE_URL` and falls back to `http://localhost:8080` when unset. |
-| `PUBLIC_REPO_URL` | empty → upstream Moodist | Target of "View source" links, baked into static pages. Official GHCR releases set it to `https://github.com/TTITion/RainZen`. |
+| `SITE_URL` | `http://localhost:8080` | 预渲染中英文 HTML 时写入 canonical、hreflang 与 Open Graph 标签的基础地址；修改后需重新构建镜像或发布新标签。官方发布工作流读取仓库变量 `SITE_URL`，未设置时回退为 `http://localhost:8080`。 |
+| `PUBLIC_REPO_URL` | 空 → 上游 Moodist | “查看源码”链接的目标地址，构建时写入静态页面。官方 GHCR 镜像将其设为 `https://github.com/TTITion/RainZen`。 |
 
-**Runtime environment variables**
+**运行时环境变量**
 
-| Variable | Default | Description |
+| 变量 | 默认值 | 说明 |
 |---|---|---|
-| `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime: when it starts with `https://` it enables `Secure` cookies and HSTS, and it is the expected origin for same-origin checks (preferred over forwarded headers). Set it to your public `https://` URL when serving through an HTTPS reverse proxy. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
-| `TZ` | `Asia/Shanghai` | IANA timezone for container time and all log timestamps, such as `UTC`, `Europe/Berlin` or `America/New_York`. Invalid values fall back to `Asia/Shanghai` with a `server.timezone.invalid` warning. Set it in `.env` (`TZ=Europe/Berlin`) or as `TZ` under `environment` in Compose. |
-| `LOG_LEVEL` | `info` | Minimum log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors go to stderr on the terminal. |
-| `LOG_FORMAT` | `pretty` | Log format: `pretty` writes human-readable single lines (`time [TAG] LEVEL message`, colored when stdout is a terminal or `LOG_COLOR=always`); `json` writes one JSON object per line for log collectors. |
-| `LOG_COLOR` | `always` in Docker/compose; `auto` otherwise | ANSI colors for `pretty`: `auto` (only TTYs without `NO_COLOR`), `always` (also when piped, so `docker logs -f` renders colors) or `never`. Files written to `LOG_DIR` never contain ANSI codes. |
-| `LOG_DIR` | `/app/logs` in the image and compose; unset = no files | Directory for rotated log files. Compose mounts the `rainzen-logs` volume at `/app/logs`; leave empty to log to stdout/stderr only. If the directory is not writable the server falls back to stdout/stderr only. |
-| `LOG_MAX_SIZE` | `10m` | Per-file rotation size: once the next line would push `rainzen.log` past this size it is renamed to `rainzen-<UTC timestamp>.log` and a fresh file is started. Accepts byte counts or `512k`, `10m`, `1g` (1k = 1024 bytes). |
-| `LOG_MAX_TOTAL_SIZE` | `50m` | Total size cap for every log file in `LOG_DIR` (active file plus rotated archives); the oldest archives are deleted first. Values below `LOG_MAX_SIZE` are treated as `LOG_MAX_SIZE`. |
-| `DATA_DIR` | `/app/data` | Directory containing the SQLite database. If changed, mount the persistent volume at the new path. |
-| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database file path override; also honoured by the admin scripts. Keep it inside the mounted volume if changed. |
-| `HOST` | `0.0.0.0` | Bind address inside the container. Keep `0.0.0.0` so published ports work. |
-| `PORT` | `8080` | Internal listen port; update the port mapping if changed (the healthcheck follows `PORT` automatically). |
-| `ALLOW_REGISTRATION` | `true` | Enables `POST /api/auth/register`. Set to `false` (`0`, `no`, `off` also accepted) after creating accounts to close public registration; existing accounts can still log in. |
-| `SESSION_TTL_DAYS` | `30` | Login session lifetime in days, clamped to 1–365. |
-| `TRUST_PROXY` | `false` | Trust `X-Forwarded-For`, `X-Real-IP`, `X-Forwarded-Host` and `X-Forwarded-Proto` from a reverse proxy for client IP detection, rate limiting, logs, same-origin checks and HSTS detection. Defaults to `false`: on directly exposed instances all forwarded headers are ignored and the direct socket address is used for IP logs and rate limits. Set to `true` only behind a reverse proxy you control that sets or overwrites these headers; when enabled, the client IP is the **last** `X-Forwarded-For` entry (the one appended by your proxy, falling back to `X-Real-IP`) and earlier client-supplied entries are never trusted. |
-| `COOKIE_SECURE` | derived from `SITE_URL` | Forces the session cookie `Secure` flag (`true`/`false`). Leave unset for automatic behaviour (enabled when `SITE_URL` starts with `https://`); avoid setting an empty value. |
-| `BCRYPT_COST` | `12` | bcrypt cost factor from 4 to 15; invalid or out-of-range values fall back to 12 (4 under tests). Higher values slow registration/login but strengthen password hashes. |
-| `MAX_MIXES_PER_USER` | `100` | Maximum number of saved cloud mixes per account, clamped to 1–1000. |
-| `RATE_LIMIT_LOGIN_MAX` | `30` | Maximum failed login attempts per client IP in a rolling 10-minute window. |
-| `RATE_LIMIT_LOGIN_USER_MAX` | `10` | Maximum failed login attempts per username (case-insensitive) in a rolling 10-minute window. |
-| `RATE_LIMIT_REGISTER_MAX` | `10` | Maximum registration attempts per client IP per hour. |
+| `SITE_URL` | 镜像未设置；示例 compose 中为 `http://localhost:8080` | 运行时使用的对外地址：以 `https://` 开头时自动启用 `Secure` Cookie 并返回 HSTS，同时作为同源校验的预期来源（优先于转发请求头）。通过 HTTPS 反向代理访问时请设为实际的 `https://` 地址。它不会改写预渲染页面中的 canonical/OG 地址（见上方构建参数）。 |
+| `TZ` | `Asia/Shanghai` | 容器与全部日志时间戳使用的 IANA 时区，例如 `UTC`、`Europe/Berlin`、`America/New_York`。非法值会回退到 `Asia/Shanghai` 并输出 `server.timezone.invalid` 警告。可在 `.env` 中设置 `TZ=Europe/Berlin`，或在 Compose 的 `environment` 下修改 `TZ`。 |
+| `LOG_LEVEL` | `info` | 日志最低级别：`debug`、`info`、`warn` 或 `error`。`debug` 还会记录 `/api/health` 健康检查；警告和错误在终端写入 stderr。 |
+| `LOG_FORMAT` | `pretty` | 日志格式：`pretty` 为便于人阅读的单行文本（`时间 [标签] 级别 内容`，输出到终端或 `LOG_COLOR=always` 时带颜色）；`json` 为每行一个 JSON 对象，适合日志采集器。 |
+| `LOG_COLOR` | Docker 与 compose 默认 `always`，其余 `auto` | `pretty` 日志的 ANSI 颜色：`auto`（仅 TTY 且未设置 `NO_COLOR`）、`always`（管道输出也着色，便于 `docker logs -f` 查看）、`never`。写入 `LOG_DIR` 的日志文件始终不含 ANSI 转义符。 |
+| `LOG_DIR` | 镜像与 compose 中为 `/app/logs`；未设置时不写文件 | 轮转日志文件的目录。compose 已把 `rainzen-logs` 卷挂载到 `/app/logs`；留空则只输出到 stdout/stderr。目录不可写时自动回退为仅输出到 stdout/stderr。 |
+| `LOG_MAX_SIZE` | `10m` | 单个日志文件的轮转大小：`rainzen.log` 再写入一行就会超过该值时，重命名为 `rainzen-<UTC 时间戳>.log` 并新建文件。接受 `512k`、`10m`、`1g` 或纯字节数（1k = 1024 字节）。 |
+| `LOG_MAX_TOTAL_SIZE` | `50m` | 日志目录内（当前文件 + 轮转归档）的总大小上限；超出时从最旧的归档开始删除。小于 `LOG_MAX_SIZE` 时按 `LOG_MAX_SIZE` 处理。 |
+| `DATA_DIR` | `/app/data` | SQLite 数据库所在目录；修改后请把持久化卷挂载到新路径。 |
+| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | 显式指定数据库文件路径，管理脚本同样会读取；修改后请保持在挂载的数据卷内。 |
+| `HOST` | `0.0.0.0` | 容器内监听地址；保持 `0.0.0.0` 才能通过端口映射访问。 |
+| `PORT` | `8080` | 容器内监听端口；修改后同步调整端口映射（健康检查会自动跟随 `PORT`）。 |
+| `ALLOW_REGISTRATION` | `true` | 是否开放 `POST /api/auth/register`。创建完账号后可设为 `false`（也接受 `0`、`no`、`off`）关闭公开注册，已有账号仍可正常登录。 |
+| `SESSION_TTL_DAYS` | `30` | 登录会话有效天数，范围限制为 1–365。 |
+| `TRUST_PROXY` | `false` | 是否信任反向代理传来的 `X-Forwarded-For`、`X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto`，用于识别客户端 IP、限流、访问日志、同源校验与 HSTS 判断。默认 `false`：直接暴露到公网时忽略全部转发请求头，IP 日志与限流使用直连 socket 地址。仅在由你控制、且会设置或覆盖这些请求头的反向代理后设为 `true`；开启后客户端 IP 取 `X-Forwarded-For` 的**最后一个**地址（即代理追加的真实来源，缺少时回退 `X-Real-IP`），客户端自行填写的靠前条目不会被采信。 |
+| `COOKIE_SECURE` | 按 `SITE_URL` 自动判断 | 强制设置会话 Cookie 的 `Secure` 属性（`true`/`false`）。通常保持未设置（`SITE_URL` 以 `https://` 开头时自动启用），不要设置为空值。 |
+| `BCRYPT_COST` | `12` | bcrypt 成本因子，范围 4–15；非法或越界值回退为 12（测试环境为 4）。数值越高注册/登录越慢，密码哈希越强。 |
+| `MAX_MIXES_PER_USER` | `100` | 每个账号可保存的云端混音上限，限制为 1–1000。 |
+| `RATE_LIMIT_LOGIN_MAX` | `30` | 同一客户端 IP 在 10 分钟滑动窗口内允许的登录失败次数上限。 |
+| `RATE_LIMIT_LOGIN_USER_MAX` | `10` | 同一用户名（不区分大小写）在 10 分钟滑动窗口内允许的登录失败次数上限。 |
+| `RATE_LIMIT_REGISTER_MAX` | `10` | 同一客户端 IP 每小时允许的注册尝试次数上限。 |
 
-Set a `RATE_LIMIT_*` variable to `0` (or a negative value) to disable that specific check. Admin scripts additionally read `RAINZEN_DB_PATH` and, for `reset-password`, `RAINZEN_NEW_PASSWORD`; they are never needed by the running server. `SMOKE_BASE_URL` is only used by the local smoke-test script.
+将某个 `RATE_LIMIT_*` 设为 `0`（或负数）可关闭对应限流检查。管理脚本还会读取 `RAINZEN_DB_PATH` 与 `RAINZEN_NEW_PASSWORD`（仅 `reset-password` 使用），运行中的服务不需要它们；`SMOKE_BASE_URL` 只供本地冒烟测试脚本使用。
 
-For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik), forward to container port `8080`, and set `SITE_URL=https://…` plus `TRUST_PROXY=true`. The proxy must set or overwrite `X-Forwarded-For` (for example Nginx `$proxy_add_x_forwarded_for`, which appends the real client address; Caddy does this by default), `X-Forwarded-Host` and `X-Forwarded-Proto: https`. The app reads the last `X-Forwarded-For` entry as the client IP for rate limiting and logs. HTTPS deployments (`SITE_URL=https://…`, `COOKIE_SECURE=true` or a trusted proxy sending `X-Forwarded-Proto: https`) receive `Strict-Transport-Security: max-age=15552000` and `Secure` session cookies; plain HTTP deployments do not send HSTS. Every response carries `Permissions-Policy: camera=(), microphone=(), geolocation=()`. To use a custom domain with the prebuilt image, set the repository variable `SITE_URL` before publishing a tag (or build yourself with `docker build --build-arg SITE_URL=https://…`); passing runtime `SITE_URL` alone only updates runtime cookie/HSTS/origin behaviour, not the prerendered canonical/OG URLs.
+使用 HTTPS 时，建议在 Caddy、Nginx 或 Traefik 终止 TLS，转发到容器 `8080` 端口，同时设置 `SITE_URL=https://…` 与 `TRUST_PROXY=true`。反向代理必须设置或覆盖 `X-Forwarded-For`（例如 Nginx 的 `$proxy_add_x_forwarded_for` 追加真实客户端地址，Caddy 默认追加）、`X-Forwarded-Host` 与 `X-Forwarded-Proto: https`；应用取 `X-Forwarded-For` 最后一跳作为客户端 IP，并据此限流与记录日志。HTTPS 部署（`SITE_URL=https://…`、`COOKIE_SECURE=true` 或可信代理传入 `X-Forwarded-Proto: https`）会返回 `Strict-Transport-Security: max-age=15552000`，会话 Cookie 带 `Secure`；纯 HTTP 部署不返回 HSTS。所有响应都会带上 `Permissions-Policy: camera=(), microphone=(), geolocation=()`。使用预构建镜像搭配正式域名时，请先设置仓库变量 `SITE_URL` 再发布标签（或使用 `docker build --build-arg SITE_URL=https://…` 自行构建）；仅在运行时传入 `SITE_URL` 只会影响 Cookie、HSTS 与同源校验，不会改变预渲染页面里的 canonical/OG 地址。
 
-### Container logs
+### 容器日志
 
-By default logs are written as **human-readable single lines** to stdout/stderr (so `docker logs` and `docker compose logs` are easy to read) and, in the Docker image and compose files, also to `/app/logs/rainzen.log` inside the mounted `rainzen-logs` volume:
+默认输出**便于人阅读的单行文本**到 stdout/stderr（`docker logs` / `docker compose logs` 直接可读），同时在镜像与 compose 中写入挂载卷 `rainzen-logs` 里的 `/app/logs/rainzen.log`：
 
 ```bash
 docker compose -f docker-compose.example.yml logs -f rainzen
-# or read the persisted file directly (older content moves to /app/logs/rainzen-<UTC timestamp>.log)
+# 或直接查看持久化日志文件（轮转后旧内容在 /app/logs/rainzen-<UTC 时间戳>.log）
 docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rainzen.log
 ```
 
-Example lines:
+日志示例：
 
 ```text
 2026-12-20 09:52:47.120 [SERVER  ] INFO   listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/rainzen.log
@@ -183,139 +183,165 @@ Example lines:
 2026-12-20 09:52:59.345 [API     ] ERROR  api.error · error="Error: boom"
 ```
 
-- Each line reads `date time [TAG] LEVEL message`: `[TAG]` is the event category (`[HTTP    ]`, `[SERVER  ]`, `[AUTH    ]`, `[MIX     ]`, `[TOOLS   ]`, `[SETTINGS]`, `[API     ]`); levels are `INFO`, `WARN`, `ERROR` or `DEBUG` (warnings/errors go to stderr). Access logs show `METHOD path status · duration · client IP · browser major / OS` — the User-Agent is condensed for console readability (e.g. `Edge 159 / Android`, `curl 8`) while `LOG_FORMAT=json` and the JSON fields keep the raw value. Other events are `event · key=value` pairs (values containing spaces are quoted). Colors (green 2xx/3xx, yellow 4xx/WARN, red 5xx/ERROR, colored tags) are enabled on TTYs, or always with `LOG_COLOR=always` (the Docker image default, so `docker logs -f` stays colored); the log file always gets the same lines without ANSI codes.
-- **Rotation and size limits**: the active file in `LOG_DIR` is `rainzen.log`; when the next line would push it past `LOG_MAX_SIZE` (default `10m`, rotation size) it is renamed to `rainzen-<UTC timestamp>.log` and a fresh `rainzen.log` is opened. The active file plus all archives never exceed `LOG_MAX_TOTAL_SIZE` (default `50m`, total size cap); the oldest archives are deleted first. Both can be set in `.env` or compose `environment` (for example `LOG_MAX_SIZE=5m`, `LOG_MAX_TOTAL_SIZE=30m`) and accept `512k`, `10m`, `1g` or plain byte counts (1k = 1024 bytes). A `LOG_MAX_TOTAL_SIZE` below `LOG_MAX_SIZE` is treated as `LOG_MAX_SIZE` (active file only).
-- **JSON mode**: set `LOG_FORMAT=json` for log collectors; stdout/stderr and the log file switch to one JSON object per line (fields as listed in the table below), for example:
+- 每行结构为 `日期 时间 [标签] 级别 内容`：`[标签]` 为事件分类（`[HTTP    ]`、`[SERVER  ]`、`[AUTH    ]`、`[MIX     ]`、`[TOOLS   ]`、`[SETTINGS]`、`[API     ]`）；级别为 `INFO`、`WARN`、`ERROR` 或 `DEBUG`（警告与错误写入 stderr）。访问日志显示为 `方法 路径 状态码 · 耗时 · 客户端 IP · 浏览器主版本 / 系统`——控制台里的 User-Agent 会被简化（如 `Edge 159 / Android`、`curl 8`），`LOG_FORMAT=json` 与 JSON 字段仍保留原始值。其余事件为 `事件 · key=value` 字段（含空格的值加引号）。颜色（2xx/3xx 绿、4xx/WARN 黄、5xx/ERROR 红以及彩色标签）在终端自动启用，设置 `LOG_COLOR=always` 可强制着色（Docker 镜像默认，`docker logs -f` 直接显示颜色）；写入日志文件的内容与终端一致但不带 ANSI 转义符。
+- **轮转与大小限制**：`LOG_DIR` 下的当前文件为 `rainzen.log`；当再写入一行就会超过 `LOG_MAX_SIZE`（默认 `10m`，轮转大小）时，文件被重命名为 `rainzen-<UTC 时间戳>.log` 并新建 `rainzen.log`。当前文件与全部归档的总大小不超过 `LOG_MAX_TOTAL_SIZE`（默认 `50m`，日志大小上限），超出时自动删除最旧的归档。两项均可在 `.env` 或 compose 的 `environment` 中调整（如 `LOG_MAX_SIZE=5m`、`LOG_MAX_TOTAL_SIZE=30m`），接受 `512k`、`10m`、`1g` 或纯字节数（1k = 1024 字节）。`LOG_MAX_TOTAL_SIZE` 小于 `LOG_MAX_SIZE` 时按 `LOG_MAX_SIZE` 处理（只保留当前文件）。
+- **JSON 模式**：需要接入日志采集器时设置 `LOG_FORMAT=json`，stdout/stderr 与日志文件都会改为每行一个 JSON 对象（字段即下表各列），例如：
   ```json
   {"time":"2026-12-17T11:32:35.456+08:00","level":"info","event":"http.request","method":"GET","path":"/zh","status":200,"durationMs":5,"ip":"203.0.113.10","userAgent":"Mozilla/5.0 ..."}
   ```
-  Outside Docker, log files are written only when `LOG_DIR` is set; leave `LOG_DIR` unset or empty for stdout/stderr only. If the directory is not writable or a write fails, the server keeps running, prints one notice to stderr and continues on stdout/stderr only.
+  不使用 Docker 时，只有显式设置 `LOG_DIR` 才会写日志文件；`LOG_DIR` 未设置或留空时仅输出到 stdout/stderr。目录不可写或写入失败时服务不会退出，只在 stderr 提示一次并继续仅输出到 stdout/stderr。
 
-| Event | Level | Key fields |
+| 事件 | 级别 | 主要字段 |
 |---|---|---|
-| `server.start`, `server.stop` | info | `host`, `port`, `timeZone`, `logLevel`, `trustProxy`; stop includes `signal` |
-| `http.request` | info (health checks: debug) | `method`, `path`, `status`, `durationMs`, `ip`, `userAgent`; static assets are skipped and `aborted` is added if the client disconnects early |
-| `http.error`, `api.error` | error | `error`; HTTP errors also include `method`, `path`, `ip` |
-| `auth.register.success` | info | `userId`, `username`, `ip` |
-| `auth.register.failure` | warn | `ip`, `username` (when supplied), `reason` |
-| `auth.login.success` | info | `userId`, `username`, `ip` |
-| `auth.login.failure` | warn | `ip`, `username` (when supplied), `reason` |
-| `auth.logout`, `auth.logout.failure` | info / warn | `ip`, `userId`, `username` / `ip`, `reason` |
-| `mix.create`, `mix.update`, `mix.delete` | info | `userId`, `mixId`, `ip` plus `name`, `soundCount`, `nameChanged`, `snapshotChanged` |
-| `mix.unreadable`, `auth.session.*` | error | `error` and the related account or mix identifier |
+| `server.start`、`server.stop` | info | `host`、`port`、`timeZone`、`logLevel`、`trustProxy`；停止事件包含 `signal` |
+| `http.request` | info（健康检查为 debug） | `method`、`path`、`status`、`durationMs`、`ip`、`userAgent`；静态资源不记录，客户端提前断开时额外带 `aborted` |
+| `http.error`、`api.error` | error | `error`；HTTP 错误还包含 `method`、`path`、`ip` |
+| `auth.register.success` | info | `userId`、`username`、`ip` |
+| `auth.register.failure` | warn | `ip`、`username`（有提供时）、`reason` |
+| `auth.login.success` | info | `userId`、`username`、`ip` |
+| `auth.login.failure` | warn | `ip`、`username`（有提供时）、`reason` |
+| `auth.logout`、`auth.logout.failure` | info / warn | `ip`、`userId`、`username` / `ip`、`reason` |
+| `mix.create`、`mix.update`、`mix.delete` | info | `userId`、`mixId`、`ip`，以及 `name`、`soundCount`、`nameChanged`、`snapshotChanged` |
+| `mix.unreadable`、`auth.session.*` | error | `error` 与相关账号或混音标识 |
 
-- Query strings, request bodies, passwords and session tokens are never logged. IP addresses come from the direct socket or, when `TRUST_PROXY=true`, from the last `X-Forwarded-For` entry appended by your proxy (falling back to `X-Real-IP`).
-- Timestamps default to `Asia/Shanghai`; change `TZ` to any IANA timezone (for example `TZ=Europe/Berlin` or `TZ=UTC`) in `.env` or Compose and restart. Invalid names fall back to `Asia/Shanghai`.
-- `LOG_LEVEL=debug` adds `/api/health` access logs, which are hidden at the default `info` level so container healthchecks do not flood the log.
+- 不会记录查询字符串、请求体、密码与会话令牌。IP 在 `TRUST_PROXY=true` 时取反向代理追加的 `X-Forwarded-For` 最后一个地址（缺少时回退 `X-Real-IP`），否则使用直连 socket 地址。
+- 时间戳默认 `Asia/Shanghai`；在 `.env` 或 Compose 中把 `TZ` 改成任意 IANA 时区（例如 `TZ=Europe/Berlin`、`TZ=UTC`）并重启即可，非法时区会回退到 `Asia/Shanghai`。
+- `LOG_LEVEL=debug` 会额外记录 `/api/health` 访问，默认 `info` 下隐藏，避免容器健康检查刷屏。
 
-## Accounts, privacy and data
+## 账号、隐私与数据
 
-- **Guest mode**: selecting sounds, favorites, local presets, theme, notes, and todos stay in your browser's local storage. No account is required and no data is sent to the server.
-- **Optional account**: only a username, a bcrypt password hash, saved mixes (`{version: 1, sounds: {…}}`), and session records are stored in your self-hosted SQLite database. No email address is collected and there is no password-recovery flow.
-- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie (`rainzen_session`); HTTPS deployments (`SITE_URL=https://…` or `COOKIE_SECURE=true`) add `Secure` and send `Strict-Transport-Security`. The database stores only the token's SHA-256 hash. Logging out revokes the session.
-- External connections happen only when you use them: music radio (Radio Browser API and station streams/favicons) and the Lofi YouTube player. Fonts are bundled at build time.
+- **游客模式**：选择的声音、收藏、本机预设、主题、便签、待办都只保存在浏览器 localStorage，不需要账号，也不会上传到服务器。
+- **可选账号**：服务器 SQLite 只保存用户名、bcrypt 密码哈希、云端混音（`{version: 1, sounds: {…}}`）与会话记录。不收集邮箱，不提供找回密码流程。
+- 登录状态使用随机令牌，放在 `HttpOnly`、`SameSite=Lax` 的 Cookie（`rainzen_session`）中；HTTPS 部署（`SITE_URL=https://…` 或 `COOKIE_SECURE=true`）会附加 `Secure`，并返回 `Strict-Transport-Security`；数据库只保存令牌的 SHA-256 哈希。退出登录会立即吊销当前会话。
+- 只有在你主动使用相关功能时才会产生外部连接：音乐电台（Radio Browser API、电台音频流与台标）以及 Lofi YouTube 播放器。字体在构建时打包，不依赖运行时外部字体服务。
 
-### Backups and restore
+### 备份与恢复
 
 ```bash
-# Run from a checkout, or inside the container if the volume is mounted
+# 在源码目录中执行，或在挂载了数据卷的容器内执行
 pnpm backup --db /path/to/rainzen.db --out backups/rainzen-backup.db
 ```
 
-Restore by stopping the service, replacing `rainzen.db` with the backup (remove stale `rainzen.db-wal` and `rainzen.db-shm` files first), and starting it again.
+恢复时先停止服务，用备份文件替换 `rainzen.db`（同时删除旧的 `rainzen.db-wal` 与 `rainzen.db-shm`），再启动服务。
 
-### Admin scripts
+### 管理脚本
 
-Run these from a checkout with pnpm, or inside the runtime container with `node` (the slim image has no pnpm; `DATA_DIR=/app/data` is already set there):
+在源码目录中通过 pnpm 执行，或在运行中的容器内用 `node` 执行（精简镜像不含 pnpm，容器内已设置 `DATA_DIR=/app/data`）：
 
 ```bash
-# Reset a password and revoke that user's sessions (password is read from env, never printed)
-RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
+# 重置某个账号的密码并吊销其全部会话（密码从环境变量读取，不会打印）
+RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='新密码至少8位' pnpm reset:password <用户名>
 
-# Import accounts and mixes from a wheesys/moodist SQLite database
+# 从 wheesys/moodist 的 SQLite 数据库导入账号与混音
 pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db --dry-run
 pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db
 ```
 
-Inside a container started from `docker-compose.example.yml`, for example:
+在由 `docker-compose.example.yml` 启动的容器内执行示例：
 
 ```bash
 docker compose -f docker-compose.example.yml exec rainzen node scripts/backup-db.mjs --out /app/data/backups/rainzen-backup.db
-docker compose -f docker-compose.example.yml exec -e RAINZEN_NEW_PASSWORD='a-new-password' rainzen node scripts/reset-password.mjs <username>
+docker compose -f docker-compose.example.yml exec -e RAINZEN_NEW_PASSWORD='新密码至少8位' rainzen node scripts/reset-password.mjs <用户名>
 ```
 
-The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Fresh target databases are stamped with `user_version = 1` so the first server start applies migration v2 (which creates the tool-layout table); databases already at a newer version are left untouched. Speed, pitch/rate, and random-effect settings from wheesys are not part of RainZen's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
+迁移脚本会保留原密码哈希（下次登录时自动升级到更高成本）、把旧数据中 `0–1` 或 `0–100` 两种音量约定统一归一化、丢弃当前不存在的声音 ID，并且可以重复执行而不会重复导入。导入到全新目标库时会写入 `user_version = 1`，首次启动服务将自动执行 v2（工具布局表）与 v3（云端设置表）迁移；已升级到更高版本的数据库不会被改动。wheesys 的每个声音速度、音调/速率与随机效果字段不在 RainZen 的混音格式内，不会迁移。使用 `--skip-test-users` 可跳过以 `test`、`testuser` 或 `jwt` 开头的测试账号。
 
-## Mix format and API
+## 混音格式与 API
 
-A mix is stored as a versioned snapshot shared by local presets, share links, and cloud mixes:
+本机预设、分享链接与云端混音共用同一个带版本的快照结构：
 
 ```ts
 type MixSnapshotV1 = {
   version: 1;
-  sounds: Record<string, { volume: number; oscillate?: boolean }>; // volume: 0–1
+  sounds: Record<string, { volume: number; oscillate?: boolean }>; // volume 范围 0–1
 };
 ```
 
-Share links remain backward compatible: volume-only mixes are encoded as the legacy `{"sound-id": 0.5}` map; mixes using **Swell** (`oscillate`) use the versioned snapshot. Old `moodist-presets` local storage (v0/v1) is migrated to v2 snapshots automatically.
+分享链接保持向后兼容：只有音量的组合仍然编码为旧版 `{"声音ID": 0.5}` 形式；使用了 **Swell（音量起伏）** 的组合则使用带版本的快照。旧版 `moodist-presets`（v0/v1）本地数据会自动迁移为 v2 快照。
 
-| Method | Path | Description |
+| 方法 | 路径 | 说明 |
 |---|---|---|
-| `GET` | `/api/health` | Liveness check for the database. |
-| `POST` | `/api/auth/register` | `{username, password}` → 201 + session cookie. |
-| `POST` | `/api/auth/login` | `{username, password}` → 200 + session cookie. |
-| `POST` | `/api/auth/logout` | Revoke the current session. |
-| `GET` | `/api/auth/me` | Current user, or 401. |
-| `GET` / `POST` | `/api/mixes` | List or create cloud mixes. |
-| `GET` / `PATCH` / `DELETE` | `/api/mixes/:id` | Read, rename/replace, or delete a mix you own. |
-| `GET` / `PUT` | `/api/tools-layout` | Read or save the account's tool-card layout (`{ layout: string[] }`, ordered list of the nine tool IDs; an empty array is allowed). |
+| `GET` | `/api/health` | 数据库存活检查。 |
+| `POST` | `/api/auth/register` | `{username, password}` → 201 并设置会话 Cookie。 |
+| `POST` | `/api/auth/login` | `{username, password}` → 200 并设置会话 Cookie。 |
+| `POST` | `/api/auth/logout` | 吊销当前会话。 |
+| `GET` | `/api/auth/me` | 当前登录用户，未登录返回 401。 |
+| `GET` / `POST` | `/api/mixes` | 列出或创建自己的云端混音。 |
+| `GET` / `PATCH` / `DELETE` | `/api/mixes/:id` | 读取、重命名/替换、删除自己的混音。 |
+| `GET` / `PUT` | `/api/tools-layout` | 读取或保存当前账号的工具卡片布局（`{ layout: string[] }`，9 个工具 ID 的有序列表，可含空数组）。 |
+| `GET` / `PUT` | `/api/settings` | 读取或保存当前账号的云端同步设置（`{ settings: { globalVolume, alarmVolume, artStyle, language, theme } }`；尚未保存时 `GET` 返回 `settings: null`，`PUT` 需登录并校验同源）。 |
 
-API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVALID_SNAPSHOT`, `MIX_LIMIT_REACHED`) that the UI translates. State-changing requests require `Content-Type: application/json` and, when an `Origin` header is present, a same-origin match (the expected origin is `SITE_URL`, or the forwarded `X-Forwarded-Host`/`X-Forwarded-Proto` when `SITE_URL` is unset and `TRUST_PROXY=true`). JSON bodies are capped at 64 KB; oversized payloads — including chunked uploads without `Content-Length` — return `413 PAYLOAD_TOO_LARGE`.
+API 错误统一返回与语言无关的错误码（如 `INVALID_CREDENTIALS`、`INVALID_SNAPSHOT`、`MIX_LIMIT_REACHED`），由前端翻译。写接口要求 `Content-Type: application/json`，并在带有 `Origin` 时校验同源（预期来源为 `SITE_URL`，未设置且 `TRUST_PROXY=true` 时使用代理转发的 `X-Forwarded-Host`/`X-Forwarded-Proto`）；JSON 请求体上限为 64 KB，超限（包括无 `Content-Length` 的分块上传）返回 `413 PAYLOAD_TOO_LARGE`。
 
-## Running online (GitHub and beyond)
+## 在线运行与发布
 
-- **GitHub repository + Actions**: GitHub is a good home for the code and CI. Pushes and pull requests run formatting, type checks, unit tests, the production build and the API smoke test (see `.github/workflows/ci.yml`). Version tags (`v*`) additionally trigger `.github/workflows/docker-publish.yml`, which builds, smoke-tests and publishes multi-architecture (`linux/amd64`, `linux/arm64`) images as `ghcr.io/<owner>/<repo>:<version>` and creates a GitHub Release with source archives (set the repository variable `SITE_URL` to your public URL first).
-- **Full app (with accounts and cloud mixes)**: this needs a long-lived Node process and a persistent disk for `rainzen.db`. Deploy the included `Dockerfile` or the published GHCR image to any container host that supports volumes (a small VPS, Render, Railway, Fly.io, etc.). Set `SITE_URL`, mount a volume at `/app/data`, and keep only one replica unless you move SQLite to a networked database.
-- **GitHub Pages**: Pages only serves static files. It can host a read-only/static showcase, but account login and cloud mix APIs will not work there. Use a container deployment for the complete RainZen experience.
+- **GitHub 仓库 + Actions**：GitHub 适合托管代码和持续集成。推送与 Pull Request 会自动执行格式检查、类型检查、单元测试、生产构建与 API 冒烟测试（见 `.github/workflows/ci.yml`）。推送版本标签（`v*`）还会触发 `.github/workflows/docker-publish.yml`，构建、冒烟测试并发布多架构（`linux/amd64`、`linux/arm64`）镜像 `ghcr.io/<owner>/<repo>:<版本号>`，同时创建包含源码归档的 GitHub Release（请先在仓库 Variables 中设置 `SITE_URL` 为公开访问地址）。
+- **完整应用（含账号与云端混音）**：需要常驻 Node 进程以及能够持久化 `rainzen.db` 的数据卷。可将仓库自带的 `Dockerfile` 或 GHCR 镜像部署到支持数据卷的容器平台（小型 VPS、Render、Railway、Fly.io 等），设置 `SITE_URL`，把持久卷挂载到 `/app/data`，并保持单副本运行（除非把 SQLite 换成网络数据库）。
+- **GitHub Pages**：Pages 只能托管静态文件，可以用来发布纯展示页，但账号登录与云端混音接口无法工作。完整体验请使用容器部署。
 
-## Development scripts
+## 开发命令
 
-| Command | Purpose |
+| 命令 | 用途 |
 |---|---|
-| `pnpm dev` | Astro dev server. |
-| `pnpm build` | Prerender Chinese (default) and English pages and build the Node server bundle + PWA. |
-| `pnpm start:prod` | Run the built production server with readable logs and a rotated log file when `LOG_DIR` is set (after `pnpm build`). |
-| `pnpm typecheck` | `astro check` (Astro + TypeScript). |
-| `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, rate limiting, HTTP security, i18n parity). |
-| `pnpm check` | Biome lint/format check. |
-| `pnpm smoke:api` | End-to-end API smoke test against `SMOKE_BASE_URL` (default `http://127.0.0.1:8080`). |
-| `pnpm brand:assets` | Sync the transparent icon pack (`brand/transparent-icon-pack/`) into `public/`, build the Apple Touch icon, and regenerate the OG image and README banner from `assets/hero-art/manga-default.webp`. |
-| `pnpm hero:art` | Export the 16:9 hero masters (`assets/hero-art/`) into responsive WebP files under `public/images/hero/<skin>/`. |
-
-Run the API smoke test against a running instance:
+| `pnpm dev` | 启动 Astro 开发服务器。 |
+| `pnpm build` | 预渲染中英文页面，并构建 Node 服务产物与 PWA。 |
+| `pnpm start:prod` | 启动构建后的生产服务，输出可读日志；设置 `LOG_DIR` 时同时写入轮转日志文件（需先执行 `pnpm build`）。 |
+| `pnpm typecheck` | `astro check`（Astro + TypeScript 类型检查）。 |
+| `pnpm test` | Vitest 单元测试（混音格式、迁移、校验、数据库、限流、HTTP 安全、i18n 一致性）。 |
+| `pnpm check` | Biome 代码与格式检查。 |
+| `pnpm smoke:api` | 对运行中的服务执行接口冒烟测试（`SMOKE_BASE_URL`，默认 `http://127.0.0.1:8080`）。 |
+| `pnpm brand:assets` | 从 `brand/transparent-icon-pack/` 同步图标到 `public/`，生成 Apple Touch 图标，并从 `assets/hero-art/manga-default.webp` 重新生成 OG 图与 README 横幅。 |
+| `pnpm hero:art` | 把 `assets/hero-art/` 的 16 张 16:9 母图导出为 `public/images/hero/<skin>/` 下的 960/1440 响应式 WebP。 |
 
 ```bash
 SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 ```
 
-## Project structure
+## 目录结构
 
-- `brand/` — RainZen source icon pack (`brand/transparent-icon-pack/`).
-- `src/i18n/` — typed English and Simplified Chinese dictionaries (`en.ts`, `zh-CN.ts`).
-- `src/lib/mix.ts`, `src/lib/preset-migration.ts` — unified mix snapshot, share-link compatibility, legacy preset migration.
-- `src/lib/server/` — SQLite schema/queries, sessions, password hashing, rate limiting, HTTP helpers.
-- `src/pages/api/` — runtime auth and mix endpoints; `src/pages/index.astro` (Chinese default), `src/pages/en.astro` (English) and `src/pages/zh.astro` (Chinese alias) are prerendered.
-- `src/components/hero.astro`, `src/components/about.astro`, `src/components/source.astro` — RainZen landing page sections.
-- `src/components/account/`, `src/components/cloud/`, `src/components/modals/presets/` — account and cloud mix UI.
-- `scripts/` — backup, password reset, wheesys migration, API smoke test, brand asset generation.
+- `brand/transparent-icon-pack/`：透明底图标源包（亮/暗两套 ICO、PNG、SVG logo）；`assets/hero-art/`：16 张 16:9 主图母图（漫画 / 黏土 × 8 主题）。
+- `src/i18n/`：类型安全的英文 / 简体中文词典（`en.ts`、`zh-CN.ts`）。
+- `src/lib/mix.ts`、`src/lib/preset-migration.ts`、`src/lib/settings-sync.ts`：统一混音快照、分享链接兼容、旧预设迁移、云端设置校验。
+- `src/lib/server/`：SQLite 表结构与迁移（v1–v3）、会话、密码哈希、限流、HTTP 工具与日志。
+- `src/pages/api/`：认证、混音、工具布局与设置接口；`src/pages/index.astro`（中文默认页）、`src/pages/en.astro`（英文页）、`src/pages/zh.astro`（中文别名页）为预渲染页面。
+- `src/components/`：`topbar/`、`hero/`、`scenes/`、`mixer/`、`library/`、`tools/`、`player/`、`account/`、`cloud/`、`toolbar/`、`modals/` 等界面组件；`src/styles/` 为双主题 token 与基础样式。
+- `tests/`：Vitest 单元测试（混音、迁移、鉴权限流、HTTP 安全、设置同步、日志、i18n 一致性等 12 个文件）；`docs/PROJECT.md`：完整开发与部署文档。
+- `scripts/`：备份、密码重置、wheesys 数据迁移、接口冒烟测试、品牌图与响应式主图生成。
 
-## Credits and license
+## 上游跟踪
 
-RainZen (听雨) is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) (MIT, Copyright (c) 2023 MAZE), with Chinese translations and the cloud-mix concept informed by [wheesys/moodist](https://github.com/wheesys/moodist). The RainZen brand name, icon and hero illustrations were provided by the project owner. See [NOTICE.md](NOTICE.md).
+- 基础项目：`remvze/moodist` v3.1.1，commit `11c0be2200116a3635880d600fd6953899cc51a3`（2026-09-27）
+- 仅作参考的分支：`wheesys/moodist`，commit `a9c38cf529fcd8af88ee180663788cd3d089a578`（2025-11-19）；不作为跟踪分支
+- RainZen 专属工作（品牌识别、双语界面、账号、云端混音、部署）作为基于 v3.1.1 基线的常规提交叠加；RainZen 视觉识别替代了上游演示图与早期品牌素材。
 
-Code is licensed under the **MIT License** — see [LICENSE](LICENSE).
+### 同步上游
 
-Some sounds are sourced from third-party providers under different licenses and are **not** covered by the MIT license alone:
+```bash
+git remote add upstream https://github.com/remvze/moodist.git   # 仅首次
+git fetch upstream
+git log --oneline ..upstream/main                               # 查看上游新提交
+git merge upstream/main                                         # 或对特性分支 rebase
+```
 
-- **Pixabay Content License**: https://pixabay.com/service/license-summary/
-- **CC0 1.0 Universal**: https://creativecommons.org/publicdomain/zero/1.0/
+上游改动涉及界面文案时通常与我们的 i18n 抽取冲突：解决时保留 `t('…')` 调用，并把新增英文键同时加入 `src/i18n/en.ts` 与 `src/i18n/zh-CN.ts`（`pnpm test` 会检查两份词典是否一致）。新增声音 ID 必须加入 `src/data/sound-ids.ts` 并同步两份词典（单测校验目录一致）。
+
+## 致谢与许可
+
+### 上游与来源声明
+
+RainZen（听雨）是 [remvze/moodist](https://github.com/remvze/moodist) 的独立分支，基于 v3.1.1（commit `11c0be2200116a3635880d600fd6953899cc51a3`，MIT License，Copyright (c) 2023 MAZE）。中文文案与账号云端混音的**思路**参考了 [wheesys/moodist](https://github.com/wheesys/moodist)（commit `a9c38cf529fcd8af88ee180663788cd3d089a578`，同为 MIT 许可）；本仓库不包含该分支的源码文件、数据库内容或凭据，仅参考其翻译文案与数据约定并重新实现了云端功能。
+
+双语界面实现、统一混音快照格式、认证与持久化后端、部署文件及 `scripts/` 下的脚本均为本仓库的原创贡献。
+
+### 品牌资产
+
+RainZen（听雨）名称、应用图标与主图插画（母图见 `assets/hero-art/`，图标源包见 `brand/transparent-icon-pack/`）由项目所有者提供，不属于上游 Moodist。品牌视觉采用「听雨 · 禅意静夜（RainZen）」体系：深夜微澜、暮雨幽蓝、禅意水青、禅心暖金与弦月柔白。上游 Moodist 的演示图片与 Stillgrove 品牌图形已在本项目应用 RainZen 视觉时移除。
+
+### 第三方资产与许可
+
+- `public/sounds/` 下的声音素材来自上游 Moodist 项目，适用其各自的许可协议，包括 **Pixabay Content License**（https://pixabay.com/service/license-summary/）与 **CC0 1.0 Universal**（https://creativecommons.org/publicdomain/zero/1.0/）；**MIT 许可不覆盖这些素材**。
+- 前端与后端依赖按 `pnpm-lock.yaml` 所列各自许可分发。
+
+代码采用 **MIT 许可证**，详见 [LICENSE](LICENSE)。
+
+RainZen 与 Moodist 维护者无从属关系，也未获其背书。

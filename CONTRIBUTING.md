@@ -6,7 +6,7 @@ Thanks for helping improve RainZen (听雨).
 
 - Use Node.js 22.12+ (Node 24 recommended) and pnpm 10.18 (`corepack enable` or `npm i -g pnpm@10.18.0`).
 - Run `pnpm install`, then `pnpm dev`.
-- Read `UPSTREAM.md` if your change also affects how we track upstream Moodist.
+- Read the [upstream tracking section](README.md#上游跟踪) in `README.md` if your change also affects how we track upstream Moodist.
 
 ## Checks required before opening a pull request
 
