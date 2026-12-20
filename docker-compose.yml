@@ -18,6 +18,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       # pretty (human-readable, default) or json (one JSON object per line).
       LOG_FORMAT: ${LOG_FORMAT:-pretty}
+      # Force ANSI colours on stdout so `docker logs -f` renders levels/tags.
+      LOG_COLOR: ${LOG_COLOR:-always}
       # Rotated log files live in the rainzen-logs volume mounted at /app/logs.
       LOG_DIR: ${LOG_DIR:-/app/logs}
       # Rotate rainzen.log at this size; cap all log files in LOG_DIR at this

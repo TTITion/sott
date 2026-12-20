@@ -5,7 +5,7 @@ import merge from 'deepmerge';
 import { sounds as soundCategories } from '@/data/sounds';
 import { pickMany, random } from '@/helpers/random';
 import { type MixSnapshot, legacyVolumesToSnapshot } from '@/lib/mix';
-import { DEFAULT_PRESET } from '@/lib/scenes';
+import { DEFAULT_PRESET, type PresetId } from '@/lib/scenes';
 
 export type SoundValue = {
   isFavorite: boolean;
@@ -34,6 +34,13 @@ export function countAudibleSounds(sounds: Record<string, SoundValue>): number {
 }
 
 interface SoundStore {
+  /**
+   * Preset explicitly picked from the quick-scene cards this session. The
+   * untouched default preset (SC-01) keeps the default hero artwork until it
+   * is chosen here; not persisted across reloads.
+   */
+  chosenPreset: PresetId | null;
+  choosePreset: (preset: PresetId | null) => void;
   getFavorites: () => Array<string>;
   history: SoundHistory | null;
   isPlaying: boolean;
@@ -86,6 +93,12 @@ function createInitialSounds() {
 export const useSoundStore = create<SoundStore>()(
   persist(
     (set, get) => ({
+      chosenPreset: null,
+
+      choosePreset(preset) {
+        set({ chosenPreset: preset });
+      },
+
       getFavorites() {
         const { sounds } = get();
         const ids = Object.keys(sounds);

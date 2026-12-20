@@ -13,16 +13,19 @@ import {
   closeFileSink,
   createLogger,
   DEFAULT_LOG_TIMEZONE,
+  eventTag,
   formatLogRecord,
   formatLogTime,
   formatPrettyRecord,
   parseLogSize,
   resolveClientIp,
+  resolveLogColor,
   resolveLogFileConfig,
   resolveLogFormat,
   resolveLogLevel,
   resolveLogTimeZone,
   shouldLog,
+  simplifyUserAgent,
 } from '@/lib/server/logging.js';
 
 describe('log time zone', () => {
@@ -129,7 +132,7 @@ describe('log records', () => {
     });
 
     expect(stdout[0]).toMatch(
-      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} {2}INFO {3}server\.start {10}listening on http:\/\/0\.0\.0\.0:8080 · timezone Asia\/Shanghai · level info · trust proxy off\n$/,
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} \[SERVER {2}\] INFO {2}listening on http:\/\/0\.0\.0\.0:8080 · timezone Asia\/Shanghai · level info · trust proxy off\n$/,
     );
     expect(stdout[0].startsWith('{')).toBe(false);
 
@@ -168,9 +171,101 @@ describe('pretty log formatting', () => {
     });
 
     expect(line).toBe(
-      '2026-12-17 11:32:30.123  INFO   http.request          GET /zh 200 · 5ms · 203.0.113.10',
+      '2026-12-17 11:32:30.123 [HTTP    ] INFO  GET /zh 200 · 5ms · 203.0.113.10',
     );
     expect(line).not.toContain('\x1b[');
+  });
+
+  it('condenses user agents in pretty logs while keeping raw JSON fields', () => {
+    const line = formatPrettyRecord({
+      event: 'http.request',
+      fields: {
+        method: 'GET',
+        path: '/',
+        status: 200,
+        durationMs: 2,
+        ip: '203.0.113.10',
+        userAgent:
+          'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36 EdgA/159.0.0.0',
+      },
+      level: 'info',
+      time: instant,
+      timeZone: 'Asia/Shanghai',
+    });
+    expect(line).toBe(
+      '2026-12-17 11:32:30.123 [HTTP    ] INFO  GET / 200 · 2ms · 203.0.113.10 · Edge 159 / Android',
+    );
+
+    const json = JSON.parse(
+      formatLogRecord({
+        event: 'http.request',
+        fields: {
+          method: 'GET',
+          path: '/',
+          status: 200,
+          userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/159.0.0.0',
+        },
+        level: 'info',
+        time: instant,
+      }),
+    );
+    expect(json.userAgent).toContain('Edg/159.0.0.0');
+  });
+
+  it('maps event prefixes to log tags and simplifies common user agents', () => {
+    expect(eventTag('http.request')).toBe('HTTP');
+    expect(eventTag('auth.login.failure')).toBe('AUTH');
+    expect(eventTag('server.start')).toBe('SERVER');
+    expect(eventTag('mix.create')).toBe('MIX');
+    expect(eventTag('tools.layout.save')).toBe('TOOLS');
+    expect(eventTag('custom.event')).toBe('CUSTOM');
+
+    expect(
+      simplifyUserAgent(
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0',
+      ),
+    ).toBe('Edge 159 / Windows');
+    expect(
+      simplifyUserAgent(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Safari/605.1.15',
+      ),
+    ).toBe('Safari 19 / macOS');
+    expect(simplifyUserAgent('curl/8.0')).toBe('curl 8');
+    expect(simplifyUserAgent('')).toBe('');
+  });
+
+  it('resolves LOG_COLOR modes and forces colour when requested', () => {
+    expect(resolveLogColor(undefined)).toBe('auto');
+    expect(resolveLogColor('ALWAYS')).toBe('always');
+    expect(resolveLogColor('never')).toBe('never');
+    expect(resolveLogColor('bogus')).toBe('auto');
+
+    const previous = process.env.LOG_COLOR;
+    try {
+      process.env.LOG_COLOR = 'always';
+      const stdout: string[] = [];
+      const logger = createLogger({
+        stdout: { isTTY: false, write: chunk => stdout.push(chunk) },
+        stderr: { write: () => {} },
+        timeZone: 'UTC',
+      });
+      logger.info('server.stop', { signal: 'SIGTERM' });
+      expect(stdout[0]).toContain('\x1b[');
+      expect(stdout[0]).toContain('SIGTERM');
+
+      process.env.LOG_COLOR = 'never';
+      const plain: string[] = [];
+      const plainLogger = createLogger({
+        stdout: { isTTY: true, write: chunk => plain.push(chunk) },
+        stderr: { write: () => {} },
+        timeZone: 'UTC',
+      });
+      plainLogger.info('server.stop', { signal: 'SIGTERM' });
+      expect(plain[0]).not.toContain('\x1b[');
+    } finally {
+      if (previous === undefined) delete process.env.LOG_COLOR;
+      else process.env.LOG_COLOR = previous;
+    }
   });
 
   it('formats auth and error events as readable key=value pairs', () => {
@@ -186,7 +281,7 @@ describe('pretty log formatting', () => {
       timeZone: 'Asia/Shanghai',
     });
     expect(warn).toBe(
-      '2026-12-17 11:32:30.123  WARN   auth.login.failure    ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice',
+      '2026-12-17 11:32:30.123 [AUTH    ] WARN  auth.login.failure · ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice',
     );
 
     const error = formatPrettyRecord({
@@ -197,7 +292,7 @@ describe('pretty log formatting', () => {
       timeZone: 'Asia/Shanghai',
     });
     expect(error).toBe(
-      '2026-12-17 11:32:30.123  ERROR  api.error             error="Error: boom"',
+      '2026-12-17 11:32:30.123 [API     ] ERROR api.error · error="Error: boom"',
     );
 
     const debug = formatPrettyRecord({
@@ -218,7 +313,7 @@ describe('pretty log formatting', () => {
     });
     expect(debug).toContain('\x1b[');
     expect(debug).toContain('aborted');
-    expect(debug).toContain('curl/8.0');
+    expect(debug).toContain('curl 8');
     expect(debug).toContain('499');
   });
 
@@ -367,9 +462,11 @@ describe('log file rotation', () => {
         .split('\n');
       expect(lines).toHaveLength(2);
       expect(lines[0]).toMatch(
-        /INFO +server\.start +listening on http:\/\/0\.0\.0\.0:8080/,
+        /\[SERVER {2}\] INFO +listening on http:\/\/0\.0\.0\.0:8080/,
       );
-      expect(lines[1]).toMatch(/INFO +auth\.logout +ip=127\.0\.0\.1 userId=1/);
+      expect(lines[1]).toMatch(
+        /\[AUTH {4}\] INFO +auth\.logout · ip=127\.0\.0\.1 userId=1/,
+      );
     } finally {
       closeFileSink();
       if (previousDir === undefined) delete process.env.LOG_DIR;

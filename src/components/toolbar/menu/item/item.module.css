@@ -69,7 +69,7 @@
     flex: 0 0 4px;
     width: 4px;
     height: 4px;
-    background: var(--color-inverted-background);
+    background: var(--color-accent);
     border-radius: 50%;
   }
 

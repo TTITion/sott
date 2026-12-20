@@ -76,6 +76,15 @@
   --color-amber: var(--rz-gold);
   --color-amber-soft: rgb(245 176 65 / 14%);
   --color-amber-border: rgb(245 176 65 / 30%);
+
+  /* Unified selected state (cards, items, active controls): accent tint +
+     accent hairline + 1px accent ring; pills keep their glass fill and add an
+     accent emphasis. */
+  --selected-bg: var(--color-accent-soft);
+  --selected-border: var(--color-accent-border);
+  --selected-ring:
+    inset 0 1px 0 var(--glass-top-line), 0 0 0 1px var(--color-accent-border);
+  --selected-glow: 0 10px 26px var(--color-accent-soft);
   --color-teal: var(--rz-accent);
   --color-gold: var(--rz-gold);
   --color-positive: #2dd4bf;
@@ -110,18 +119,6 @@
   --color-inverted-background: var(--color-amber);
   --color-inverted-background-hover: #ffbe57;
   --color-inverted-foreground: #111318;
-
-  --gold-button-top: #d7a24b;
-  --gold-button-mid: #be8a3d;
-  --gold-button-bottom: #9e722c;
-  --gold-button-border: rgb(255 228 184 / 22%);
-  --gold-button-foreground: #111318;
-  --gold-button-icon: #e6b25c;
-  --gold-button-text-shadow: none;
-  --gold-button-highlight:
-    inset 0 1px 0 rgb(255 236 206 / 32%), inset 0 -3px 8px rgb(58 34 4 / 36%);
-  --gold-button-shadow:
-    0 12px 28px rgb(104 70 20 / 28%), 0 2px 4px rgb(0 0 0 / 30%);
 
   /* Secondary controls: glass on the night surface */
   --glass-foreground: #e2e8f0;
@@ -186,12 +183,19 @@
   --glass-pill-active-shadow:
     inset 0 1px 0 rgb(255 255 255 / 17%), 0 2px 10px rgb(0 0 0 / 26%);
 
-  /* Hero ambient wash sampled from the artwork + display-title ink */
+  /* Hero ambient wash sampled from the artwork */
   --hero-ambient-opacity: 0.68;
   --hero-ambient-filter: blur(38px) saturate(1.4) brightness(0.96);
-  --hero-title-color: #9db1c9;
-  --hero-title-shadow: 0 10px 28px rgb(0 0 0 / 26%);
   --hero-art-shadow: 0 26px 64px rgb(0 0 0 / 50%);
+
+  /* Hero poster (desktop full-bleed band + ≤960px card): stays a deep-night
+     palette in both themes so the artwork spans edge to edge. */
+  --hero-card-bg: #080b10;
+  --hero-card-scrim: #080b10;
+  --hero-card-title: #b9c9dc;
+  --hero-card-desc: rgb(203 213 225 / 82%);
+  --hero-card-border: rgb(255 255 255 / 8%);
+  --hero-card-shadow: 0 18px 42px rgb(0 0 0 / 42%);
 
   /* Popup panels (menu, modals, pickers): frosted glass */
   --popup-glass-bg:
@@ -324,6 +328,12 @@
   --color-amber: #d97706;
   --color-amber-soft: rgb(217 119 6 / 10%);
   --color-amber-border: rgb(217 119 6 / 26%);
+
+  --selected-bg: var(--color-accent-soft);
+  --selected-border: var(--color-accent-border);
+  --selected-ring:
+    inset 0 1px 0 var(--glass-top-line), 0 0 0 1px var(--color-accent-border);
+  --selected-glow: 0 10px 26px var(--color-accent-soft);
   --color-teal: #0284c7;
   --color-gold: #d97706;
   --color-positive: #0d9488;
@@ -359,18 +369,6 @@
   --color-inverted-background: var(--color-amber);
   --color-inverted-background-hover: #ea8a10;
   --color-inverted-foreground: #ffffff;
-
-  --gold-button-top: #ee8a12;
-  --gold-button-mid: var(--color-amber);
-  --gold-button-bottom: #c56a05;
-  --gold-button-border: rgb(255 255 255 / 28%);
-  --gold-button-foreground: #ffffff;
-  --gold-button-icon: #d97706;
-  --gold-button-text-shadow: none;
-  --gold-button-highlight:
-    inset 0 1px 0 rgb(255 255 255 / 32%), inset 0 -2px 5px rgb(120 60 2 / 22%);
-  --gold-button-shadow:
-    0 10px 24px rgb(217 119 6 / 24%), 0 2px 4px rgb(15 23 42 / 10%);
 
   /* Secondary controls: frosted white glass */
   --glass-foreground: #0f172a;
@@ -436,12 +434,19 @@
     inset 0 1px 0 rgb(255 255 255 / 98%), 0 2px 10px rgb(15 23 42 / 12%),
     0 0 0 1px rgb(15 23 42 / 5%);
 
-  /* Hero ambient wash sampled from the artwork + display-title ink */
+  /* Hero ambient wash sampled from the artwork */
   --hero-ambient-opacity: 0.44;
   --hero-ambient-filter: blur(38px) saturate(1.2) brightness(1.04);
-  --hero-title-color: #566f8e;
-  --hero-title-shadow: 0 8px 22px rgb(15 23 42 / 10%);
   --hero-art-shadow: 0 24px 56px rgb(15 23 42 / 20%);
+
+  /* Light theme: the hero poster locks a slate-night palette (light copy on
+     a deep slate scrim) so dark artwork never sits on a washed-out white half. */
+  --hero-card-bg: #16202e;
+  --hero-card-scrim: #16202e;
+  --hero-card-title: #e8eef7;
+  --hero-card-desc: rgb(226 232 240 / 84%);
+  --hero-card-border: rgb(15 23 42 / 8%);
+  --hero-card-shadow: 0 16px 38px rgb(15 23 42 / 18%);
 
   /* Popup panels (menu, modals, pickers): frosted glass */
   --popup-glass-bg:

@@ -1,4 +1,5 @@
 import { AccountButton } from '@/components/account/account-button';
+import { CloudSettingsSync } from '@/components/cloud/cloud-settings-sync';
 import { SoundSearch } from '@/components/sound-search/sound-search';
 import { StoreConsumer } from '@/components/store-consumer';
 import { Menu } from '@/components/toolbar/menu';
@@ -27,6 +28,7 @@ export function TopbarActions({ locale }: TopbarActionsProps) {
           <div className={styles.live} data-topbar-live>
             <LivePills />
           </div>
+          <CloudSettingsSync />
           <div className={styles.actions} data-topbar-actions>
             <AccountButton />
             <ThemeToggle />

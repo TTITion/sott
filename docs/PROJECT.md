@@ -1,16 +1,16 @@
-# RainZen 项目文档（v0.3.1）
+# RainZen 项目文档（v0.3.2）
 
-> 面向后续开发会话的完整技术交接文档。更新于 2026-12-19。
+> 面向后续开发会话的完整技术交接文档。更新于 2026-12-20。
 
 ## 1. 项目定位与现状
 
 - **产品**：RainZen（听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
 - **仓库**：https://github.com/TTITion/RainZen （默认分支 `main`）
-- **当前版本**：`0.3.1`（tag `v0.3.1`；上一发布版 `v0.3.0`）
+- **当前版本**：`0.3.2`（tag `v0.3.2`；上一发布版 `v0.3.1`）
 - **统一文案**：网站标题与媒体会话标题均为 `RainZen 听雨 · 静谧自成`，媒体歌手 `RainZen`；界面主标题「云舒雨落 / 静谧自成」。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
 - **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
-- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 104/104（10 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 73 项约 1.48 MB；`smoke-api` 32/32（直连 HTTP 与 HTTPS 反向代理各一次）；安全回归 E2E 54 项通过。
+- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.35 MB（移除未引用图标后）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中音频约 104 MB，已移除未引用的 binaural wav）。
 
 ## 2. 技术栈
 
@@ -65,7 +65,7 @@ lib/
   mix.ts / mix-identity.ts       混音快照、方案识别、HUD 名称截断
   audio-analyser.ts              Howler masterGain AnalyserNode
   tabs.ts                        overview | mixer | library | tools
-  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.1、REPO_URL 默认项目仓库）
+  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.2、REPO_URL 默认项目仓库）
   server/                        auth/config/db（migration v2: tool_layouts）/http/logger/logging/mixes/session
 hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
 i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
@@ -85,7 +85,8 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - `--glass-control-bg / -hover / -shadow`：胶囊与控件玻璃；`--glass-tile-bg / -shadow`：内嵌小块（表单行、计时面板、场景小卡、关于信息行）。
 - `--popup-glass-bg / border / highlight / shadow / blur`：弹窗、菜单、下拉、picker、移动端控制台；`--dock-glass-*`：底部播放条。
 - `backdrop-filter` 仅用于悬浮层：topbar、dock、menu、modal、track-palette、sound-search、snackbar、工具弹层、dev ghoster。**Hero 播放胶囊不再使用独立 token 或 blur**，直接复用卡片玻璃语言：壳 `--surface-glass / -hover` + `--color-border` / `--color-accent-border` + `--shadow-card / -hover`，频谱槽 `--glass-tile-bg` + `--glass-tile-shadow`，圆形播放键 `--glass-control-bg`（空闲）→ `--color-accent-soft` + `--color-accent-border` + `--color-accent`（播放态，带柔和 accent 光晕）。频谱点颜色直接读取 `--color-accent` 与 `--color-amber`，切换主题时重绘。
-- **交互色约定**：卡片内主操作（工具开始/继续/添加、混音台添加声轨、电台播放键、Hero 播放键、滑块、复选框）统一为 `--color-accent`（accent-soft 底 + accent 边/字，悬停或运行态实心 accent）；工具里不再使用金色。金色 `--gold-button-*` / `--color-amber` 只保留在品牌与“已保存/当前”语义：底部 dock 播放键、弹窗提交按钮（账号/云端/预设/通用 Modal）、本地预设徽标、已选场景高亮与呼吸屏息阶段。
+- **交互色与琥珀语义**（2026-12-20 定稿）：卡片内主操作（工具开始/继续/添加、混音台添加声轨、恢复场景、电台播放键、Hero 播放键、滑块、复选框）统一为 `--color-accent`（accent-soft 底 + accent 边/字，悬停或运行态实心 accent）。琥珀 `--color-amber` 用于账号/登录/云端/保存语义：顶栏账号入口已登录圆点、账号弹窗已登录用户名与退出按钮、账号/云端/通用 Modal 主按钮（实心琥珀，原金色渐变 `--gold-button-*` 已删除）、云端方案徽标、本机预设徽标、混音台「保存方案」、混音信息条「保存方案」、云端导入按钮、底部 dock 播放键（实心琥珀）。琥珀分两级：实心 `--color-amber`（主按钮）与淡底 `--color-amber-soft` + `--color-amber-border`（次级保存/徽标/退出登录）；保留项：Hero 频谱中心点、呼吸引导屏息圆环、静音图标、文本选区。已载入（当前）状态 = 琥珀，播放中 = accent 脉冲（快捷声景与经典场景一致）。
+- **统一选中态**：`--selected-bg / --selected-border / --selected-ring / --selected-glow`（accent-soft 底 + accent 边 + 1px accent 外圈 + 柔光）。卡片/条目/分类 chip/菜单项/工具管理 chip 选中均用此配方；顶栏 4 标签、概览「快捷声景/我的预设」分段开关、主题切换保留玻璃胶囊 `--glass-pill-active-*` 底，叠加 accent 文字、accent 边框与 accent 柔光。声景库声音条目选中与混音台经典场景一致。
 - **z-index 阶梯**（`src/styles/base/base.css`）：`--z-topbar 40`、`--z-dock 45`、`--z-popover 60`、`--z-modal 70`、`--z-modal-content 71`、`--z-dialog 80`、`--z-dialog-content 81`、`--z-ghost 90`、`--z-toast 100`、`--z-tooltip 110`。菜单/弹窗永远在顶栏与播放条之上。
 - **移动端点击无高亮方框**（`src/styles/base/base.css`）：`html` 设置 `-webkit-tap-highlight-color: transparent`（继承到所有可点击元素），焦点轮廓只在 `:focus-visible`（键盘导航）时出现；触屏点按按钮、标签、卡片、图标按钮均不再闪现浏览器默认的半透明选中块。
 - 金色主按钮 `--gold-button-*`：暗色 `#d7a24b/#be8a3d/#9e722c`，亮色 `#ee8a12/#d97706/#c56a05`；主按钮实色渐变 + 顶部柔光。
@@ -99,8 +100,12 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 ### 4.4 版式与断点
 - 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面：品牌锁排 34px logo + 3px 间距 + 34px 高双行签名（`.brand-text` 为 flex 列 `justify-content: center; gap: 1.5px; width: max-content; height: 34px; transform: translateY(2px)`，签名整体较 logo 中线再下移 2px，让「听雨」更贴近图形水平中心、RAINZEN 底边仍落在图形高度内：听雨 14px / 行高 1、RAINZEN 7px / 行高 1 / 字距 0.04em / 颜色 `--color-foreground-subtler` / `margin-left: -0.16em` 使英文与听雨水平居中对齐（听雨位置不动，仅英文左移 1.12px）；`≤640px` 听雨 13px、RAINZEN 6.5px；品牌按钮宽 67.3px / ≤640px 65.1px，原先 `≤380px` 隐藏文字的规则已移除，360/320 宽仍显示完整「LOGO + 听雨/RAINZEN」（360 宽品牌 65.1px，距右侧按钮组 108.9px；320 宽余量 72.9px）），导航胶囊内边距 3px、标签 5px 12px（高约 36px），实时/方案胶囊高 32px（padding 0 10px、字号 10.5px），顶栏整体高约 57px；`≤1120px` 隐藏 `48 kHz` 次要读数以保证 4 个标签不被挤压，`≤960px` 实时胶囊独立成行，`≤560px` 三行（390px 实测顶栏约 132px）。
 - 弹窗 ≤640px 收窄内边距（`modal.module.css`）；快捷声景/声景库卡片网格：桌面 3 列、≤960px 2 列、≤620px 1 列；工具页卡片网格：桌面 3 列、≤900px 2 列、≤620px 1 列；混音台声轨 rack：桌面 3 列、≤1120px 2 列、≤640px 1 列。
+- **声景库工具行**：分类 chip 之后、搜索框之前为「已选 N 轨」胶囊（`library.selectedCount`，accent-soft 底 + accent 边/字，`useAudibleCount()` 统计）+ 移植自混音台的「清空」按钮（`.clearBtn` 玻璃胶囊 + 垃圾桶图标，`data-library-clear`，空态禁用、细指针 hover 红、触屏 `:active` 红；点击 `unselectAll()` 并提示 `mixer.toastClear`）；`.selection` 与 `.search` 均为 `margin-left: auto`，桌面端位于分类与搜索之间，≤640px 搜索独占一行、已选/清空右对齐在其上方。
 - Hero 播放胶囊：桌面 `min(416px, 100%) × 62px`（`minmax(0,1fr) 112px 46px`，标签列固定 112px）；≤440px 高 56px / 标签列 92px / 播放键 42px / 标签 12.5px；≤380px 标签列 88px / 标签 12px。固定标签列让空闲与播放两态的胶囊、频谱槽、21 点布局完全一致（桌面槽 212px / 画布 184px；390 宽槽 167.5px；360 宽槽 147.5px）。
-- 底部播放条 `width: min(520px, calc(100% - 28px))`。
+- 底部播放条：桌面 `width: min(520px, calc(100% - 28px))`；`≤640px` 对齐页面 90% 框架并封顶 `360px`（360 宽 = 324px），高度压缩为 32px 圆键 + 7px 内边距（约 48px）；底部位置 `max(16px/10px, env(safe-area-inset-bottom))`。
+- **移动端 PWA 全屏兼容**：`viewport` 含 `viewport-fit=cover`；`html` 带 `background-color: var(--color-background)`；顶栏 `padding-top: env(safe-area-inset-top)` 使顶栏背景向上延伸到状态栏区域（与 `theme-color` / manifest `theme_color` 一致）；`scroll-padding-top` 计入安全区。
+- **Hero 画报版式（2026-12-20 修订，全端统一）**：**桌面（>960px）为全宽电影画报**——`.hero` 深色底（`--hero-card-bg`，亮色锁深石板蓝 `#16202e`）、`min-height: clamp(440px, 42vw, 540px)`、`padding: 48px 0 56px`、`margin-bottom: 22px`、`overflow: hidden`；`.art` 绝对定位 `inset: 0` 铺满整个 `.hero`（`.inner` 桌面不定位，让 `.art` 以 `.hero` 为包含块），`.copy` 叠在其上（`position: relative; z-index: 2; max-width: min(520px, 52%)`）与下方 90%/1180px 容器左对齐；`.art::after` 左侧 scrim（`--hero-card-scrim` 0% 100% → 28% 90% → 48% 52% → 68% 12% → 82% 透明）+ 底部暗角（`--hero-card-scrim` 72% → 18% 透明）；`hero-stage` 去掉四边羽化 `--edge-mask`，`.layer` 全幅 `background-position: 72% 75%`（宽屏保留右半主体与水滴/叶片）、亮色主题 `filter: brightness(1.06) contrast(0.96)`；**6 个快捷声景 + 自定义混音（两套风格共 14 张）桌面端 `.layer` 改为 `left: 20%; width: 80%`（右对齐占 80% 宽，主体约缩小 20%，左侧 20% 为石板底色并与 scrim 融合；`.layer` 带 `data-art-key`，默认主图保持全幅）**；标题/描述统一 `--hero-card-title` / `--hero-card-desc` + 固定暗色投影；`HeroAmbient` 仅 ≤960px 显示（桌面 `display: none`）；标题原 `--hero-title-color` / `--hero-title-shadow` token 已删。
+- **Hero 画报卡片（≤960px）**：`≤960px` 首屏为「独立夜景画报卡片」——`.copy { display: contents }` 让 intro / actions 成为 `.inner` 网格项；`.art` 与 `.intro` 同占第 1 行叠放，**主图整幅铺满卡片（无 mask）**：`≤640px` 用 `aspect-ratio: 16/9`（整张 16:9 图完整呈现），641–960px 高 `clamp(250px, 36vw, 340px)`（横向满宽、仅裁上下）；卡片底色/遮罩/文字/边框/阴影用 `--hero-card-*` token：暗色卡片 `#080b10`，亮色卡片锁深石板蓝 `#16202e` + 浅色文字（`--hero-card-title #e8eef7` / `--hero-card-desc`），`.art::after` 用 `--hero-card-scrim` 深色渐变（0% 100% → 24% 86% → 46% 46% → 64% 10% → 76% 透明），亮色主题不再把左半涂白；标题 `≤640px` 为 `clamp(1.55rem, 7vw, 1.85rem)`、第二行缩进 0.5em；`HeroActions` 在画报下方通栏（`≤640px` 100%，641–960px `min(100%,460px)`）；已删除 `hero.tagline` 与 `.tagline` 元素。
 
 ## 5. 核心数据流
 
@@ -114,8 +119,10 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - `hero/hero-actions.tsx`：卡片玻璃胶囊（`--surface-glass` / `--color-border` / `--shadow-card`，悬停上浮 2px + accent 边框，无 blur）内三段式布局：左侧频谱槽、中间固定 112px 标签列（`hero.cta`「开始聆听」/ `hero.ctaPlaying`「正在聆听」，无障碍标签 `hero.pauseAria`「暂停聆听」）、右侧 46px 圆形播放键。播放态胶囊切 accent 边框 + accent 柔光，播放键空闲为玻璃控件（foreground 图标）→ 悬停/播放为 accent 字 + accent-soft 底 + accent 边框 + 柔光；`prefers-reduced-motion` 关闭位移与过渡。
 - `lib/audio-analyser.ts` + `hero/hero-meter.tsx`：**空闲与播放都绘制 21 个圆点**（正中一颗琥珀色且略大，其余为 `--color-accent`），圆点半径在槽宽不足 129.7px 时按比例缩小、间距按实测宽度铺满，两态布局完全一致。播放时读取 Howler masterGain 的 `AnalyserNode`（512 FFT），按距中心的距离映射频段（bin 1–35）与包络，频段上升或随机触发时给圆点一个脉冲，圆点在弹簧重力（`S=0.115, D=0.88`，位移上限 10.5px）下弹起并回到中线，暂停时缓动归零。空闲/暂停时只画静态一行点，rAF 仅在播放或回落途中运行；离屏自动停帧，尺寸由 ResizeObserver 写入画布，DPR 上限 2，不使用 `shadowBlur`；`themechange` 时重新读取主色重绘；`prefers-reduced-motion` 下不跳动。
 
-### 5.3 场景图文联动（仍待补素材）
-- `scene-images.ts`（`PRESET_IMAGES` / `SCENE_IMAGES`，`public/images/<name>-{960,1440,1920}.webp`）与 `scene-content.ts`（`PRESET_COPY` / `SCENE_COPY`）当前为空，全部回退默认主图与文案；`useSceneContent()` 驱动 `HeroStage` / `HeroAmbient` / `HeroIntro` 交叉淡入。
+### 5.3 场景图文联动与两套图案风格（2026-12-20 实现）
+- **素材**：16 张 2688×1512 母图（2 风格 × 8 主题）在 `assets/hero-art/{manga,clay}-<key>.webp`；`pnpm hero:art`（`scripts/generate-hero-art.mjs`）导出 `public/images/hero/<skin>/<key>-{960,1440}.webp`（共 32 文件，约 0.85MB）。`og.jpg` / `assets/banner.jpg` 由 `scripts/generate-brand-assets.mjs` 从 `manga-default` 重新生成；旧 `hero-rainzen-*` 与 `assets/hero-rainzen-master.webp` 已删除。
+- **图案风格**：`lib/scene-images.ts` 定义 `ArtStyle = 'manga' | 'clay'`（默认 manga）、`ART_STYLE_STORAGE_KEY = 'rainzen-art-style'`、每个场景的 `art[skin].{small(960),large(1440)}`。`layout.astro` 头部内联脚本在首帧前写入 `<html data-art-style>`；Hero 图层通过内联 CSS 变量 `--art-manga-960/1440`、`--art-clay-960/1440` + CSS 选择 `html[data-art-style='clay']` 切换，**首帧即目标风格、只下载当前风格**（实测 clay 首屏无 manga 主图请求）；切换时 `HeroStage` 保留旧风格层 560ms 交叉淡出。`HeroAmbient` 用同一组变量。
+- **图文映射**（`scene-content.ts` / `use-scene-content.ts`，2026-12-20 修订后所有状态都有小标题/描述）：未选任何声轨（empty）、以及**未显式选择过的默认预设 SC-01** → 默认主图 + 「云舒雨落 / 静谧自成」+ 新写的默认描述（贴合雨滴涟漪主图：`雨滴坠入深潭，涟漪轻漾，落叶随波浮动；远处灯火朦胧，伴你在雨声里慢慢深呼吸，安然入眠。`）；6 个快捷声景预设 → 各自场景图 + 四字两行短标题 + 现成场景描述（`mixer.presets.*Desc`）；8 个混音台经典场景 → 默认主图 + 默认标题 + 各自现有场景描述（`CLASSIC_SCENE_COPY`，`mixer.scenes.*Desc`）；自定义混音与匹配到本机/云端已保存方案 → 自定义混音主图 + 「随心混响 / 自在听雨」+ `mixer.customDesc`。SC-01 需经快捷声景卡显式选择，由 `stores/sound.ts` 的非持久化 `chosenPreset` 记录。
 
 ### 5.4 概览与预设
 - `quick-scenes.tsx` 头部提供「快捷声景 / 我的预设」分段切换：快捷声景为 6 张预设卡；我的预设分「本机保存」（`stores/preset.ts`，本地 `moodist-presets`）与「云端方案」（`stores/cloud-mixes.ts`，登录后 `load(user.id)`）两组卡片，可载入播放/删除；未登录显示登录提示（派发 `OPEN_ACCOUNT_EVENT`）。
@@ -124,7 +131,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 ### 5.5 工具标签页
 - `lib/tools.ts`：9 个 ToolId（`sleepTimer, countdown, notepad, todo, breathing, binaural, isochronic, lofi, radio`）、`DEFAULT_TOOL_LAYOUT`、`sanitizeToolLayout`（允许空数组、拒绝重复/未知/过长）；已取消分类概念。
 - `stores/tool-layout.ts`：`layout`（有序可见卡片）、`addTool / removeTool / toggleTool / moveTool(id,target,placement) / reset / setLayout`，本地持久化 `rainzen-tools-layout`。
-- `components/tools/tools-panel.tsx`：单一 3 列网格按 `layout` 顺序渲染全部卡片（无分组标题、无分类眉标），卡片支持指针拖拽（标题左侧手柄，ghost 浮层，按落点在目标卡前后插入，可跨任意卡片）、× 移除；**已移除方向键排序**（不做键盘换序，`gripTitle` / `manageHint` 文案同步去掉方向键提示）。面向触屏：`@media (pointer: coarse)` 下手柄放大到 38×40px 并带玻璃底框，拖拽时若指针停留在视口上下边缘 84px 内会以最高 14px/帧自动滚动（避让顶部 sticky 顶栏与底部 dock 各 112px），滚动期间持续刷新落点高亮；「管理卡片」面板提供 9 个开关与「恢复默认」；`OPEN_TOOL` 事件（菜单快捷键 Shift+Alt+T/C/N/T/B）会自动补回被移除的卡片、滚动并高亮。
+- `components/tools/tools-panel.tsx`：单一 3 列网格按 `layout` 顺序渲染全部卡片（无分组标题、无分类眉标、标题旁不再显示「N 张卡片」计数；「管理卡片」按钮位于「静心工具」标题同一行右侧，副标题在下一行）。**拖拽已由标题左侧手柄改为长按卡片标题行**：整块 `.cardHead`（图标 + 标题，× 移除按钮除外）为拖拽热区；鼠标按住即拖，触屏/手写笔长按 400ms 触发（移动 > 8px 或提前松手即取消并正常滚动；拖拽期间非被动 `touchmove` 阻止页面滚动，触发时 `navigator.vibrate(10)`）。长按中标题行渐显 accent-soft 底色（`pressFill` 400ms），触发后原卡抬起（`data-drag-source`：上移 2px + scale 1.02 + accent 边/光晕），ghost 浮层带 `ghostIn` 弹出动画；落点卡 accent 高亮，指针停在视口上下边缘 84px 内以最高 14px/帧自动滚动（避让顶栏与 dock 各 112px）。**已移除方向键排序**。管理面板「恢复默认」带 `:active` 按压反馈，点击后卡片以 35ms 间隔依次 `cardEnter` 落入并弹出 snackbar「已恢复默认卡片布局」（`tools.resetDone`）；`OPEN_TOOL` 事件（快捷键 Shift+Alt+T/C/N/T/B）会自动补回被移除的卡片、滚动并高亮。`ToolsPanel` 现包裹 `SnackbarProvider`。
 - 云端同步：登录后 `GET /api/tools-layout` → 若有服务端布局则覆盖本地；若为 `null` 则把当前本地布局 `PUT` 上去；之后本地变更 450ms 防抖 `PUT`。
 - 工具内容：睡眠定时器复用 `stores/sleep-timer.ts`（`start(minutes)` / `clear()`，与 dock 倒计时同步）；倒计时用 `useSoundEffect('/sounds/alarm.mp3')`；便签/待办复用本地 store（待办复选框选中态为 accent）；**呼吸引导**（`tool-bodies/breathing-tool.tsx` + `stores/breathing.ts`）：圆圈本身是 `<button>`（`aria-pressed`，点击启停），布局圆左文右，空闲显示「点击圆圈启动呼吸引导」+「4-7-8 节律 · 跟随圆圈呼吸」，运行时内圈随阶段缩放（吸气 4s / 屏息 7s 琥珀边 / 呼气 8s）并在圆内逐秒倒数 4→3→2→1 → 7→… → 8→…，右侧显示阶段名 +「再次点击圆圈停止」；双耳/等时用 Web Audio 振荡器；Lofi 为 YouTube 嵌入；音乐电台用 Radio Browser API（IntersectionObserver 可见后才拉取，离线显示重试态）。
 - 工具按钮与控件样式：`.btn` 为玻璃控件胶囊（`--glass-control-bg` + border + shadow，悬停 accent 边框），`.btnPrimary` 为 accent-soft 胶囊（悬停实心 accent），运行态加 `.btnActive`（实心 accent，禁用时保持不透明）；`.radioPlay` 圆形播放键与 Hero 播放键同一配方（玻璃 → 播放态 accent-soft + 光晕）；共享 `Slider` 与 `Checkbox` 选中/进度色均为 accent，不再使用金色。
@@ -132,12 +139,14 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 
 ## 6. 后端与部署
 
-- **入口**：`server.mjs` 读取 `astro build` 产物；处理 `TZ`/`LOG_LEVEL`/`LOG_FORMAT`/`LOG_DIR`/`LOG_MAX_SIZE`/`LOG_MAX_TOTAL_SIZE`/`TRUST_PROXY`（默认 `false`）/`PORT`/`HOST`。日志（`server.start`、`http.request`、`auth.*`、`mix.*`、`tools.layout.save`）由 `src/lib/server/logging.js` 输出：默认 `LOG_FORMAT=pretty` 单行可读文本（`日期 时间  LEVEL  事件  key=value…`，访问日志为 `方法 路径 状态码 · 耗时 · IP · UA`，TTY 下着色、文件不带 ANSI），`LOG_FORMAT=json` 输出 JSON Lines；设置 `LOG_DIR`（镜像/compose 默认 `/app/logs`，挂在 `rainzen-logs` 卷）时同时追加到 `rainzen.log`，达到 `LOG_MAX_SIZE`（默认 `10m`）轮转为 `rainzen-<UTC时间戳>.log`，目录内总量不超过 `LOG_MAX_TOTAL_SIZE`（默认 `50m`，删除最旧归档）；`server.mjs` 与打包后的应用通过 `globalThis` 共享同一文件 sink。静态文件与预渲染 HTML 不经过 Astro middleware，因此 `server.mjs` 在交给 handler 前为全部响应设置 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`，并在 HTTPS 部署下设置 `Strict-Transport-Security`（与 `src/middleware.ts` 对 SSR/API 的设置一致）。
+- **入口**：`server.mjs` 读取 `astro build` 产物；处理 `TZ`/`LOG_LEVEL`/`LOG_FORMAT`/`LOG_COLOR`/`LOG_DIR`/`LOG_MAX_SIZE`/`LOG_MAX_TOTAL_SIZE`/`TRUST_PROXY`（默认 `false`）/`PORT`/`HOST`。日志（`server.start`、`http.request`、`auth.*`、`mix.*`、`tools.layout.save`、`settings.save`）由 `src/lib/server/logging.js` 输出：默认 `LOG_FORMAT=pretty` 单行可读文本 `日期 时间 [标签] 级别 内容`（标签为事件前缀大写 `HTTP / SERVER / AUTH / MIX / TOOLS / SETTINGS / API`，宽 8 对齐；级别 `INFO / WARN / ERROR / DEBUG`；访问日志为 `方法 路径 状态码 · 耗时 · IP · 简化 UA`，UA 简化为「浏览器主版本 / 系统」如 `Edge 159 / Windows`、`curl 8`），`LOG_FORMAT=json` 输出 JSON Lines 并保留原始 UA。着色模式 `LOG_COLOR=auto|always|never`（默认 `auto`：仅 TTY 且无 `NO_COLOR`；Dockerfile/compose 设 `always` 以便 `docker logs -f` 显示颜色；文件 sink 始终无色）；设置 `LOG_DIR`（镜像/compose 默认 `/app/logs`，挂在 `rainzen-logs` 卷）时同时追加到 `rainzen.log`，达到 `LOG_MAX_SIZE`（默认 `10m`）轮转为 `rainzen-<UTC时间戳>.log`，目录内总量不超过 `LOG_MAX_TOTAL_SIZE`（默认 `50m`，删除最旧归档）；`server.mjs` 与打包后的应用通过 `globalThis` 共享同一文件 sink。静态文件与预渲染 HTML 不经过 Astro middleware，因此 `server.mjs` 在交给 handler 前为全部响应设置 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`，并在 HTTPS 部署下设置 `Strict-Transport-Security`（与 `src/middleware.ts` 对 SSR/API 的设置一致）。
 - **配置**：`lib/server/config.ts`：`DATA_DIR`、`RAINZEN_DB_PATH`、`ALLOW_REGISTRATION`、`SESSION_TTL_DAYS`、`COOKIE_SECURE`/`SITE_URL`、`BCRYPT_COST`、`MAX_MIXES_PER_USER`、`TRUST_PROXY`（默认 `false`）、限流参数等。
 - **数据库**（`lib/server/db.ts`，`user_version` 迁移）：
   - v1：`users`、`sessions`、`mixes`、`auth_attempts`。
   - v2：`tool_layouts (user_id PK REFERENCES users ON DELETE CASCADE, layout TEXT, updated_at TEXT)`；`getToolLayout(userId)` / `saveToolLayout(userId, layout)`（UPSERT）。
-- **API**：`POST /api/auth/register|login|logout`、`GET /api/auth/me`、`GET/POST /api/mixes`、`GET/PUT/DELETE /api/mixes/[id]`、`GET/PUT /api/tools-layout`（PUT 校验同源、仅允许 `layout` 字段、`sanitizeToolLayout` 失败返回 `INVALID_INPUT`）、`GET /api/health`。
+  - v3：`user_settings (user_id PK REFERENCES users(id) ON DELETE CASCADE, settings TEXT, updated_at TEXT)`；`getUserSettings(userId)` / `saveUserSettings(userId, json)`（UPSERT）。
+- **API**：`POST /api/auth/register|login|logout`、`GET /api/auth/me`、`GET/POST /api/mixes`、`GET/PUT/DELETE /api/mixes/[id]`、`GET/PUT /api/tools-layout`（PUT 校验同源、仅允许 `layout` 字段、`sanitizeToolLayout` 失败返回 `INVALID_INPUT`）、`GET/PUT /api/settings`（登录用户；PUT 同源、仅允许 `settings` 字段，`sanitizeSyncedSettings` 校验 `alarmVolume/globalVolume(0..1 夹取) / artStyle(manga|clay) / theme(dark|light|system)`，拒绝未知键与非法值，缺失键取默认值；`settings` 为 null 表示该账号尚未保存过）、`GET /api/health`。
+- **云端设置同步**（`lib/settings-sync.ts`、`components/cloud/cloud-settings-sync.tsx`，挂载于顶栏 `TopbarActions`）：登录后先 `GET /api/settings`，有云端记录则以云端覆盖本地（音量、图案风格、主题、**语言**）；无记录则把当前本地设置 `PUT` 上去；之后本地任何设置变化 500ms 防抖 `PUT`。未登录只写本地（`moodist-settings`、`moodist-theme`、`rainzen-art-style`、`rainzen-language`）。语言：`applyLocalePreference` 在云端语言与当前页不符时写入 localStorage/cookie 并跳转对应 `/en`、`/` 路由；`switchLocale` 改为异步，登录状态下先 `PUT` 合并后的设置（含新语言与当前音量/主题/风格）再跳转，避免刷新后被旧云端语言回滚。`GET/PUT /api/settings` 的 `sanitizeSyncedSettings` 增加 `language (zh-CN|en)`。
 - **PWA**：`astro.config.mjs` 中 `generateSW` 仅预缓存 JS/CSS/HTML/字体/图标（约 1.5MB），忽略 `sounds/**`、`og.jpg`；`runtimeCaching` 对 `/sounds/*.mp3|wav` 使用 `CacheFirst`（缓存 `rainzen-audio-v1`，最多 120 条 / 30 天，支持 Range）。
 - **react-icons 构建插件**：`astro.config.mjs` 的 `reactIconsEsm()` 将 `react-icons/<pack>` 解析为虚拟 ESM 模块（内联 `iconContext/iconBase` 运行时代码，去掉对 `../lib` 的无扩展名目录导入），使 dev/build SSR 与客户端摇树都正常。
 - **Docker / CI**：`Dockerfile`、`docker-compose*.yml`、`.github/workflows/ci.yml`、`docker-publish.yml`（行为不变）。
@@ -162,9 +171,10 @@ pnpm build
 pnpm start:prod
 pnpm check       # biome check .
 pnpm typecheck   # astro check
-pnpm test        # vitest run（104 项 / 10 文件）
+pnpm test        # vitest run（115 项 / 12 文件）
 pnpm smoke:api   # SMOKE_BASE_URL，默认 http://127.0.0.1:8080
 pnpm brand:assets
+pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 ```
 
 - 提交前校验顺序：`biome check .` → `astro check` → `vitest run` → `astro build`。
@@ -173,12 +183,24 @@ pnpm brand:assets
 - Astro 模板 `<style>` 不作用于 React 岛内部节点，岛内样式放 `.module.css`。
 - 新增 i18n 词条需同时改 `zh-CN.ts` 与 `en.ts`（`tests/i18n.test.ts` 校验键集合、占位符与已用键存在）。
 
-## 8. v0.3.1 主要变更（在 v0.3.0 基础上）
+## 8. v0.3.2 主要变更（2026-12-20）
+
+- **场景图文联动 + 两套图案风格**：16 张新主图（日系漫画 / 3D 黏土微缩）导出 960/1440 webp；默认/经典场景/未显式选择的 SC-01 → 默认主图 +「云舒雨落 / 静谧自成」；6 个快捷声景 → 各自场景图 + 专属短标题；自定义混音与已保存方案 → 自定义混音主图 +「随心混响 / 自在听雨」。设置弹窗与主菜单新增「图案风格」切换（默认日系漫画），`<html data-art-style>` 首帧前写入 + CSS 变量换图，首帧即目标风格且只下载当前风格；`og.jpg`/`banner` 用新默认主图重生成。
+- **云端设置同步**：DB migration v3 `user_settings` + `GET/PUT /api/settings`；登录后音量/主题/图案风格/语言随账号同步，未登录保存在本地。
+- **Hero 画报版式（全端统一）**：>960px 全宽电影画报（`.art` 铺满 `.hero`、左侧深色 scrim + 底部暗角、文案叠加左侧；6 快捷声景 + 自定义共 14 张桌面端主图右对齐占 80% 宽，默认主图全幅）；≤960px 独立夜景画报卡片（≤640 为 16:9 卡片、CTA 在卡片下方通栏）；删除全端 tagline；`HeroAmbient` 仅 ≤960px 显示。
+- **声景库工具行**：分类 chip 与搜索框之间新增「已选 N 轨」胶囊 + 移植自混音台的「清空」按钮（空态禁用、红 hover/按压、清空并停播提示）。
+- **移动端 PWA 全屏 + dock**：`viewport-fit=cover`、顶栏 `env(safe-area-inset-top)` 向上延伸与状态栏融合、`html` 背景色、dock 底部安全区；`≤640px` dock 宽度 90%（封顶 360px）并压缩高度/内边距。
+- **选中态统一 + 琥珀语义调整**：统一 `--selected-*` 配方；顶栏/分段开关/主题切换保留玻璃胶囊 + accent 强调；已载入=琥珀、播放中=accent（快捷声景与经典场景一致）；声景库条目选中改为经典场景同款；金色渐变 token 全部移除、主按钮改实心琥珀，账号已登录圆点/用户名/云端徽标等改琥珀，恢复场景/混音信息自定义态/声景库计数/工具定位高亮/菜单激活点改 accent。
+- **工具页**：去掉「N 张卡片」、管理按钮移至标题行右侧；取消手柄改为长按整块标题行拖拽（触屏 400ms / 鼠标即拖，移动阈值 8px、底色渐显 + 卡片抬起 + ghost 弹出 + 触觉反馈）；恢复默认带按压/依次落入动画 + snackbar；混音台「清空」hover 仅限可悬停设备、增加按压反馈并在空混音时禁用。
+- **日志**：pretty 格式改为 `日期 时间 [标签] 级别 内容`、UA 简化、`LOG_COLOR`（Docker 默认 `always`）。
+- **资源清理与镜像瘦身**：删除无引用的 `public/sounds/binaural/*.wav`（5 个，13.2MB，旧双耳节拍遗留；现双耳/等时音由 Web Audio 生成）、旧品牌文件 `brand/rainzen-hero.jpg` / `brand/rainzen-brand-guidelines.pdf`、未引用图标 `public/favicon-64x64.png` / `brand/icon-128/192/256.png` / `brand/logo-1024×2`（同步精简 `generate-brand-assets.mjs`）；`.dockerignore` 排除 `brand/ assets/ docs/ .husky/ .vscode/ audit/ worklogs/`；运行镜像只复制 `backup-db.mjs` / `migrate-wheesys-db.mjs` / `reset-password.mjs`，不再携带 `smoke-api.mjs` 与生成脚本。
+
+## 8.1 v0.3.1 主要变更（在 v0.3.0 基础上）
 
 - **可读日志与轮转落盘**：默认 `LOG_FORMAT=pretty` 单行可读日志（`LOG_FORMAT=json` 可切回）；`LOG_DIR` 下落盘 `rainzen.log` 并按 `LOG_MAX_SIZE`（默认 10m）轮转、`LOG_MAX_TOTAL_SIZE`（默认 50m）限制总量；Dockerfile/compose 新增 `/app/logs` 与 `rainzen-logs` 卷；CI 同步校验 pretty、json 与文件日志。
 - **LOGO 锁排与移动端**：文字标志整体下移 2px（听雨更贴近图形中线）；移除 `≤380px` 隐藏文字规则（360/320 宽显示完整 LOGO + 听雨/RAINZEN）；全站 `-webkit-tap-highlight-color: transparent` 消除移动端点击选中方框。
 
-## 8.1 v0.3.0 主要变更
+## 8.2 v0.3.0 主要变更
 
 - **安全加固（发布前代码审计修复）**：`TRUST_PROXY` 默认 `false`，开启时 `X-Forwarded-For` 仅取代理追加的最后一跳（回退 `X-Real-IP`）；`assertSameOrigin` 优先 `SITE_URL`，转发头仅在 `TRUST_PROXY=true` 时采信；`readJsonObject` 流式读取并硬限制 64 KB（分块上传超限立即 413）；登录限流改为 bcrypt 前同步预占（并发突发无法超额），成功登录释放 IP 预占并清空用户名失败记录；`Permissions-Policy` 全站、HTTPS 下输出 HSTS（`max-age=15552000`），`server.mjs` 为预渲染 HTML/静态资源补齐安全头；关闭 Astro 内置 `security.checkOrigin`（反代 HTTPS 下会误拒无请求体的同源 logout/DELETE），由应用层 `assertSameOrigin` 统一防护；`migrate-wheesys-db.mjs` 为新库写入 `user_version = 1`。详见 §6.1。
 - **工具标签页 + 菜单重构**：9 张工具卡片（单一 3 列网格、无分组、任意拖拽排序、增删、云端持久化）、`/api/tools-layout` + `tool_layouts` 表、关于弹窗、快捷键跳转卡片；删除心流计时全部代码与词条；混音台侧栏工具卡片（WidgetRail、相关 store/lib/i18n/样式与呼吸 store）全部删除，工具统一在「工具」页。
@@ -193,10 +215,10 @@ pnpm brand:assets
 
 ## 9. 已知事项 / 下一步建议
 
-1. **按场景补主图与文案**（尚未开始）：注册表为空，全部回退默认主图与文案；按 §5.3 接入。
+1. **场景主图扩展**：8 个混音台经典场景暂无专属主图（统一用默认主图）；如需可再补图并注册到 `resolveHeroScene`。
 2. **移动端顶栏高度**：390px 下顶栏三行约 132px（已收紧品牌、标签与胶囊），如需可折叠实时胶囊或滚动隐藏。
 3. **旧 i18n 词条**：清理旧组件后仍有部分未被引用的键（如 `menu.source`、`about.*` 等），不影响构建与测试；`widgets.*`、`tools.categories.*` 已随本轮删除。
-4. **旧品牌文档/主图**：`brand/rainzen-hero.jpg`（带旧文案“竹林听雨，心归宁静”）与 `brand/rainzen-brand-guidelines.pdf` 仍保留在仓库但不再被脚本使用；如确认不再需要可删除。
+4. **旧品牌文档/主图**：`brand/rainzen-hero.jpg` 与 `brand/rainzen-brand-guidelines.pdf` 已在 v0.3.2 清理时删除；图标源包保留在 `brand/transparent-icon-pack/`，主图母图保留在 `assets/hero-art/`。
 5. **PWA 缓存**：`registerType: 'prompt'`，发版后旧客户端会触发 `Reload` 提示；调试样式异常先清 Service Worker / 强刷；首次播放某声音需联网，之后由 SW 运行时缓存。
 6. **旧本地缓存键**：`rainzen-tools-layout` 正常沿用；旧侧栏模块的本地存储键（若曾写入）已不再读取，可忽略。
 7. **Hero 频谱响应幅度**：圆点跳动采用参考实现的固定脉冲/弹簧参数（物理幅度上限约 10.5px）；若后续希望不同混音音量下跳动更夸张，可调 `step()` 内 `impulse` 增益与触发概率。
@@ -220,6 +242,9 @@ pnpm brand:assets
 | Hero 频谱 | `hero/hero-meter.tsx`、`hero/hero-meter.module.css`、`lib/audio-analyser.ts` |
 | 呼吸引导 | `tools/tool-bodies/breathing-tool.tsx`、`stores/breathing.ts` |
 | 工具/共享控件颜色 | `tools/tools.module.css`（`.btn/.btnPrimary/.btnActive/.radioPlay`）、`slider/slider.module.css`、`checkbox/checkbox.module.css` |
-| 图标资产 | `brand/transparent-icon-pack/`、`scripts/generate-brand-assets.mjs`、`layouts/layout.astro` |
+| 图标 / 主图资产 | `brand/transparent-icon-pack/`、`assets/hero-art/`、`scripts/generate-brand-assets.mjs`、`scripts/generate-hero-art.mjs`、`layouts/layout.astro` |
+| 场景图文 / 图案风格 | `lib/scene-images.ts`、`lib/scene-content.ts`、`lib/art-style.ts`、`hooks/use-scene-content.ts`、`modals/settings/*`、`toolbar/menu/items/art-style.tsx` |
+| 云端设置同步 | `lib/settings-sync.ts`、`components/cloud/cloud-settings-sync.tsx`、`pages/api/settings.ts`、`lib/server/db.ts`（migration v3） |
+| 日志着色/格式 | `lib/server/logging.js`、`lib/server/logging.d.ts`、`tests/logging.test.ts` |
 | 构建 / PWA / 图标摇树插件 | `astro.config.mjs` |
 | 后端与部署 | `server.mjs`、`src/lib/server/*`、`Dockerfile`、`.github/workflows/*` |

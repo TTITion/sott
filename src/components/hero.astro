@@ -4,7 +4,7 @@ import { HeroAmbient } from '@/components/hero/hero-ambient';
 import { HeroIntro } from '@/components/hero/hero-intro';
 import { HeroStage } from '@/components/hero/hero-stage';
 
-import { type Locale, t } from '@/i18n';
+import type { Locale } from '@/i18n';
 
 interface Props {
   locale: Locale;
@@ -21,8 +21,6 @@ const { locale } = Astro.props;
       <HeroIntro client:load locale={locale} />
 
       <HeroActions client:load locale={locale} />
-
-      <p class="tagline mono">{t(locale, 'hero.tagline')}</p>
     </div>
 
     <figure class="art">
@@ -32,77 +30,141 @@ const { locale } = Astro.props;
 </section>
 
 <style>
+  /* Desktop: the artwork is a full-bleed film poster covering the whole hero
+     band edge to edge; the copy column sits on top of it on the left.
+     `.inner` stays unpositioned so the absolutely-placed `.art` anchors to
+     `.hero` rather than the 1180px content column. */
   .hero {
     position: relative;
     isolation: isolate;
-    padding: 18px 0 26px;
-    color: var(--color-foreground);
+    display: flex;
+    align-items: center;
+    min-height: clamp(440px, 42vw, 540px);
+    padding: 48px 0 56px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    color: var(--hero-card-title);
+    background: var(--hero-card-bg);
 
     & .inner {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
-      gap: 36px;
-      align-items: start;
+      display: block;
       width: 90%;
       max-width: 1180px;
       margin: 0 auto;
     }
 
     & .copy {
+      position: relative;
+      z-index: 2;
+      max-width: min(520px, 52%);
       min-width: 0;
-      padding-top: 4px;
-    }
-
-    & .tagline {
-      margin-top: 24px;
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      color: var(--color-foreground-subtler);
-      text-transform: uppercase;
     }
 
     & .art {
-      position: relative;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
       min-width: 0;
       margin: 0;
+
+      /* Left-to-right slate scrim keeps the copy legible; a soft bottom
+         vignette settles the artwork into the band's lower edge. */
+      &::after {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        content: '';
+        background:
+          linear-gradient(
+            90deg,
+            var(--hero-card-scrim) 0%,
+            color-mix(in srgb, var(--hero-card-scrim) 90%, transparent) 28%,
+            color-mix(in srgb, var(--hero-card-scrim) 52%, transparent) 48%,
+            color-mix(in srgb, var(--hero-card-scrim) 12%, transparent) 68%,
+            transparent 82%
+          ),
+          linear-gradient(
+            0deg,
+            color-mix(in srgb, var(--hero-card-scrim) 72%, transparent) 0%,
+            transparent 18%
+          );
+      }
     }
   }
 
+  /* ≤960px: film-poster card — the full artwork spans the card, a deep scrim
+     keeps the copy column legible, and the card stays a night-slate colour in
+     both themes (light theme no longer fades the left half to white). */
   @media (width <= 960px) {
     .hero {
-      padding: 18px 0 20px;
+      display: block;
+      min-height: 0;
+      padding: 14px 0 20px;
+      margin-bottom: 0;
+      overflow: visible;
+      color: var(--color-foreground);
+      background: transparent;
 
       & .inner {
+        position: relative;
+        z-index: 1;
+        display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 26px;
+        row-gap: 14px;
+        width: 90%;
       }
 
+      /* Let the intro and actions become direct grid items beside the art. */
       & .copy {
-        padding-top: 0;
+        display: contents;
       }
 
       & .art {
+        position: relative;
+        inset: auto;
+        z-index: 0;
+        grid-row: 1;
+        grid-column: 1;
+        justify-self: center;
         width: 100%;
-        max-width: 720px;
+        max-width: 760px;
+        height: clamp(250px, 36vw, 340px);
+        overflow: hidden;
+        background: var(--hero-card-bg);
+        border: 1px solid var(--hero-card-border);
+        border-radius: 20px;
+        box-shadow: var(--hero-card-shadow);
+
+        &::after {
+          background:
+            linear-gradient(
+              90deg,
+              var(--hero-card-scrim) 0%,
+              color-mix(in srgb, var(--hero-card-scrim) 86%, transparent) 24%,
+              color-mix(in srgb, var(--hero-card-scrim) 46%, transparent) 46%,
+              color-mix(in srgb, var(--hero-card-scrim) 10%, transparent) 64%,
+              transparent 76%
+            ),
+            linear-gradient(
+              0deg,
+              color-mix(in srgb, var(--hero-card-scrim) 45%, transparent) 0%,
+              transparent 26%
+            );
+        }
       }
     }
   }
 
-  @media (width <= 600px) {
+  @media (width <= 640px) {
     .hero {
-      padding: 16px 0 14px;
+      padding: 10px 0 14px;
 
-      & .inner {
-        width: 90%;
-        gap: 22px;
-      }
-
-      & .tagline {
-        margin-top: 20px;
-        font-size: 10px;
-        letter-spacing: 0.13em;
+      & .art {
+        max-width: none;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        border-radius: 16px;
       }
     }
   }

@@ -5,9 +5,9 @@ import sharp from 'sharp';
 
 const root = process.cwd();
 const packDir = path.join(root, 'brand/transparent-icon-pack');
-const heroSource = path.join(root, 'assets/hero-rainzen-master.webp');
-
-const heroWidths = [960, 1440, 1920];
+// New default hero artwork (manga skin) — also the source for OG/banner.
+// Responsive hero art is exported separately by scripts/generate-hero-art.mjs.
+const heroSource = path.join(root, 'assets/hero-art/manga-default.webp');
 
 await mkdir(path.join(root, 'public/brand'), { recursive: true });
 await mkdir(path.join(root, 'public/images'), { recursive: true });
@@ -25,15 +25,9 @@ const iconCopies = [
   ['favicon-16x16.png', 'public/favicon-16x16.png'],
   ['favicon-32x32.png', 'public/favicon-32x32.png'],
   ['favicon-48x48.png', 'public/favicon-48x48.png'],
-  ['favicon-64x64.png', 'public/favicon-64x64.png'],
-  ['icon-128x128.png', 'public/brand/icon-128.png'],
-  ['icon-192x192.png', 'public/brand/icon-192.png'],
-  ['icon-256x256.png', 'public/brand/icon-256.png'],
   ['icon-512x512.png', 'public/brand/icon-512.png'],
   ['rainzen_logo_dark.svg', 'public/brand/rainzen-logo-dark.svg'],
   ['rainzen_logo_light.svg', 'public/brand/rainzen-logo-light.svg'],
-  ['rainzen_logo_dark_1024.png', 'public/brand/rainzen-logo-dark-1024.png'],
-  ['rainzen_logo_light_1024.png', 'public/brand/rainzen-logo-light-1024.png'],
   ['icon-128x128.png', 'public/assets/pwa/128.png'],
   ['icon-192x192.png', 'public/assets/pwa/192.png'],
   ['icon-256x256.png', 'public/assets/pwa/256.png'],
@@ -65,14 +59,7 @@ await sharp({
   .png({ compressionLevel: 9 })
   .toFile(path.join(root, 'public/apple-touch-icon.png'));
 
-// Hero art master is already 16:9 and text-free (see assets/hero-rainzen-master.webp).
-for (const width of heroWidths) {
-  await sharp(heroSource)
-    .resize({ width, withoutEnlargement: true })
-    .webp({ quality: 80, effort: 6 })
-    .toFile(path.join(root, `public/images/hero-rainzen-${width}.webp`));
-}
-
+// Social preview and banner are cropped from the default hero master (16:9).
 await sharp(heroSource)
   .resize(1200, 630, { fit: 'cover', position: 'centre' })
   .jpeg({ quality: 86, mozjpeg: true })

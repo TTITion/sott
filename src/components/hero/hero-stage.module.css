@@ -1,56 +1,68 @@
 .monitor {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 16 / 10;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  aspect-ratio: auto;
+  border-radius: inherit;
 }
 
 .layer {
-  /* Edgeless artwork: the picture dissolves into the page along every edge
-     (mask compositing = intersection of the horizontal and vertical fades). */
-  --edge-mask:
-    linear-gradient(
-      to right,
-      transparent 0%,
-      rgb(0 0 0 / 18%) 3%,
-      rgb(0 0 0 / 68%) 7%,
-      #000 12%,
-      #000 88%,
-      rgb(0 0 0 / 68%) 93%,
-      rgb(0 0 0 / 18%) 97%,
-      transparent 100%
-    ),
-    linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgb(0 0 0 / 20%) 4%,
-      rgb(0 0 0 / 72%) 9%,
-      #000 15%,
-      #000 88%,
-      rgb(0 0 0 / 70%) 93%,
-      rgb(0 0 0 / 20%) 97%,
-      transparent 100%
-    );
-
+  /* Full-bleed artwork: edge to edge on desktop (no feather mask) and edge to
+     edge inside the ≤960px poster card; the scrim on .art handles legibility. */
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  margin: 0;
-  -webkit-mask-image: var(--edge-mask);
-  -webkit-mask-composite: source-in;
-  mask-image: var(--edge-mask);
-  mask-composite: intersect;
+  background-color: var(--hero-card-bg);
+  background-image: var(--art-manga-1440);
+  background-repeat: no-repeat;
+  /* Bias the crop towards the right-hand subject and the lower-middle so the
+     ripple / focal object stays in frame on ultra-wide desktop heroes. */
+  background-position: 72% 75%;
+  background-size: cover;
+  transition: transform 0.6s ease;
+}
 
-  & img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition:
-      transform 0.6s ease,
-      filter 0.4s ease;
+/* Light theme: lift the artwork's shadows slightly so the deep-slate scrim
+   blends into the picture instead of meeting it on a hard seam. */
+:global(html[data-theme='light']) .layer {
+  filter: brightness(1.06) contrast(0.96);
+}
+
+/* Desktop: preset artworks (both skins) + the custom mix artwork sit in the
+   right 80% of the hero so their subjects read ~20% smaller; the default
+   artwork stays full-bleed. The left 20% is the slate hero base, which the
+   scrim already hides behind the copy column. */
+@media (width > 960px) {
+  .layer[data-art-key='rainy-study'],
+  .layer[data-art-key='city-rain'],
+  .layer[data-art-key='night-train'],
+  .layer[data-art-key='temple-rain'],
+  .layer[data-art-key='creek-camp'],
+  .layer[data-art-key='forest-dawn'],
+  .layer[data-art-key='custom'] {
+    left: 20%;
+    width: 80%;
   }
+}
+
+/* Clay skin: swap the artwork URL through the inline CSS variables, so the
+   first paint (html[data-art-style] is set before <body> parses) already
+   fetches only the chosen skin. */
+:global(html[data-art-style='clay']) .layer {
+  background-image: var(--art-clay-1440);
+}
+
+/* Transient fade-out layer forcing the previous skin during a skin switch. */
+:global(html[data-art-style]) .layer.forceManga {
+  background-image: var(--art-manga-1440);
+}
+
+:global(html[data-art-style]) .layer.forceClay {
+  background-image: var(--art-clay-1440);
 }
 
 .current {
@@ -62,8 +74,15 @@
   z-index: 0;
 }
 
-.monitor:hover .current img {
-  transform: scale(1.025);
+.stylePrevious {
+  z-index: 2;
+  animation: styleOut 520ms ease both;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .monitor:hover .current {
+    transform: scale(1.025);
+  }
 }
 
 @keyframes artIn {
@@ -76,16 +95,41 @@
   }
 }
 
+@keyframes styleOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (width <= 640px) {
+  .layer {
+    background-image: var(--art-manga-960);
+  }
+
+  :global(html[data-art-style='clay']) .layer {
+    background-image: var(--art-clay-960);
+  }
+
+  :global(html[data-art-style]) .layer.forceManga {
+    background-image: var(--art-manga-960);
+  }
+
+  :global(html[data-art-style]) .layer.forceClay {
+    background-image: var(--art-clay-960);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .current {
+  .current,
+  .stylePrevious {
     animation: none;
   }
 
-  .layer img {
+  .layer {
     transition: none;
-  }
-
-  .monitor:hover .current img {
-    transform: none;
   }
 }

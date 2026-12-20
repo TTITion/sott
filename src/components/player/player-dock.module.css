@@ -1,6 +1,6 @@
 .wrapper {
   position: fixed;
-  bottom: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
   left: 50%;
   z-index: var(--z-dock);
   width: min(520px, calc(100% - 28px));
@@ -39,9 +39,9 @@
   height: 38px;
   padding: 0;
   font-size: 19px;
-  color: var(--gold-button-foreground);
+  color: var(--color-inverted-foreground);
   cursor: pointer;
-  background: var(--gold-button-mid);
+  background: var(--color-amber);
   border: none;
   border-radius: 50%;
   transition:
@@ -240,21 +240,51 @@
   }
 }
 
+/* Phones: align the dock with the 90% page frame (324px at 360px wide) and
+   trim height/padding. */
 @media (width <= 640px) {
   .wrapper {
-    bottom: 12px;
-    width: calc(100% - 20px);
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: 90%;
+    max-width: 360px;
   }
 
   .dock {
     gap: 8px;
-    padding: 10px 12px;
-    border-radius: 22px;
+    padding: 7px 10px;
+    border-radius: 20px;
+  }
+
+  .left {
+    gap: 9px;
   }
 
   .play {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .title {
+    font-size: 12.5px;
+  }
+
+  .sub {
+    margin-top: 0;
+    font-size: 10.5px;
+  }
+
+  .right {
+    gap: 8px;
+  }
+
+  .timer {
+    font-size: 11px;
+  }
+
+  .mute {
+    width: 24px;
+    height: 24px;
   }
 
   .volume {

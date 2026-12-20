@@ -25,8 +25,10 @@ html {
   /* Inherited by every control: touch taps must not flash the translucent
      "selected" tap-highlight box on mobile Chrome/Safari. */
   -webkit-tap-highlight-color: transparent;
+  /* Dark/light canvas behind the status bar & overscroll bounce. */
+  background-color: var(--color-background);
   scroll-behavior: smooth;
-  scroll-padding-top: 84px;
+  scroll-padding-top: calc(84px + env(safe-area-inset-top));
   scrollbar-gutter: stable;
 }
 
@@ -75,7 +77,7 @@ body {
 
 @media (width <= 640px) {
   body {
-    padding-bottom: 96px;
+    padding-bottom: 84px;
   }
 }
 

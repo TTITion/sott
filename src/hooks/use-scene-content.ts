@@ -2,23 +2,32 @@ import { useMemo } from 'react';
 
 import { useT } from '@/contexts/locale';
 import { useMixIdentity } from '@/hooks/use-mix-identity';
-import { resolveSceneCopy } from '@/lib/scene-content';
-import { resolveSceneImage, type SceneImage } from '@/lib/scene-images';
+import { resolveHeroScene } from '@/lib/scene-content';
+import type { SceneImage } from '@/lib/scene-images';
+import { useSoundStore } from '@/stores/sound';
 
-/** Artwork for the active mix (preset → classic scene → default veranda). */
+/** Artwork for the active mix (shared with the ambient wash). */
 export function useSceneImage(): SceneImage {
-  const { presetId, sceneId } = useMixIdentity();
+  const identity = useMixIdentity();
+  const chosenPreset = useSoundStore(state => state.chosenPreset);
 
   return useMemo(
-    () => resolveSceneImage(presetId, sceneId),
-    [presetId, sceneId],
+    () =>
+      resolveHeroScene({
+        chosenPreset,
+        kind: identity.kind,
+        presetId: identity.presetId,
+        sceneId: identity.sceneId,
+      }).image,
+    [chosenPreset, identity.kind, identity.presetId, identity.sceneId],
   );
 }
 
 export interface SceneContentView {
   /** Resolved, already translated copy for the active mix. */
   copy: {
-    description: string;
+    /** `null` when the active variant shows a title only. */
+    description: string | null;
     imageAlt: string;
     titleLine1: string;
     titleLine2: string;
@@ -26,36 +35,42 @@ export interface SceneContentView {
   /** Changes only when the visible copy changes, so fallbacks don't re-animate. */
   contentKey: string;
   image: SceneImage;
-  /** Identity of the active mix: preset id, scene id, or 'custom' / 'empty'. */
+  /** Identity of the active mix: preset id, scene id, variant or custom. */
   sceneKey: string;
 }
 
 /**
  * Single source of truth linking the active mix to its hero artwork and text.
  * Registry data lives in `lib/scene-images.ts` (art) and `lib/scene-content.ts`
- * (copy); everything falls back to the default RainZen veranda scene.
+ * (copy).
  */
 export function useSceneContent(): SceneContentView {
   const { t } = useT();
-  const { presetId, sceneId, kind } = useMixIdentity();
-  const image = useMemo(
-    () => resolveSceneImage(presetId, sceneId),
-    [presetId, sceneId],
-  );
-  const copyKeys = useMemo(
-    () => resolveSceneCopy(presetId, sceneId),
-    [presetId, sceneId],
+  const identity = useMixIdentity();
+  const chosenPreset = useSoundStore(state => state.chosenPreset);
+
+  const scene = useMemo(
+    () =>
+      resolveHeroScene({
+        chosenPreset,
+        kind: identity.kind,
+        presetId: identity.presetId,
+        sceneId: identity.sceneId,
+      }),
+    [chosenPreset, identity.kind, identity.presetId, identity.sceneId],
   );
 
-  const titleLine1 = t(copyKeys.titleLine1Key);
-  const titleLine2 = t(copyKeys.titleLine2Key);
-  const description = t(copyKeys.descriptionKey);
-  const imageAlt = t(copyKeys.imageAltKey);
+  const titleLine1 = t(scene.copy.titleLine1Key);
+  const titleLine2 = t(scene.copy.titleLine2Key);
+  const description = scene.copy.descriptionKey
+    ? t(scene.copy.descriptionKey)
+    : null;
+  const imageAlt = t(scene.copy.imageAltKey);
 
   return {
-    contentKey: `${titleLine1}\u0000${titleLine2}\u0000${description}`,
+    contentKey: `${titleLine1}\u0000${titleLine2}\u0000${description ?? ''}`,
     copy: { description, imageAlt, titleLine1, titleLine2 },
-    image,
-    sceneKey: presetId ?? sceneId ?? kind,
+    image: scene.image,
+    sceneKey: scene.variantKey === 'default' ? 'default' : scene.variantKey,
   };
 }

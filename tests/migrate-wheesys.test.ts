@@ -115,12 +115,13 @@ describe('migrate-wheesys-db.mjs', () => {
     saveToolLayout(1, ['radio', 'breathing']);
     expect(getToolLayout(1)).toEqual(['radio', 'breathing']);
     expect(readColumns(target, 'tool_layouts')).toContain('layout');
-    expect(readUserVersion(target)).toBe(2);
+    expect(readColumns(target, 'user_settings')).toContain('settings');
+    expect(readUserVersion(target)).toBe(3);
     closeDb();
     delete process.env.RAINZEN_DB_PATH;
   });
 
-  it('does not downgrade an existing v2 database when re-run', () => {
+  it('does not downgrade an existing upgraded database when re-run', () => {
     const dir = makeTempDir();
     const source = path.join(dir, 'legacy.db');
     const target = path.join(dir, 'rainzen.db');
@@ -130,14 +131,14 @@ describe('migrate-wheesys-db.mjs', () => {
     process.env.RAINZEN_DB_PATH = target;
     resetDbForTests();
     saveToolLayout(1, ['notepad']);
-    expect(readUserVersion(target)).toBe(2);
+    expect(readUserVersion(target)).toBe(3);
     closeDb();
     delete process.env.RAINZEN_DB_PATH;
 
     // Idempotent re-run against a database already upgraded by the app.
     runMigration(source, target);
 
-    expect(readUserVersion(target)).toBe(2);
+    expect(readUserVersion(target)).toBe(3);
     expect(readColumns(target, 'tool_layouts')).toContain('layout');
     process.env.RAINZEN_DB_PATH = target;
     resetDbForTests();

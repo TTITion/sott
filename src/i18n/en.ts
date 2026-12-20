@@ -28,13 +28,55 @@ export const en = {
     titleLine1: 'Clouds drift, rain falls,',
     titleLine2: 'stillness settles in.',
     description:
-      'Natural rain sounds for sleep and meditation — a bamboo veranda, a warm cup of tea, and the gentle rhythm of a rainy night.',
+      'Ripples drift around a floating leaf while distant lights blur in the rain — breathe slowly.',
     cta: 'Start listening',
     ctaPlaying: 'Listening',
     pauseAria: 'Pause listening',
-    tagline: 'Natural Rain Sounds for Deep Sleep',
     imageAlt:
-      'A wooden veranda overlooking a rainy bamboo garden, with a sleeping cat, a warm cup of tea, a stone lantern, a water basin and a crescent moon.',
+      'A raindrop falls into a dark pond, sending blue ripples around a floating leaf, with warm blurred lights reflected in the distance.',
+    custom: {
+      titleLine1: 'Mix Your Way',
+      titleLine2: 'Listen at Ease',
+      imageAlt:
+        'A wooden veranda overlooking a rainy bamboo garden, with a sleeping cat, a warm cup of tea, a stone lantern and a water basin.',
+    },
+    scenes: {
+      rainyStudy: {
+        titleLine1: 'Rainy Study',
+        titleLine2: 'Warm Lamplight',
+        imageAlt:
+          'A desk lamp glowing warmly over an open book on a rainy night.',
+      },
+      cityRain: {
+        titleLine1: 'City Rain',
+        titleLine2: 'Umbrellas & Neon',
+        imageAlt:
+          'A figure with an umbrella walking past neon reflections on a rain-slicked city street.',
+      },
+      nightTrain: {
+        titleLine1: 'Night Train',
+        titleLine2: 'Rain on Glass',
+        imageAlt:
+          'A night train with warmly lit windows rolling along tracks in the rain.',
+      },
+      templeRain: {
+        titleLine1: 'Temple Rain',
+        titleLine2: 'Bells & Bamboo',
+        imageAlt:
+          'A rain-soaked temple eave with a hanging wind chime and a bronze bowl.',
+      },
+      creekCamp: {
+        titleLine1: 'Creek Camp',
+        titleLine2: 'Fire & Crickets',
+        imageAlt: 'A campfire glowing beside a forest creek at night.',
+      },
+      forestDawn: {
+        titleLine1: 'Forest Dawn',
+        titleLine2: 'Mist & Birdsong',
+        imageAlt:
+          'Morning mist over a forest stream with sunlight filtering through the trees.',
+      },
+    },
   },
   scenes: {
     title: 'Quick scenes',
@@ -202,17 +244,16 @@ export const en = {
   tools: {
     title: 'Calm Tools',
     subtitle:
-      'Timers, notes, breathing and sound generators — drag any card to reorder, add or remove cards freely, synced to the cloud when signed in',
-    count: '{count} cards',
+      'Timers, notes, breathing and sound generators — long-press a card title to reorder, add or remove cards freely, synced to the cloud when signed in',
     manage: 'Manage cards',
     manageHint:
-      'Tap to toggle a card; drag the grip beside the card title to reorder.',
+      'Tap to toggle a card; long-press a card title to reorder (mouse: press and drag).',
     reset: 'Reset to default',
+    resetDone: 'Default card layout restored',
     emptyTitle: 'No cards yet',
     emptyDesc:
       'Open “Manage cards” to pick the tools you need, or restore the default nine.',
-    dragAria: 'Drag {name} card to reorder',
-    gripTitle: 'Hold and drag the handle to reorder',
+    dragTitle: 'Press and hold the title to reorder (long-press on touch)',
     remove: 'Remove card',
     removeAria: 'Remove {name} card',
     descs: {
@@ -234,6 +275,7 @@ export const en = {
     subtitle:
       'Browse every sound by category — tap an entry to add or remove it from the current mix',
     all: 'All',
+    selectedCount: '{count} selected',
     searchPlaceholder: 'Search {count} natural sounds...',
     searchAria: 'Search sounds',
     empty: 'No matching sounds found',
@@ -363,6 +405,8 @@ export const en = {
     themeLight: 'Light theme',
     themeDark: 'Dark theme',
     menuAria: 'Menu',
+    artStyleManga: 'Art style · Manga',
+    artStyleClay: 'Art style · 3D clay',
   },
   search: {
     title: 'Search sounds',
@@ -475,11 +519,17 @@ export const en = {
   },
   settings: {
     title: 'Settings',
-    description: 'Adjust sound and alarm volume.',
+    description:
+      'Adjust sound levels, alarm volume and the hero artwork style. Signed-in settings sync to your account.',
     soundVolume: 'Sound volume',
     soundVolumeDescription: 'Controls the overall level of your sound mix.',
     alarmVolume: 'Alarm volume',
     alarmVolumeDescription: 'Controls timer and countdown alerts.',
+    artStyle: 'Art style',
+    artStyleDescription:
+      'Switches the hero artwork and ambient glow; stored on this device when signed out.',
+    artStyleManga: 'Manga illustration',
+    artStyleClay: '3D clay diorama',
   },
   presets: {
     title: 'Your mixes',

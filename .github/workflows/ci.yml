@@ -52,13 +52,13 @@ jobs:
 
       - name: Check readable logs (pretty default)
         run: |
-          grep -q 'INFO   server.start ' server.log
+          grep -q '\[SERVER  \] INFO *listening on' server.log
           grep -q 'timezone Asia/Shanghai' server.log
-          grep -Eq 'http\.request +GET / ' server.log
-          grep -Eq 'auth\.register\.success +ip=' server.log
-          grep -Eq 'auth\.register\.failure +ip=' server.log
-          grep -Eq 'auth\.login\.success +ip=' server.log
-          grep -Eq 'auth\.login\.failure +ip=' server.log
+          grep -Eq '\[HTTP    \] INFO +GET / ' server.log
+          grep -Eq '\[AUTH    \] INFO +auth\.register\.success · ip=' server.log
+          grep -Eq '\[AUTH    \] WARN +auth\.register\.failure · ip=' server.log
+          grep -Eq '\[AUTH    \] INFO +auth\.login\.success · ip=' server.log
+          grep -Eq '\[AUTH    \] WARN +auth\.login\.failure · ip=' server.log
           if grep -q '/api/health' server.log; then
             echo "health check should be debug-only at default log level"
             exit 1

@@ -10,6 +10,7 @@ import {
   AboutItem,
   SettingsItem,
   ThemeItem,
+  ArtStyleItem,
   LanguageItem,
   PresetsItem,
   ShortcutsItem,
@@ -148,6 +149,7 @@ export function Menu() {
                   >
                     <LanguageItem />
                     <ThemeItem />
+                    <ArtStyleItem />
 
                     <Divider />
                     <PresetsItem open={() => open('presets')} />

@@ -366,6 +366,7 @@ function MixerPanelInner() {
             aria-label={t('mixer.clearAria')}
             className={styles.clearBtn}
             data-clear-button="true"
+            disabled={isEmpty}
             type="button"
             onClick={clearAll}
           >
@@ -522,7 +523,7 @@ function MixerPanelInner() {
               <>
                 <button
                   aria-label={t('mixer.savePreset')}
-                  className={styles.restoreBtn}
+                  className={cn(styles.restoreBtn, styles.restoreSave)}
                   data-save-preset="mix-info"
                   title={t('mixer.savePreset')}
                   type="button"
@@ -532,7 +533,7 @@ function MixerPanelInner() {
                   {t('mixer.savePreset')}
                 </button>
                 <button
-                  className={styles.restoreBtn}
+                  className={cn(styles.restoreBtn, styles.restoreScene)}
                   data-restore-scene="true"
                   type="button"
                   onClick={() => loadScene(baseScene)}

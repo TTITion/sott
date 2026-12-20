@@ -133,15 +133,9 @@
 }
 
 .primaryButton {
-  color: var(--gold-button-foreground);
+  color: var(--color-inverted-foreground);
   background-color: var(--color-amber);
-  background-image: linear-gradient(
-    180deg,
-    var(--gold-button-top) 0%,
-    var(--gold-button-mid) 52%,
-    var(--gold-button-bottom) 100%
-  );
-  border: 1px solid var(--gold-button-border);
+  border: 1px solid transparent;
 
   &:hover:not(:disabled) {
     background-color: var(--color-inverted-background-hover);
@@ -164,13 +158,14 @@
   min-height: 32px;
   padding: 0 10px;
   font-size: var(--font-xsm);
-  color: var(--color-foreground-subtle);
-  background-color: transparent;
-  border: 1px dashed var(--color-border-strong);
+  color: var(--color-amber);
+  background-color: var(--color-amber-soft);
+  border: 1px dashed var(--color-amber-border);
 
   &:hover:not(:disabled) {
-    color: var(--color-foreground);
-    background-color: var(--color-surface-hover);
+    color: var(--color-inverted-foreground);
+    background-color: var(--color-amber);
+    border-color: var(--color-amber);
   }
 }
 

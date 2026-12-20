@@ -1,56 +1,95 @@
-import type { ClassicSceneId, PresetId } from '@/lib/scenes';
+import type { PresetId } from '@/lib/scenes';
+
+/** Two artwork skins: Japanese manga illustration (default) and 3D clay diorama. */
+export type ArtStyle = 'manga' | 'clay';
+
+export const ART_STYLES: ReadonlyArray<ArtStyle> = ['manga', 'clay'];
+export const DEFAULT_ART_STYLE: ArtStyle = 'manga';
+
+export const ART_STYLE_STORAGE_KEY = 'rainzen-art-style';
+export const ART_STYLE_EVENT = 'artstylechange';
+
+export type HeroArtKey =
+  | 'default'
+  | 'custom'
+  | 'rainy-study'
+  | 'city-rain'
+  | 'night-train'
+  | 'temple-rain'
+  | 'creek-camp'
+  | 'forest-dawn';
 
 export interface SceneImage {
+  /** Per-skin responsive URLs (960w / 1440w WebP). */
+  art: Record<ArtStyle, { large: string; small: string }>;
   height: number;
-  /** Responsive candidates, widest last. */
-  sizes?: string;
+  key: HeroArtKey;
+  /** Default-skin 1440w URL (used as a fallback / metadata image). */
   src: string;
-  srcSet: string;
   width: number;
 }
 
-const CANDIDATE_WIDTHS = [960, 1440, 1920] as const;
+export const SCENE_IMAGE_WIDTH = 1440;
+export const SCENE_IMAGE_HEIGHT = 810;
 
 /**
- * Builds the standard responsive entry for `/images/<name>-{960,1440,1920}.webp`
- * (16:9, 1536x864 intrinsic ratio used by the hero stage).
+ * Builds the artwork entry for `/images/hero/<skin>/<key>-{960,1440}.webp`
+ * (16:9, exported from `assets/hero-art/` by `pnpm hero:art`).
  */
-export function responsiveSceneImage(base: string): SceneImage {
+export function sceneImage(key: HeroArtKey): SceneImage {
+  const url = (style: ArtStyle, width: 960 | 1440) =>
+    `/images/hero/${style}/${key}-${width}.webp`;
+
   return {
-    height: 864,
-    src: `${base}-1440.webp`,
-    srcSet: CANDIDATE_WIDTHS.map(
-      width => `${base}-${width}.webp ${width}w`,
-    ).join(', '),
-    width: 1536,
+    art: {
+      clay: { large: url('clay', 1440), small: url('clay', 960) },
+      manga: { large: url('manga', 1440), small: url('manga', 960) },
+    },
+    height: SCENE_IMAGE_HEIGHT,
+    key,
+    src: url(DEFAULT_ART_STYLE, 1440),
+    width: SCENE_IMAGE_WIDTH,
   };
 }
 
-export const DEFAULT_SCENE_IMAGE: SceneImage = responsiveSceneImage(
-  '/images/hero-rainzen',
-);
+/** Shown for the empty mix, classic scenes and the untouched default preset. */
+export const DEFAULT_SCENE_IMAGE: SceneImage = sceneImage('default');
 
-/**
- * Artwork shown in the hero stage, keyed by preset / classic scene id.
- *
- * To add scene-specific art later: drop `<name>-960.webp`,
- * `<name>-1440.webp` and `<name>-1920.webp` into `public/images/`, then
- * register it here, e.g.
- *
- *   rainy_study: responsiveSceneImage('/images/rainy-study'),
- *
- * Unregistered scenes (and custom mixes) fall back to the default veranda art.
- */
-export const PRESET_IMAGES: Partial<Record<PresetId, SceneImage>> = {};
+/** Shown for custom mixes and user-saved schemes. */
+export const CUSTOM_SCENE_IMAGE: SceneImage = sceneImage('custom');
 
-export const SCENE_IMAGES: Partial<Record<ClassicSceneId, SceneImage>> = {};
+/** Artwork for each of the six quick-scene presets. */
+export const PRESET_IMAGES: Record<PresetId, SceneImage> = {
+  city_rain: sceneImage('city-rain'),
+  creek_camp: sceneImage('creek-camp'),
+  forest_dawn: sceneImage('forest-dawn'),
+  night_train: sceneImage('night-train'),
+  rainy_study: sceneImage('rainy-study'),
+  temple_rain: sceneImage('temple-rain'),
+};
 
-/** Picks the artwork for the current mix: preset art, then scene art, then default. */
+/** Picks the artwork for the active scene / mix state (see resolveHeroScene). */
 export function resolveSceneImage(
+  kind: 'custom' | 'default' | 'empty' | 'preset' | 'saved' | 'scene',
   presetId: PresetId | null,
-  sceneId: ClassicSceneId | null,
+  chosenPreset: PresetId | null,
 ): SceneImage {
-  if (presetId && PRESET_IMAGES[presetId]) return PRESET_IMAGES[presetId];
-  if (sceneId && SCENE_IMAGES[sceneId]) return SCENE_IMAGES[sceneId];
+  if (kind === 'preset' && presetId) {
+    if (presetId === 'rainy_study' && chosenPreset !== 'rainy_study') {
+      return DEFAULT_SCENE_IMAGE;
+    }
+    return PRESET_IMAGES[presetId];
+  }
+  if (kind === 'custom' || kind === 'saved') return CUSTOM_SCENE_IMAGE;
   return DEFAULT_SCENE_IMAGE;
+}
+
+/** Maps a preset to the CSS variable names carrying its artwork URLs. */
+export function sceneArtStyleVars(image: SceneImage): Record<string, string> {
+  return {
+    '--art-clay-1440': `url("${image.art.clay.large}")`,
+    '--art-clay-960': `url("${image.art.clay.small}")`,
+    '--art-manga-1440': `url("${image.art.manga.large}")`,
+    '--art-manga-960': `url("${image.art.manga.small}")`,
+  };
 }

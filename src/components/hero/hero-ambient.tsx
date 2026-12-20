@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 
 import { cn } from '@/helpers/styles';
 import { useSceneImage } from '@/hooks/use-scene-content';
-import type { SceneImage } from '@/lib/scene-images';
+import { type SceneImage, sceneArtStyleVars } from '@/lib/scene-images';
 
 import styles from './hero-ambient.module.css';
 
@@ -15,7 +15,8 @@ interface AmbientFrame {
 
 /**
  * Artwork-coloured wash bleeding leftwards from the hero image. Shares the
- * active scene's artwork so the tint cross-fades together with the stage.
+ * active scene's artwork so the tint cross-fades together with the stage; the
+ * skin is selected by CSS through the same `--art-*` variables.
  */
 export function HeroAmbient() {
   const image = useSceneImage();
@@ -26,7 +27,7 @@ export function HeroAmbient() {
 
   useEffect(() => {
     setFrame(prev =>
-      prev.current.src === image.src
+      prev.current.key === image.key
         ? prev
         : { current: image, previous: prev.current },
     );
@@ -47,18 +48,18 @@ export function HeroAmbient() {
       {frame.previous && (
         <div
           className={cn(styles.layer, styles.previous)}
-          key={frame.previous.src}
+          key={`${frame.previous.key}-prev`}
         >
           <div
             className={styles.image}
-            style={{ backgroundImage: `url("${frame.previous.src}")` }}
+            style={sceneArtStyleVars(frame.previous) as CSSProperties}
           />
         </div>
       )}
-      <div className={cn(styles.layer, styles.current)} key={frame.current.src}>
+      <div className={cn(styles.layer, styles.current)} key={frame.current.key}>
         <div
           className={styles.image}
-          style={{ backgroundImage: `url("${frame.current.src}")` }}
+          style={sceneArtStyleVars(frame.current) as CSSProperties}
         />
       </div>
     </div>

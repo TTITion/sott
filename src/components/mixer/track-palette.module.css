@@ -186,8 +186,9 @@
 .chipActive,
 .chipActive:hover {
   color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent-border);
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  box-shadow: 0 0 0 1px var(--selected-border);
 }
 
 .list {
@@ -229,8 +230,9 @@
 
 .itemActive,
 .itemActive:hover {
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent-border);
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  box-shadow: var(--selected-ring);
 }
 
 .itemIcon {

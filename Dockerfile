@@ -44,6 +44,8 @@ ENV PORT=8080
 ENV TZ=Asia/Shanghai
 ENV LOG_LEVEL=info
 ENV LOG_FORMAT=pretty
+# Force ANSI colour on stdout even when not a TTY (docker logs).
+ENV LOG_COLOR=always
 ENV LOG_DIR=/app/logs
 ENV LOG_MAX_SIZE=10m
 ENV LOG_MAX_TOTAL_SIZE=50m
@@ -56,7 +58,7 @@ RUN apk add --no-cache tzdata \
 
 COPY --from=prod-deps --chown=rainzen:nodejs /app/node_modules ./node_modules
 COPY --from=build --chown=rainzen:nodejs /app/dist ./dist
-COPY --from=build --chown=rainzen:nodejs /app/scripts ./scripts
+COPY --from=build --chown=rainzen:nodejs /app/scripts/backup-db.mjs /app/scripts/migrate-wheesys-db.mjs /app/scripts/reset-password.mjs ./scripts/
 COPY --from=build --chown=rainzen:nodejs /app/server.mjs ./server.mjs
 COPY --from=build --chown=rainzen:nodejs /app/src/data/sound-ids.ts ./src/data/sound-ids.ts
 COPY --from=build --chown=rainzen:nodejs /app/src/lib/server/logging.js ./src/lib/server/logging.js

@@ -16,7 +16,7 @@ RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built a
 
 ## Visual identity
 
-The RainZen visual system follows the brand guidelines in `brand/rainzen-brand-guidelines.pdf`:
+The RainZen visual system uses the following brand palette:
 
 | Token | HEX | Role |
 |---|---|---|
@@ -26,7 +26,7 @@ The RainZen visual system follows the brand guidelines in `brand/rainzen-brand-g
 | Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
 | Moon White | `#FFF5E6` | Primary text and light edges |
 
-Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes, while the topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon, and generates the hero WebP variants, OG image and banner from the text-free `assets/hero-rainzen-master.webp`.
+Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes, while the topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon, and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`.
 
 ## Features
 
@@ -77,28 +77,28 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.1`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.2`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.3.1**:
+Releases are driven by version tags. The current version is **0.3.2**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.3.1
+docker pull ghcr.io/ttition/rainzen:0.3.2
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
   -v rainzen-logs:/app/logs \
-  ghcr.io/ttition/rainzen:0.3.1
+  ghcr.io/ttition/rainzen:0.3.2
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.1` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.2` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.3.1 -m "RainZen 0.3.1"
-git push origin v0.3.1
+git tag -a v0.3.2 -m "RainZen 0.3.2"
+git push origin v0.3.2
 ```
 
 ### Build from source with Docker Compose
@@ -118,7 +118,7 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.1` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.2` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
 | Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `rainzen.log` and rotated archives `rainzen-<UTC timestamp>.log`; the example compose file mounts the `rainzen-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |
@@ -140,7 +140,8 @@ curl http://localhost:8080/api/health
 | `SITE_URL` | unset in image; example compose: `http://localhost:8080` | Public URL used at runtime: when it starts with `https://` it enables `Secure` cookies and HSTS, and it is the expected origin for same-origin checks (preferred over forwarded headers). Set it to your public `https://` URL when serving through an HTTPS reverse proxy. It does not rewrite prerendered canonical/OG URLs (see the build argument above). |
 | `TZ` | `Asia/Shanghai` | IANA timezone for container time and all log timestamps, such as `UTC`, `Europe/Berlin` or `America/New_York`. Invalid values fall back to `Asia/Shanghai` with a `server.timezone.invalid` warning. Set it in `.env` (`TZ=Europe/Berlin`) or as `TZ` under `environment` in Compose. |
 | `LOG_LEVEL` | `info` | Minimum log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors go to stderr on the terminal. |
-| `LOG_FORMAT` | `pretty` | Log format: `pretty` writes human-readable single lines (time, level, event, `key=value` fields, colored when stdout is a terminal); `json` writes one JSON object per line for log collectors. |
+| `LOG_FORMAT` | `pretty` | Log format: `pretty` writes human-readable single lines (`time [TAG] LEVEL message`, colored when stdout is a terminal or `LOG_COLOR=always`); `json` writes one JSON object per line for log collectors. |
+| `LOG_COLOR` | `always` in Docker/compose; `auto` otherwise | ANSI colors for `pretty`: `auto` (only TTYs without `NO_COLOR`), `always` (also when piped, so `docker logs -f` renders colors) or `never`. Files written to `LOG_DIR` never contain ANSI codes. |
 | `LOG_DIR` | `/app/logs` in the image and compose; unset = no files | Directory for rotated log files. Compose mounts the `rainzen-logs` volume at `/app/logs`; leave empty to log to stdout/stderr only. If the directory is not writable the server falls back to stdout/stderr only. |
 | `LOG_MAX_SIZE` | `10m` | Per-file rotation size: once the next line would push `rainzen.log` past this size it is renamed to `rainzen-<UTC timestamp>.log` and a fresh file is started. Accepts byte counts or `512k`, `10m`, `1g` (1k = 1024 bytes). |
 | `LOG_MAX_TOTAL_SIZE` | `50m` | Total size cap for every log file in `LOG_DIR` (active file plus rotated archives); the oldest archives are deleted first. Values below `LOG_MAX_SIZE` are treated as `LOG_MAX_SIZE`. |
@@ -175,14 +176,14 @@ docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rain
 Example lines:
 
 ```text
-2026-12-17 11:32:30.123  INFO   server.start          listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/rainzen.log
-2026-12-17 11:32:35.456  INFO   http.request          GET /zh 200 · 5ms · 203.0.113.10 · Mozilla/5.0 (X11; Linux x86_64) ...
-2026-12-17 11:32:40.789  INFO   auth.login.success    ip=203.0.113.10 userId=1 username=alice
-2026-12-17 11:32:44.012  WARN   auth.login.failure    ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice
-2026-12-17 11:32:49.345  ERROR  api.error             error="Error: boom"
+2026-12-20 09:52:47.120 [SERVER  ] INFO   listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/rainzen.log
+2026-12-20 09:52:49.398 [HTTP    ] INFO   GET /zh 200 · 4ms · 203.0.113.10 · Chrome 159 / Windows
+2026-12-20 09:52:52.789 [AUTH    ] INFO   auth.login.success · ip=203.0.113.10 userId=1 username=alice
+2026-12-20 09:52:54.012 [AUTH    ] WARN   auth.login.failure · ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice
+2026-12-20 09:52:59.345 [API     ] ERROR  api.error · error="Error: boom"
 ```
 
-- Each line reads `date time  LEVEL  event  message`: access logs show `METHOD path status · duration · client IP · User-Agent` (2xx/3xx green, 4xx yellow, 5xx red, only when writing to a terminal without `NO_COLOR`), everything else is space-separated `key=value` pairs (values containing spaces are quoted). The log file gets the same lines without ANSI color codes.
+- Each line reads `date time [TAG] LEVEL message`: `[TAG]` is the event category (`[HTTP    ]`, `[SERVER  ]`, `[AUTH    ]`, `[MIX     ]`, `[TOOLS   ]`, `[SETTINGS]`, `[API     ]`); levels are `INFO`, `WARN`, `ERROR` or `DEBUG` (warnings/errors go to stderr). Access logs show `METHOD path status · duration · client IP · browser major / OS` — the User-Agent is condensed for console readability (e.g. `Edge 159 / Android`, `curl 8`) while `LOG_FORMAT=json` and the JSON fields keep the raw value. Other events are `event · key=value` pairs (values containing spaces are quoted). Colors (green 2xx/3xx, yellow 4xx/WARN, red 5xx/ERROR, colored tags) are enabled on TTYs, or always with `LOG_COLOR=always` (the Docker image default, so `docker logs -f` stays colored); the log file always gets the same lines without ANSI codes.
 - **Rotation and size limits**: the active file in `LOG_DIR` is `rainzen.log`; when the next line would push it past `LOG_MAX_SIZE` (default `10m`, rotation size) it is renamed to `rainzen-<UTC timestamp>.log` and a fresh `rainzen.log` is opened. The active file plus all archives never exceed `LOG_MAX_TOTAL_SIZE` (default `50m`, total size cap); the oldest archives are deleted first. Both can be set in `.env` or compose `environment` (for example `LOG_MAX_SIZE=5m`, `LOG_MAX_TOTAL_SIZE=30m`) and accept `512k`, `10m`, `1g` or plain byte counts (1k = 1024 bytes). A `LOG_MAX_TOTAL_SIZE` below `LOG_MAX_SIZE` is treated as `LOG_MAX_SIZE` (active file only).
 - **JSON mode**: set `LOG_FORMAT=json` for log collectors; stdout/stderr and the log file switch to one JSON object per line (fields as listed in the table below), for example:
   ```json
@@ -288,7 +289,8 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 | `pnpm test` | Vitest unit tests (mix format, migrations, validation, database, rate limiting, HTTP security, i18n parity). |
 | `pnpm check` | Biome lint/format check. |
 | `pnpm smoke:api` | End-to-end API smoke test against `SMOKE_BASE_URL` (default `http://127.0.0.1:8080`). |
-| `pnpm brand:assets` | Sync the transparent icon pack (`brand/transparent-icon-pack/`) into `public/`, build the Apple Touch icon, and regenerate responsive hero WebP images, OG image and banner from `assets/hero-rainzen-master.webp`. |
+| `pnpm brand:assets` | Sync the transparent icon pack (`brand/transparent-icon-pack/`) into `public/`, build the Apple Touch icon, and regenerate the OG image and README banner from `assets/hero-art/manga-default.webp`. |
+| `pnpm hero:art` | Export the 16:9 hero masters (`assets/hero-art/`) into responsive WebP files under `public/images/hero/<skin>/`. |
 
 Run the API smoke test against a running instance:
 
@@ -298,7 +300,7 @@ SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 
 ## Project structure
 
-- `brand/` — RainZen source icon, hero illustration and brand visual guidelines PDF.
+- `brand/` — RainZen source icon pack (`brand/transparent-icon-pack/`).
 - `src/i18n/` — typed English and Simplified Chinese dictionaries (`en.ts`, `zh-CN.ts`).
 - `src/lib/mix.ts`, `src/lib/preset-migration.ts` — unified mix snapshot, share-link compatibility, legacy preset migration.
 - `src/lib/server/` — SQLite schema/queries, sessions, password hashing, rate limiting, HTTP helpers.
@@ -309,7 +311,7 @@ SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 
 ## Credits and license
 
-RainZen (听雨) is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) (MIT, Copyright (c) 2023 MAZE), with Chinese translations and the cloud-mix concept informed by [wheesys/moodist](https://github.com/wheesys/moodist). The RainZen brand name, icon, hero illustration and brand guidelines were provided by the project owner. See [NOTICE.md](NOTICE.md).
+RainZen (听雨) is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) (MIT, Copyright (c) 2023 MAZE), with Chinese translations and the cloud-mix concept informed by [wheesys/moodist](https://github.com/wheesys/moodist). The RainZen brand name, icon and hero illustrations were provided by the project owner. See [NOTICE.md](NOTICE.md).
 
 Code is licensed under the **MIT License** — see [LICENSE](LICENSE).
 

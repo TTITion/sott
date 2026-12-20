@@ -29,3 +29,12 @@
 /playwright-report
 /test-results
 /coverage
+
+# Dev-only assets and docs (not needed by `astro build`)
+/brand
+/assets
+/docs
+/.husky
+/.vscode
+/audit
+/worklogs

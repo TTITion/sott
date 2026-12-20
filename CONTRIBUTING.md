@@ -32,8 +32,8 @@ SMOKE_BASE_URL=http://127.0.0.1:4321 pnpm smoke:api
 
 ## Visual identity
 
-- Follow the RainZen brand palette defined in `src/styles/variables/color.css` (`#0A1220`, `#16243A`, `#407D8C`, `#EAA63F`, `#FFF5E6`) and the guidelines in `brand/rainzen-brand-guidelines.pdf`.
-- Brand source images live in `brand/`. After changing them, run `pnpm brand:assets` to regenerate icons, PWA assets, hero WebP images, the OG image and the README banner.
+- Follow the RainZen brand palette defined in `src/styles/variables/color.css` (`#0A1220`, `#16243A`, `#407D8C`, `#EAA63F`, `#FFF5E6`).
+- Brand source images live in `brand/transparent-icon-pack/` (icons/LOGOS) and `assets/hero-art/` (hero masters). After changing them, run `pnpm brand:assets` (icons, PWA assets, OG image, README banner) and `pnpm hero:art` (responsive hero WebP exports).
 - Default to the night theme; check new UI in both dark and light themes, on desktop and mobile.
 
 ## Mix format compatibility

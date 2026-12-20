@@ -344,6 +344,66 @@ check(
   'deleted mix no longer appears in the list',
 );
 
+// --- Synced settings ------------------------------------------------------
+const settingsAnon = await request('/api/settings');
+check(
+  settingsAnon.response.status === 401,
+  'GET /api/settings requires a session',
+);
+
+const settingsEmpty = await request('/api/settings', { cookie: aliceCookie });
+check(
+  settingsEmpty.response.status === 200 &&
+    settingsEmpty.data?.settings === null,
+  'new accounts have no synced settings yet',
+);
+
+const settingsPut = await request('/api/settings', {
+  body: {
+    settings: {
+      alarmVolume: 0.6,
+      artStyle: 'clay',
+      globalVolume: 0.8,
+      language: 'en',
+      theme: 'light',
+    },
+  },
+  cookie: aliceCookie,
+  method: 'PUT',
+});
+check(
+  settingsPut.response.status === 200 &&
+    settingsPut.data?.settings?.artStyle === 'clay' &&
+    settingsPut.data.settings.theme === 'light' &&
+    settingsPut.data.settings.language === 'en',
+  'owner can save synced settings',
+);
+
+const settingsGet = await request('/api/settings', { cookie: aliceCookie });
+check(
+  settingsGet.data?.settings?.globalVolume === 0.8 &&
+    settingsGet.data.settings.artStyle === 'clay' &&
+    settingsGet.data.settings.language === 'en',
+  'saved settings are returned to the owner',
+);
+
+const settingsBad = await request('/api/settings', {
+  body: { settings: { artStyle: 'pixel' } },
+  cookie: aliceCookie,
+  method: 'PUT',
+});
+check(
+  settingsBad.response.status === 400 &&
+    settingsBad.data?.error === 'INVALID_INPUT',
+  'invalid settings payloads are rejected with 400',
+);
+
+const settingsBob = await request('/api/settings', { cookie: bobCookie });
+check(
+  settingsBob.response.status === 200 && settingsBob.data?.settings === null,
+  "another user's settings stay isolated",
+);
+
 // --- Logout ---------------------------------------------------------------
 const logout = await request('/api/auth/logout', {
   cookie: freshAliceCookie,

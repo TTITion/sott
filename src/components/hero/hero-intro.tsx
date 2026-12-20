@@ -18,9 +18,11 @@ function HeroIntroInner() {
         </h1>
       </div>
 
-      <p className={styles.desc} key={`desc-${contentKey}`}>
-        {copy.description}
-      </p>
+      {copy.description && (
+        <p className={styles.desc} key={`desc-${contentKey}`}>
+          {copy.description}
+        </p>
+      )}
     </div>
   );
 }
@@ -29,7 +31,7 @@ interface HeroIntroProps {
   locale?: Locale;
 }
 
-/** Hero title + intro paragraph; both follow the active scene's copy registry. */
+/** Hero title + optional intro paragraph; both follow the active scene's copy registry. */
 export function HeroIntro({ locale = 'zh-CN' }: HeroIntroProps) {
   return (
     <LocaleProvider locale={locale}>

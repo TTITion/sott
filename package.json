@@ -1,7 +1,7 @@
 {
   "name": "rainzen",
   "type": "module",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
@@ -22,6 +22,7 @@
     "typecheck": "astro check",
     "test": "vitest run",
     "brand:assets": "node scripts/generate-brand-assets.mjs",
+    "hero:art": "node scripts/generate-hero-art.mjs",
     "smoke:api": "node scripts/smoke-api.mjs",
     "backup": "node scripts/backup-db.mjs",
     "migrate:wheesys": "node scripts/migrate-wheesys-db.mjs",

@@ -1,12 +1,14 @@
 export const DEFAULT_LOG_TIMEZONE: string;
 export const DEFAULT_LOG_LEVEL: LogLevel;
 export const DEFAULT_LOG_FORMAT: LogFormat;
+export const DEFAULT_LOG_COLOR: LogColor;
 export const DEFAULT_LOG_FILE_NAME: string;
 export const DEFAULT_LOG_MAX_SIZE: string;
 export const DEFAULT_LOG_MAX_TOTAL_SIZE: string;
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 export type LogFormat = 'pretty' | 'json';
+export type LogColor = 'auto' | 'always' | 'never';
 export type LogFields = Record<string, unknown>;
 
 export interface LogFileConfig {
@@ -45,6 +47,9 @@ export interface Logger {
 export function resolveLogTimeZone(value?: string): string;
 export function resolveLogLevel(value?: string): LogLevel;
 export function resolveLogFormat(value?: string): LogFormat;
+export function resolveLogColor(value?: string): LogColor;
+export function eventTag(event?: string): string;
+export function simplifyUserAgent(value?: string | string[]): string;
 export function shouldLog(level: LogLevel, minLevel: LogLevel): boolean;
 export function parseLogSize(
   value: number | string | undefined,
@@ -84,6 +89,7 @@ export function createLogger(options?: {
   minLevel?: string;
   format?: string;
   color?: boolean;
+  colorMode?: string;
   stdout?: { write(chunk: string): unknown; isTTY?: boolean };
   stderr?: { write(chunk: string): unknown; isTTY?: boolean };
   file?: Partial<LogFileConfig> | false | null;

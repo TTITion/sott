@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { FaUser } from 'react-icons/fa';
 
+import { cn } from '@/helpers/styles';
+
 import {
   Modal,
   ModalDescription,
@@ -97,6 +99,10 @@ export function AccountButton() {
   const errorText = error ? translate(`errors.${error}`) : null;
   const busy = submitting || status === 'loading';
   const triggerLabel = user ? t('account.accountAria') : t('account.login');
+  // Split "Signed in as {username}" so the username alone can be amber.
+  const [signedInBefore, signedInAfter = ''] = user
+    ? t('account.loggedInAs', { username: '\u0000' }).split('\u0000')
+    : ['', ''];
 
   return (
     <>
@@ -120,14 +126,16 @@ export function AccountButton() {
               <div>
                 <ModalTitle>{t('account.accountAria')}</ModalTitle>
                 <ModalDescription>
-                  {t('account.loggedInAs', { username: user.username })}
+                  {signedInBefore}
+                  <span className={styles.userName}>{user.username}</span>
+                  {signedInAfter}
                 </ModalDescription>
               </div>
             </ModalHeader>
             <div className={styles.panel}>
               <p className={styles.hint}>{t('cloud.loginToSave')}</p>
               <button
-                className={styles.secondary}
+                className={cn(styles.secondary, styles.logout)}
                 type="button"
                 onClick={handleLogout}
               >

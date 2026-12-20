@@ -35,7 +35,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
 <html lang={htmlLang(locale)}>
   <head>
     <meta charset="UTF-8" />
-    <meta content="width=device-width" name="viewport" />
+    <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <meta content={Astro.generator} name="generator" />
     <meta content="#080b10" name="theme-color" />
     <script is:inline>
@@ -56,6 +56,16 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
         document
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', theme === 'dark' ? '#080b10' : '#f3f5f8');
+
+        // Hero artwork skin: resolved before first paint so the target skin
+        // is fetched directly (no flash of the other skin).
+        let art = 'manga';
+        try {
+          if (localStorage.getItem('rainzen-art-style') === 'clay') {
+            art = 'clay';
+          }
+        } catch {}
+        document.documentElement.dataset.artStyle = art;
       })();
     </script>
     <script is:inline>

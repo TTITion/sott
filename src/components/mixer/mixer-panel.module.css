@@ -133,22 +133,40 @@
     color 180ms ease,
     background 180ms ease,
     border-color 180ms ease,
-    box-shadow 180ms ease;
+    box-shadow 180ms ease,
+    transform 140ms ease;
 
   & svg {
     flex: none;
   }
 
-  &:hover {
+  /* Touch / keyboard press feedback (no sticky red hover on phones). */
+  &:active:not(:disabled) {
     color: var(--color-danger);
-    background: var(--surface-glass-hover);
+    background: color-mix(in srgb, var(--color-danger) 12%, transparent);
     border-color: var(--color-danger);
-    box-shadow: var(--glass-control-shadow-hover);
+    box-shadow: none;
+    transform: scale(0.96);
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+/* Red hover only on devices with a real pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .clearBtn:hover:not(:disabled) {
+    color: var(--color-danger);
+    background: var(--surface-glass-hover);
+    border-color: var(--color-danger);
+    box-shadow: var(--glass-control-shadow-hover);
   }
 }
 
@@ -328,14 +346,15 @@
   flex: none;
   width: 6px;
   height: 6px;
-  background: var(--color-accent);
+  background: var(--color-amber);
   border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--color-accent-soft);
+  box-shadow: 0 0 0 3px var(--color-amber-soft);
 }
 
+/* Loaded (current) = amber; playing = accent pulse — same as quick scenes. */
 .sceneCard[data-playing='true'] .sceneDot {
-  background: var(--color-amber);
-  box-shadow: 0 0 0 3px var(--color-amber-soft);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
   animation: sceneDotPulse 1.8s ease-in-out infinite;
 }
 
@@ -387,7 +406,7 @@
 }
 
 .mixInfoCustom {
-  border-color: var(--color-amber-border);
+  border-color: var(--color-accent-border);
 }
 
 .mixInfoHead {
@@ -429,7 +448,7 @@
 
 .mixInfoCount {
   font-size: 10.5px;
-  color: var(--color-amber);
+  color: var(--color-accent);
 }
 
 .mixInfoDesc {
@@ -449,23 +468,48 @@
   font-family: inherit;
   font-size: 11px;
   font-weight: 500;
-  color: var(--color-amber);
   white-space: nowrap;
   cursor: pointer;
-  background: var(--color-amber-soft);
-  border: 1px solid var(--color-amber-border);
   border-radius: 999px;
-  transition: all 0.18s ease;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 140ms ease;
 
-  &:hover {
-    color: var(--color-surface);
-    background: var(--color-amber);
-    border-color: var(--color-amber);
+  &:active {
+    transform: scale(0.96);
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+}
+
+/* Save scheme: amber (saved/cloud semantics). */
+.restoreSave {
+  color: var(--color-amber);
+  background: var(--color-amber-soft);
+  border: 1px solid var(--color-amber-border);
+
+  &:hover {
+    color: var(--color-inverted-foreground);
+    background: var(--color-amber);
+    border-color: var(--color-amber);
+  }
+}
+
+/* Restore scene: accent (interactive). */
+.restoreScene {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+
+  &:hover {
+    color: var(--color-surface);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
   }
 }
 

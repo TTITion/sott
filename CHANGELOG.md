@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.2 (2026-12-20)
+
+### ✨ Features
+
+* **Scene art + copy linkage with two artwork skins**: sixteen new 16:9 artworks (Japanese manga, default · 3D clay diorama) are exported to `public/images/hero/<skin>/<key>-{960,1440}.webp` by the new `pnpm hero:art` script. Hero artwork and copy now follow the active mix: empty mix, the eight classic scenes and the untouched default preset keep the default artwork + “云舒雨落 / 静谧自成”; the six quick-scene presets get their own artwork and short two-line titles; custom mixes and saved schemes show the custom artwork + “随心混响 / 自在听雨”. `og.jpg` and `banner.jpg` are regenerated from the new default artwork.
+* **Art style switch (图案风格)**: a new picker in Settings and two entries in the main menu switch between “日系漫画” (default) and “3D 黏土微缩”. The choice is written to `<html data-art-style>` before first paint and artwork URLs swap through CSS variables, so the first frame already shows the chosen skin and only that skin is downloaded; switching cross-fades in the hero and ambient wash.
+* **Cloud-synced settings**: signed-in accounts now sync sound volume, alarm volume, colour theme, art style and language through `GET/PUT /api/settings` (SQLite migration v3 adds `user_settings`); guests keep everything in local storage. On sign-in the cloud copy is applied (switching to the saved locale route when needed; local settings are uploaded on first use) and later changes are debounce-saved. Switching language while signed in pushes the merged settings before navigating so the cloud copy cannot revert it.
+* **Full-bleed film-poster hero on every screen**: on desktop (>960px) the artwork now covers the whole hero band edge to edge (`.art` fills `.hero`, no more four-edge feather mask), with a left-to-right slate scrim, a soft bottom vignette and the title, caption and play capsule overlaid in the left column aligned with the content grid; preset and custom artworks sit in the right 80% of the band so their subjects read smaller on wide screens, while the default artwork stays full-bleed. At ≤960px the hero remains a merged poster card — the full artwork spans the card edge to edge (16:9 on phones, no left-side fade-out), a deep slate/night scrim (`--hero-card-*` tokens) keeps the left copy legible in both themes, the play capsule spans the row below, and ≤640px uses 25–30px titles, a 0.5em second-line indent and a full-width CTA. In light mode the poster stays a deep night-slate window (`#16202e` with light text) instead of fading the left half to white. The hero tagline is removed on all breakpoints.
+* **Library selected-track readout + clear button**: the sound library toolbar now shows an “已选 N 轨 / N selected” accent pill next to the category chips and a Clear button ported from the mixer (trash icon, disabled when empty, red hover on fine pointers and pressed feedback on touch); clearing stops playback, deselects every sound and shows the same toast as the mixer.
+* **Scene descriptions everywhere**: the default caption now describes the ripple-pond artwork (“雨滴坠入深潭，涟漪轻漾，落叶随波浮动…”); the six quick-scene presets reuse their existing descriptions, the eight classic mixer scenes show their own existing descriptions under the default title, and custom/saved mixes reuse the existing custom-mix caption.
+* **Edge-to-edge PWA support**: `viewport-fit=cover`, `html` background and topbar `env(safe-area-inset-top)` extend the dark topbar behind the Android status bar; the player dock respects `env(safe-area-inset-bottom)`.
+
+### 🎨 UI
+
+* **Unified selected state**: shared `--selected-bg / -border / -ring / -glow` tokens now drive selected cards, list items, category chips and menu entries; top tabs, the Overview switch and theme toggle keep their glass pill and add accent text/border/glow. Loaded = amber and playing = accent pulse for both quick scenes and classic scenes; library sound items now use the classic-scene selected recipe.
+* **Amber semantics**: all gold gradient tokens were removed — primary buttons (login/register, save to cloud, modal confirm, dock play) are solid amber; amber-soft marks secondary save/cloud actions (save preset, import, logout) and local/cloud badges; the account presence dot, signed-in username and cloud badge are amber. Restore scene, custom-mix summary border/count, library count, tool-card flash and menu active dot now use accent.
+* **Tools tab**: removed the “N cards” chip and moved “Manage cards” beside the “Calm Tools” title. Dragging is now a long press on the whole card title row (touch: 400 ms with movement cancel; mouse: immediate) with an accent wash while holding, a lifted source card, popped ghost and haptic tick. “Reset to default” has press feedback and restores the cards with a staggered entrance plus a snackbar.
+
+### 🐛 Bug Fixes
+
+* **Clear button stuck red on touch**: the mixer’s Clear button only applies its red hover on hover-capable pointers, gains a pressed state for touch and becomes disabled once the mix is empty.
+* **Log colours in Docker**: `docker logs` showed no ANSI colours because stdout is not a TTY. `LOG_COLOR=auto|always|never` was added and the Docker image/compose default to `always`.
+
+### 🚚 Chores
+
+* **Readable log format**: pretty lines are now `date time [TAG] LEVEL message` (e.g. `[HTTP    ] INFO  GET /zh 200 · 4ms · 203.0.113.10 · Edge 159 / Windows`), with warnings/errors on stderr; User-Agent is condensed to “browser major / OS” in pretty output while JSON keeps the raw value. CI log assertions, `tests/logging.test.ts`, README/README.zh-CN and `docs/PROJECT.md` were updated.
+* **Release resource cleanup**: removed the five unreferenced `public/sounds/binaural/*.wav` leftovers (13.2 MB), the old `brand/rainzen-hero.jpg` and `brand/rainzen-brand-guidelines.pdf`, and unused icon/logo copies (`favicon-64x64.png`, `brand/icon-128/192/256.png`, 1024px logo PNGs — the generator script was trimmed to match). `.dockerignore` now excludes dev-only folders (`brand/`, `assets/`, `docs/`, `.husky/`, `.vscode/`) and the runtime image only receives the three operator scripts (`backup-db.mjs`, `migrate-wheesys-db.mjs`, `reset-password.mjs`) instead of every script in `scripts/`.
+* **Tests**: 116 tests across 12 files (new settings, scene-content and DB v3 coverage; smoke script now 38 checks).
+
 ## 0.3.1 (2026-12-19)
 
 ### ✨ Features

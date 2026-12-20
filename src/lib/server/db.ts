@@ -78,6 +78,18 @@ const MIGRATIONS: Array<{ up: (db: Db) => void; version: number }> = [
     },
     version: 2,
   },
+  {
+    up: db => {
+      db.exec(`
+        CREATE TABLE user_settings (
+          user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+          settings   TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        );
+      `);
+    },
+    version: 3,
+  },
 ];
 
 function runMigrations(db: Db): void {
@@ -397,4 +409,31 @@ export function saveToolLayout(
     )
     .run(userId, JSON.stringify(layout), now);
   return layout;
+}
+
+interface UserSettingsRow {
+  settings: string;
+}
+
+/** Returns the raw JSON settings document stored for a user, or null. */
+export function getUserSettings(userId: number): string | null {
+  const row = getDb()
+    .prepare('SELECT settings FROM user_settings WHERE user_id = ?')
+    .get(userId) as UserSettingsRow | undefined;
+  return row ? row.settings : null;
+}
+
+/** Creates or replaces the synced settings document for a user. */
+export function saveUserSettings(userId: number, settingsJson: string): string {
+  const now = new Date().toISOString();
+  getDb()
+    .prepare(
+      `INSERT INTO user_settings (user_id, settings, updated_at)
+       VALUES (?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         settings = excluded.settings,
+         updated_at = excluded.updated_at`,
+    )
+    .run(userId, settingsJson, now);
+  return settingsJson;
 }

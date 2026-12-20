@@ -28,13 +28,50 @@ export const zhCN = {
     titleLine1: '云舒雨落',
     titleLine2: '静谧自成',
     description:
-      '自然雨声助眠与冥想放松。半露天竹庭廊台，一盏温热清茶，伴你在淅沥雨声里慢慢深呼吸，安然入眠。',
+      '雨滴坠入深潭，涟漪轻漾，落叶随波浮动；远处灯火朦胧，伴你在雨声里慢慢深呼吸，安然入眠。',
     cta: '开始聆听',
     ctaPlaying: '正在聆听',
     pauseAria: '暂停聆听',
-    tagline: 'RainZen — Natural Rain Sounds for Deep Sleep',
     imageAlt:
-      '听雨品牌插画：半露天木质廊台外是雨中的竹林庭院，一只安睡的猫咪与热茶相伴，石灯笼和水钵错落其间，夜空中挂着一弯新月。',
+      '雨滴落入深色池水，泛起一圈圈蓝色涟漪，水面浮着一片落叶，倒映着远处朦胧的暖灯。',
+    custom: {
+      titleLine1: '随心混响',
+      titleLine2: '自在听雨',
+      imageAlt:
+        '半露天木质廊台外是雨中的竹林庭院，一只安睡的橘猫与热茶相伴，石灯笼和水钵错落其间，夜空中挂着一弯新月。',
+    },
+    scenes: {
+      rainyStudy: {
+        titleLine1: '雨夜书房',
+        titleLine2: '灯暖书香',
+        imageAlt: '雨夜里亮着暖灯的书桌，摊开的书页与台灯静候雨声。',
+      },
+      cityRain: {
+        titleLine1: '都市雨夜',
+        titleLine2: '伞下灯火',
+        imageAlt: '雨夜街头，撑着雨伞的人走过霓虹闪烁的湿润路面。',
+      },
+      nightTrain: {
+        titleLine1: '夜行列车',
+        titleLine2: '雨打车窗',
+        imageAlt: '雨夜中亮着暖色车窗的列车驶过铁轨。',
+      },
+      templeRain: {
+        titleLine1: '山寺听雨',
+        titleLine2: '檐铃入定',
+        imageAlt: '雨中的古寺屋檐、风铃与檐下铜钵。',
+      },
+      creekCamp: {
+        titleLine1: '溪畔篝火',
+        titleLine2: '星夜虫鸣',
+        imageAlt: '林间溪畔燃着篝火，夜色里透着暖光。',
+      },
+      forestDawn: {
+        titleLine1: '晨林鸟语',
+        titleLine2: '雾散光来',
+        imageAlt: '晨雾笼罩的林间溪流，阳光穿过树梢洒下。',
+      },
+    },
   },
   scenes: {
     title: '快捷声景',
@@ -187,15 +224,14 @@ export const zhCN = {
   tools: {
     title: '静心工具',
     subtitle:
-      '计时、记录、呼吸与节拍电台；任意拖拽调整顺序，可自由增减卡片，登录后同步到云端',
-    count: '{count} 张卡片',
+      '计时、记录、呼吸与节拍电台；长按卡片标题拖动排序，可自由增减卡片，登录后同步到云端',
     manage: '管理卡片',
-    manageHint: '点击开关卡片；按住卡片标题左侧的手柄拖动排序。',
+    manageHint: '点击开关卡片；长按卡片标题拖动排序（桌面端按住即可拖动）。',
     reset: '恢复默认',
+    resetDone: '已恢复默认卡片布局',
     emptyTitle: '还没有卡片',
     emptyDesc: '点击「管理卡片」选择需要的工具，或恢复默认的 9 张卡片。',
-    dragAria: '拖动{name}卡片调整顺序',
-    gripTitle: '按住手柄拖动调整顺序',
+    dragTitle: '按住标题拖动排序（触屏长按）',
     remove: '移除卡片',
     removeAria: '移除{name}卡片',
     descs: {
@@ -214,6 +250,7 @@ export const zhCN = {
     title: '自然声景库',
     subtitle: '按分类浏览全部声音，点击即可加入或移出当前混音',
     all: '全部',
+    selectedCount: '已选 {count} 轨',
     searchPlaceholder: '搜索 {count} 种自然声音...',
     searchAria: '搜索声音',
     empty: '未找到匹配的声音',
@@ -342,6 +379,8 @@ export const zhCN = {
     themeLight: '浅色主题',
     themeDark: '深色主题',
     menuAria: '菜单',
+    artStyleManga: '图案风格 · 日系漫画',
+    artStyleClay: '图案风格 · 3D 黏土微缩',
   },
   search: {
     title: '搜索声音',
@@ -454,11 +493,17 @@ export const zhCN = {
   },
   settings: {
     title: '设置',
-    description: '调整声音与提示音音量。',
+    description:
+      '调整声音、提示音音量与首屏图案风格；登录后自动同步到云端账号。',
     soundVolume: '声音音量',
     soundVolumeDescription: '控制所有环境声音的整体音量。',
     alarmVolume: '提示音音量',
     alarmVolumeDescription: '控制计时器与倒计时的提醒音量。',
+    artStyle: '图案风格',
+    artStyleDescription:
+      '切换首屏主图与氛围光晕的插画风格，未登录时保存在本机。',
+    artStyleManga: '日系漫画',
+    artStyleClay: '3D 黏土微缩',
   },
   presets: {
     title: '我的声音组合',

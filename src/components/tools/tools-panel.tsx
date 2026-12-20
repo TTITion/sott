@@ -1,4 +1,5 @@
 import {
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
@@ -6,13 +7,13 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { IoCheckmark, IoClose, IoGridOutline, IoAdd } from 'react-icons/io5';
+import { IoAdd, IoCheckmark, IoClose, IoGridOutline } from 'react-icons/io5';
 
 import { Container } from '@/components/container';
-import { LocaleProvider, useT } from '@/contexts/locale';
-import { cn } from '@/helpers/styles';
-import type { Locale } from '@/i18n';
 import { OPEN_TOOL } from '@/constants/events';
+import { LocaleProvider, useT } from '@/contexts/locale';
+import { SnackbarProvider, useSnackbar } from '@/contexts/snackbar';
+import type { Locale } from '@/i18n';
 import { subscribe } from '@/lib/event';
 import {
   isToolId,
@@ -37,24 +38,11 @@ import { TOOL_META } from './tool-meta';
 
 import styles from './tools.module.css';
 
-function GripIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      fill="currentColor"
-      height="14"
-      viewBox="0 0 16 16"
-      width="14"
-    >
-      <circle cx="5.2" cy="3.4" r="1.25" />
-      <circle cx="10.8" cy="3.4" r="1.25" />
-      <circle cx="5.2" cy="8" r="1.25" />
-      <circle cx="10.8" cy="8" r="1.25" />
-      <circle cx="5.2" cy="12.6" r="1.25" />
-      <circle cx="10.8" cy="12.6" r="1.25" />
-    </svg>
-  );
-}
+/** Touch long-press duration before a card title picks up the drag. */
+const LONG_PRESS_MS = 400;
+/** Movement (px) allowed during the long-press before it turns into a scroll. */
+const MOVE_CANCEL_PX = 8;
+const RESET_ANIM_MS = 800;
 
 function renderToolBody(id: ToolId) {
   switch (id) {
@@ -91,8 +79,22 @@ interface DragState {
   y: number;
 }
 
+interface PressState extends DragState {
+  startX: number;
+  startY: number;
+}
+
+function triggerHaptic() {
+  try {
+    navigator.vibrate?.(10);
+  } catch {
+    // Haptics are best-effort.
+  }
+}
+
 function ToolsPanelInner() {
   const { t } = useT();
+  const showSnackbar = useSnackbar();
   const layout = useToolLayoutStore(state => state.layout);
   const removeTool = useToolLayoutStore(state => state.removeTool);
   const toggleTool = useToolLayoutStore(state => state.toggleTool);
@@ -104,8 +106,13 @@ function ToolsPanelInner() {
   const [manageOpen, setManageOpen] = useState(false);
   const [flashId, setFlashId] = useState<ToolId | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  const [pressingId, setPressingId] = useState<ToolId | null>(null);
   const [hoverId, setHoverId] = useState<ToolId | null>(null);
+  const [resetting, setResetting] = useState(false);
   const dragRef = useRef<DragState | null>(null);
+  const pendingRef = useRef<PressState | null>(null);
+  const pendingCleanupRef = useRef<(() => void) | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
   const lastSyncedRef = useRef<string | null>(null);
   const dragging = drag !== null;
 
@@ -114,6 +121,16 @@ function ToolsPanelInner() {
   useEffect(() => {
     setReady(true);
   }, []);
+
+  useEffect(
+    () => () => {
+      pendingCleanupRef.current?.();
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+    },
+    [],
+  );
 
   // Cloud persistence: load the account layout once, then debounce-save edits.
   useEffect(() => {
@@ -204,32 +221,107 @@ function ToolsPanelInner() {
     return unsubscribe;
   }, []);
 
-  const startDrag = useCallback(
-    (event: ReactPointerEvent<HTMLButtonElement>, id: ToolId) => {
+  const enterDrag = useCallback((base: DragState) => {
+    triggerHaptic();
+    const next: DragState = {
+      height: base.height,
+      id: base.id,
+      offsetX: base.offsetX,
+      offsetY: base.offsetY,
+      width: base.width,
+      x: base.x,
+      y: base.y,
+    };
+    dragRef.current = next;
+    setDrag(next);
+    setHoverId(null);
+    setPressingId(null);
+  }, []);
+
+  /**
+   * Pointer down on a card header: mouse starts dragging right away; touch and
+   * pen wait LONG_PRESS_MS (cancelled by movement or release so the page can
+   * still scroll normally).
+   */
+  const beginPress = useCallback(
+    (event: ReactPointerEvent<HTMLElement>, id: ToolId) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if ((event.target as HTMLElement).closest('[data-tool-remove]')) return;
 
       const card = event.currentTarget.closest<HTMLElement>('[data-tool-card]');
       const rect = card?.getBoundingClientRect();
-      if (!rect) return;
+      if (!card || !rect) return;
 
-      event.preventDefault();
       setFlashId(null);
 
-      const next: DragState = {
+      const base: PressState = {
         height: rect.height,
         id,
         offsetX: event.clientX - rect.left,
         offsetY: event.clientY - rect.top,
+        startX: event.clientX,
+        startY: event.clientY,
         width: rect.width,
         x: event.clientX,
         y: event.clientY,
       };
 
-      dragRef.current = next;
-      setDrag(next);
-      setHoverId(null);
+      if (event.pointerType === 'mouse') {
+        event.preventDefault();
+        enterDrag(base);
+        return;
+      }
+
+      pendingCleanupRef.current?.();
+      pendingRef.current = base;
+      setPressingId(id);
+
+      const timer = window.setTimeout(() => {
+        const active = pendingRef.current;
+        if (!active) return;
+        pendingCleanupRef.current?.();
+        pendingRef.current = null;
+        enterDrag(active);
+      }, LONG_PRESS_MS);
+
+      const cleanup = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        pendingCleanupRef.current = null;
+      };
+
+      const cancel = () => {
+        cleanup();
+        if (pendingRef.current === base) {
+          pendingRef.current = null;
+          setPressingId(null);
+        }
+      };
+
+      const onMove = (ev: PointerEvent) => {
+        const active = pendingRef.current;
+        if (!active) return;
+        if (
+          Math.hypot(ev.clientX - active.startX, ev.clientY - active.startY) >
+          MOVE_CANCEL_PX
+        ) {
+          cancel();
+          return;
+        }
+        active.x = ev.clientX;
+        active.y = ev.clientY;
+      };
+
+      const onUp = () => cancel();
+
+      pendingCleanupRef.current = cancel;
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     },
-    [],
+    [enterDrag],
   );
 
   useEffect(() => {
@@ -289,6 +381,11 @@ function ToolsPanelInner() {
       setHoverId(null);
     };
 
+    // Block page scrolling while a touch drag is active.
+    const preventTouchScroll = (event: TouchEvent) => {
+      if (event.cancelable) event.preventDefault();
+    };
+
     // Auto-scroll while a dragged card rests near the viewport edges, so a
     // touch drag can carry a card across the long single-column mobile list.
     const TOP_GUARD = 112;
@@ -327,14 +424,32 @@ function ToolsPanelInner() {
     window.addEventListener('pointermove', handleMove);
     window.addEventListener('pointerup', handleUp);
     window.addEventListener('pointercancel', handleCancel);
+    window.addEventListener('touchmove', preventTouchScroll, {
+      passive: false,
+    });
 
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
       window.removeEventListener('pointercancel', handleCancel);
+      window.removeEventListener('touchmove', preventTouchScroll);
     };
   }, [dragging]);
+
+  const handleReset = useCallback(() => {
+    reset();
+    setResetting(false);
+    window.requestAnimationFrame(() => setResetting(true));
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+    resetTimerRef.current = window.setTimeout(() => {
+      setResetting(false);
+      resetTimerRef.current = null;
+    }, RESET_ANIM_MS);
+    showSnackbar(t('tools.resetDone'), 2200);
+  }, [reset, showSnackbar, t]);
 
   const dragMeta = drag ? TOOL_META[drag.id] : null;
 
@@ -345,27 +460,22 @@ function ToolsPanelInner() {
   return (
     <Container className={styles.panel}>
       <div className={styles.head}>
-        <div>
-          <div className={styles.titleRow}>
-            <h2 className={styles.title}>{t('tools.title')}</h2>
-            <span className={cn(styles.count, 'mono')}>
-              {t('tools.count', { count: layout.length })}
-            </span>
+        <div className={styles.titleRow}>
+          <h2 className={styles.title}>{t('tools.title')}</h2>
+          <div className={styles.actions}>
+            <button
+              aria-controls="tools-manage-panel"
+              aria-expanded={manageOpen}
+              className={styles.manageBtn}
+              type="button"
+              onClick={() => setManageOpen(open => !open)}
+            >
+              <IoGridOutline aria-hidden="true" />
+              <span>{t('tools.manage')}</span>
+            </button>
           </div>
-          <p className={styles.sub}>{t('tools.subtitle')}</p>
         </div>
-        <div className={styles.actions}>
-          <button
-            aria-controls="tools-manage-panel"
-            aria-expanded={manageOpen}
-            className={styles.manageBtn}
-            type="button"
-            onClick={() => setManageOpen(open => !open)}
-          >
-            <IoGridOutline aria-hidden="true" />
-            <span>{t('tools.manage')}</span>
-          </button>
-        </div>
+        <p className={styles.sub}>{t('tools.subtitle')}</p>
       </div>
 
       {manageOpen && (
@@ -379,7 +489,7 @@ function ToolsPanelInner() {
             <button
               className={styles.resetBtn}
               type="button"
-              onClick={() => reset()}
+              onClick={handleReset}
             >
               {t('tools.reset')}
             </button>
@@ -433,33 +543,35 @@ function ToolsPanelInner() {
         </div>
       ) : (
         <div className={styles.grid}>
-          {layout.map(id => {
+          {layout.map((id, index) => {
             const meta = TOOL_META[id];
             const name = t(meta.nameKey);
 
             return (
               <article
                 className={styles.card}
+                data-drag-source={drag?.id === id ? 'true' : 'false'}
                 data-drop-target={
                   hoverId === id && drag?.id !== id ? 'true' : 'false'
                 }
-                data-drag-source={drag?.id === id ? 'true' : 'false'}
+                data-enter={resetting ? 'true' : 'false'}
                 data-flash={flashId === id ? 'true' : 'false'}
+                data-pressing={pressingId === id ? 'true' : 'false'}
                 data-tool-card={id}
                 key={id}
+                style={{ '--enter-index': Math.min(index, 8) } as CSSProperties}
                 tabIndex={-1}
               >
-                <header className={styles.cardHead}>
-                  <button
-                    aria-label={t('tools.dragAria', { name })}
-                    className={styles.grip}
-                    data-tool-grip="true"
-                    title={t('tools.gripTitle')}
-                    type="button"
-                    onPointerDown={event => startDrag(event, id)}
-                  >
-                    <GripIcon />
-                  </button>
+                {/* Drag handle: the whole title row is pointer-draggable; touch
+                    long-presses, mouse drags immediately. Keyboard reordering
+                    is intentionally not offered. */}
+                {/* biome-ignore lint/a11y/noStaticElementInteractions: pointer-only drag surface */}
+                <header
+                  className={styles.cardHead}
+                  onContextMenu={event => event.preventDefault()}
+                  onPointerDown={event => beginPress(event, id)}
+                  title={t('tools.dragTitle')}
+                >
                   <span aria-hidden="true" className={styles.cardIcon}>
                     {meta.icon}
                   </span>
@@ -517,7 +629,9 @@ interface ToolsPanelProps {
 export function ToolsPanel({ locale = 'zh-CN' }: ToolsPanelProps) {
   return (
     <LocaleProvider locale={locale}>
-      <ToolsPanelInner />
+      <SnackbarProvider>
+        <ToolsPanelInner />
+      </SnackbarProvider>
     </LocaleProvider>
   );
 }

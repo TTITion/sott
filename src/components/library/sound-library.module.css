@@ -17,7 +17,7 @@
 .count {
   margin-left: 7px;
   font-size: 16px;
-  color: var(--color-amber);
+  color: var(--color-accent);
 }
 
 .subtitle {
@@ -72,8 +72,96 @@
 .chipActive,
 .chipActive:hover {
   color: var(--color-accent);
-  background: var(--color-accent-soft);
-  border-color: var(--color-accent-border);
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  box-shadow:
+    var(--glass-control-shadow),
+    0 0 0 1px var(--selected-border);
+}
+
+/* Selected-track readout + clear button (ported from the mixer toolbar). */
+.selection {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.selectedCount {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  white-space: nowrap;
+  background: var(--selected-bg);
+  border: 1px solid var(--selected-border);
+  border-radius: 999px;
+  box-shadow: var(--glass-control-shadow);
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.clearBtn {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--color-foreground-subtle);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--surface-glass);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  box-shadow: var(--glass-control-shadow);
+  transition:
+    color 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 140ms ease;
+
+  & svg {
+    flex: none;
+  }
+
+  /* Touch / keyboard press feedback (no sticky red hover on phones). */
+  &:active:not(:disabled) {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+    border-color: var(--color-danger);
+    box-shadow: none;
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+/* Red hover only on devices with a real pointer. */
+@media (hover: hover) and (pointer: fine) {
+  .clearBtn:hover:not(:disabled) {
+    color: var(--color-danger);
+    background: var(--surface-glass-hover);
+    border-color: var(--color-danger);
+    box-shadow: var(--glass-control-shadow-hover);
+  }
 }
 
 .search {
@@ -162,8 +250,9 @@
 
 .itemActive,
 .itemActive:hover {
-  background: var(--color-amber-soft);
-  border-color: var(--color-amber-border);
+  background: var(--selected-bg);
+  border-color: var(--selected-border);
+  box-shadow: var(--selected-ring);
 }
 
 .itemText {

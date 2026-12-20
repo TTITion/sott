@@ -3,6 +3,7 @@ export { Share as ShareItem } from './share';
 export { About as AboutItem } from './about';
 export { Settings as SettingsItem } from './settings';
 export { Theme as ThemeItem } from './theme';
+export { ArtStyle as ArtStyleItem } from './art-style';
 export { Language as LanguageItem } from './language';
 export { Presets as PresetsItem } from './presets';
 export { Shortcuts as ShortcutsItem } from './shortcuts';

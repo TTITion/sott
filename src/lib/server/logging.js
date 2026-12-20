@@ -4,6 +4,7 @@ import path from 'node:path';
 export const DEFAULT_LOG_TIMEZONE = 'Asia/Shanghai';
 export const DEFAULT_LOG_LEVEL = 'info';
 export const DEFAULT_LOG_FORMAT = 'pretty';
+export const DEFAULT_LOG_COLOR = 'auto';
 export const DEFAULT_LOG_FILE_NAME = 'rainzen.log';
 export const DEFAULT_LOG_MAX_SIZE = '10m';
 export const DEFAULT_LOG_MAX_TOTAL_SIZE = '50m';
@@ -19,11 +20,13 @@ const RESERVED_KEYS = new Set(['event', 'level', 'time']);
 const formatterCache = new Map();
 
 const ANSI = {
+  blue: '\x1b[34m',
   bold: '\x1b[1m',
   cyan: '\x1b[36m',
   dim: '\x1b[2m',
   gray: '\x1b[90m',
   green: '\x1b[32m',
+  magenta: '\x1b[35m',
   red: '\x1b[31m',
   reset: '\x1b[0m',
   yellow: '\x1b[33m',
@@ -36,7 +39,29 @@ const LEVEL_COLORS = {
   warn: ANSI.yellow,
 };
 
-const EVENT_COLUMN_WIDTH = 20;
+const EVENT_TAG_WIDTH = 8;
+
+const TAG_BY_PREFIX = {
+  api: 'API',
+  app: 'APP',
+  auth: 'AUTH',
+  http: 'HTTP',
+  mix: 'MIX',
+  server: 'SERVER',
+  settings: 'SETTINGS',
+  tools: 'TOOLS',
+};
+
+const TAG_COLORS = {
+  API: ANSI.magenta,
+  APP: ANSI.bold,
+  AUTH: ANSI.yellow,
+  HTTP: ANSI.cyan,
+  MIX: ANSI.magenta,
+  SERVER: ANSI.green,
+  SETTINGS: ANSI.blue,
+  TOOLS: ANSI.blue,
+};
 
 function getFormatter(timeZone) {
   let formatter = formatterCache.get(timeZone);
@@ -88,6 +113,63 @@ export function resolveLogLevel(value) {
 export function resolveLogFormat(value) {
   const candidate = typeof value === 'string' ? value.trim().toLowerCase() : '';
   return candidate === 'json' ? 'json' : DEFAULT_LOG_FORMAT;
+}
+
+export function resolveLogColor(value) {
+  const candidate = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (candidate === 'always' || candidate === 'never') return candidate;
+  return DEFAULT_LOG_COLOR;
+}
+
+/** Short category tag shown in pretty logs, e.g. http.request -> HTTP. */
+export function eventTag(event) {
+  const prefix = String(event ?? 'app')
+    .split('.')[0]
+    .toLowerCase();
+  return (
+    TAG_BY_PREFIX[prefix] ?? prefix.slice(0, EVENT_TAG_WIDTH).toUpperCase()
+  );
+}
+
+/**
+ * Condenses a User-Agent string to "Browser major / OS" for console logs
+ * (e.g. "Edge 159 / Windows", "Chrome 159 / Android", "curl 8.0").
+ */
+export function simplifyUserAgent(value) {
+  const ua = String(value ?? '').trim();
+  if (!ua) return '';
+
+  let browser = '';
+  const edge = /(?:Edg|EdgA|EdgiOS)\/([\d.]+)/.exec(ua);
+  const opera = /(?:OPR|OPT)\/([\d.]+)/.exec(ua);
+  const chrome = /(?:Chrome|CriOS)\/([\d.]+)/.exec(ua);
+  const firefox = /(?:Firefox|FxiOS)\/([\d.]+)/.exec(ua);
+  const safari = /Version\/([\d.]+).*Safari/.exec(ua);
+
+  if (edge) browser = `Edge ${edge[1].split('.')[0]}`;
+  else if (opera) browser = `Opera ${opera[1].split('.')[0]}`;
+  else if (chrome) browser = `Chrome ${chrome[1].split('.')[0]}`;
+  else if (firefox) browser = `Firefox ${firefox[1].split('.')[0]}`;
+  else if (safari) browser = `Safari ${safari[1].split('.')[0]}`;
+  else {
+    const token = /^([\w.+-]+)\/?([\d.]+)?/.exec(ua);
+    browser = token
+      ? `${token[1]}${token[2] ? ` ${token[2].split('.')[0]}` : ''}`.slice(
+          0,
+          24,
+        )
+      : '';
+  }
+
+  let os = '';
+  if (/Windows NT/i.test(ua)) os = 'Windows';
+  else if (/Android/i.test(ua)) os = 'Android';
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
+  else if (/Linux|X11/i.test(ua)) os = 'Linux';
+
+  if (browser && os) return `${browser} / ${os}`;
+  return browser || os || ua.slice(0, 24);
 }
 
 export function shouldLog(level, minLevel) {
@@ -249,15 +331,20 @@ function formatHttpRequest(record, color) {
           ? ANSI.green
           : '';
   const statusText = String(record.status ?? '-');
+  const method = paint(color, ANSI.bold, String(record.method ?? 'GET'));
+  const separator = paint(color, ANSI.dim, ' · ');
   const parts = [
-    `${record.method ?? 'GET'} ${record.path ?? '/'} ${paint(Boolean(statusColor), statusColor, statusText)}`,
+    `${method} ${record.path ?? '/'} ${paint(Boolean(statusColor), statusColor, statusText)}`,
   ];
 
-  if (record.durationMs !== undefined) parts.push(`${record.durationMs}ms`);
-  if (record.aborted) parts.push('aborted');
+  if (record.durationMs !== undefined) {
+    parts.push(paint(color, ANSI.dim, `${record.durationMs}ms`));
+  }
+  if (record.aborted) parts.push(paint(color, ANSI.yellow, 'aborted'));
   if (record.ip !== undefined) parts.push(String(record.ip));
   if (record.userAgent) {
-    parts.push(paint(color, ANSI.dim, String(record.userAgent)));
+    const agent = simplifyUserAgent(record.userAgent);
+    if (agent) parts.push(paint(color, ANSI.dim, agent));
   }
 
   const extras = formatFieldPairs(
@@ -267,7 +354,7 @@ function formatHttpRequest(record, color) {
   );
   if (extras) parts.push(extras);
 
-  return parts.join(' · ');
+  return parts.join(separator);
 }
 
 function formatServerStart(record, color) {
@@ -291,8 +378,10 @@ function formatServerStart(record, color) {
   return parts.join(' · ');
 }
 
-// Human-readable single line: `TIME  LEVEL  event  message · key=value …`.
-// `format: 'json'` keeps the machine-readable JSON-lines output instead.
+// Human-readable single line: `TIME [TAG] LEVEL  message · key=value …`,
+// e.g. `2026-12-20 09:52:47.120 [HTTP  ] INFO   GET /api/auth/me 200 · 8ms
+// · 212.107.28.52 · Edge 159 / Windows`. `format: 'json'` keeps the
+// machine-readable JSON-lines output instead.
 export function formatPrettyRecord(options = {}) {
   const { color = false, format = DEFAULT_LOG_FORMAT, ...input } = options;
   if (format === 'json') return formatLogRecord(input);
@@ -300,7 +389,8 @@ export function formatPrettyRecord(options = {}) {
   const record = buildLogRecord(input);
   const level = String(record.level);
   const levelLabel = level.toUpperCase().padEnd(5, ' ');
-  const eventLabel = String(record.event).padEnd(EVENT_COLUMN_WIDTH, ' ');
+  const tag = eventTag(record.event);
+  const tagLabel = `[${tag.padEnd(EVENT_TAG_WIDTH, ' ')}]`;
 
   let body;
   if (record.event === 'http.request') {
@@ -308,12 +398,18 @@ export function formatPrettyRecord(options = {}) {
   } else if (record.event === 'server.start') {
     body = formatServerStart(record, color);
   } else {
-    body = formatFieldPairs(record, [], color);
+    const fields = formatFieldPairs(record, [], color);
+    const eventLabel = paint(color, ANSI.bold, String(record.event));
+    body = fields ? `${eventLabel} · ${fields}` : eventLabel;
   }
 
   const levelColor = LEVEL_COLORS[level];
-  const head = `${paint(color, ANSI.dim, formatPrettyTime(record.time))}  ${paint(color && Boolean(levelColor), levelColor, levelLabel)}  ${paint(color, ANSI.bold, eventLabel)}`;
-  return body ? `${head}  ${body}` : head.trimEnd();
+  const tagColor = color ? TAG_COLORS[tag] || ANSI.bold : '';
+  const timeLabel = paint(color, ANSI.dim, formatPrettyTime(record.time));
+  const tagText = paint(Boolean(tagColor), tagColor, tagLabel);
+  const levelText = paint(color && Boolean(levelColor), levelColor, levelLabel);
+  const head = `${timeLabel} ${tagText} ${levelText} ${body}`;
+  return body ? head : head.trimEnd();
 }
 
 function pad(value, width = 2) {
@@ -543,6 +639,9 @@ export function createLogger(options = {}) {
 
   function streamColor(stream) {
     if (options.color !== undefined) return Boolean(options.color);
+    const mode = resolveLogColor(options.colorMode ?? process.env.LOG_COLOR);
+    if (mode === 'always') return true;
+    if (mode === 'never') return false;
     return Boolean(stream?.isTTY) && !process.env.NO_COLOR;
   }
 

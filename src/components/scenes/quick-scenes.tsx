@@ -52,6 +52,7 @@ function QuickScenesInner() {
     const snapshot = presetSnapshot(preset);
     if (!snapshot) return;
 
+    store.choosePreset(preset.id);
     store.applyMix(snapshot, true);
     store.play();
   }, []);

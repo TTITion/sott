@@ -6,6 +6,7 @@ import { LocaleProvider, useT } from '@/contexts/locale';
 import { SnackbarProvider, useSnackbar } from '@/contexts/snackbar';
 import { sounds as catalog } from '@/data/sounds';
 import { cn } from '@/helpers/styles';
+import { useAudibleCount } from '@/hooks/use-is-playing';
 import { type Locale, categoryLabel, soundLabel } from '@/i18n';
 import { ALL_SOUNDS, SOUND_ORDER } from '@/lib/scenes';
 import { useSoundStore } from '@/stores/sound';
@@ -18,6 +19,8 @@ function SoundLibraryInner() {
   const { t, locale } = useT();
   const showSnackbar = useSnackbar();
   const soundsState = useSoundStore(state => state.sounds);
+  const audibleCount = useAudibleCount();
+  const isEmpty = audibleCount === 0;
 
   const [category, setCategory] = useState<string>('all');
   const [query, setQuery] = useState('');
@@ -75,6 +78,17 @@ function SoundLibraryInner() {
     [locale, showSnackbar, t],
   );
 
+  const clearAll = useCallback(() => {
+    const store = useSoundStore.getState();
+
+    if (store.locked) return;
+
+    // Same behaviour as the mixer's clear button: unselectAll replaces the
+    // sounds map immutably and turns playback off, so every surface resets.
+    store.unselectAll();
+    showSnackbar(t('mixer.toastClear'));
+  }, [showSnackbar, t]);
+
   if (!ready) return <Container className={styles.panel}>{null}</Container>;
 
   return (
@@ -114,6 +128,38 @@ function SoundLibraryInner() {
               {categoryLabel(locale, id)}
             </button>
           ))}
+        </div>
+
+        <div className={styles.selection}>
+          <span className={styles.selectedCount}>
+            {t('library.selectedCount', { count: audibleCount })}
+          </span>
+          <button
+            aria-label={t('mixer.clearAria')}
+            className={styles.clearBtn}
+            data-library-clear="true"
+            disabled={isEmpty}
+            type="button"
+            onClick={clearAll}
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="14"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.9"
+              viewBox="0 0 24 24"
+              width="14"
+            >
+              <path d="M4 7h16" />
+              <path d="M9 7V5h6v2" />
+              <path d="M6.5 7l.9 12h9.2l.9-12" />
+              <path d="M10 11v5M14 11v5" />
+            </svg>
+            <span>{t('mixer.clear')}</span>
+          </button>
         </div>
 
         <div className={styles.search}>
