@@ -2,6 +2,17 @@
 
 本文件只记录 RainZen（听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
 
+## 0.3.7 (2026-12-20)
+
+### 🐛 修复
+
+* **已安装 PWA 顶部黑条 / 状态栏不可读**：移除 manifest 的 `display_override: ['fullscreen', 'standalone']`，只保留 `display: 'standalone'`。Chromium 在 `fullscreen` 模式下会隐藏状态栏图标、将状态栏/导航栏与屏幕挖孔区强制涂成纯黑并忽略 `theme_color`，导致页面顶部出现一条纯黑、无图标且不随主题变色的区域。更新部署后需在手机上卸载并重装 PWA 才会生效。
+* **账号入口已登录态回退为小圆点**：撤销 0.3.6 的「整体琥珀填充」样式，恢复 v0.3.5 的玻璃圆钮 + 右上角琥珀色状态圆点（7px 琥珀圆点，带页面底色描边与琥珀柔光外圈）。
+
+### ✅ 测试与验证
+
+* `biome check .`、`astro check` 通过；Vitest 116/116（12 文件）通过；`astro build` 成功；`scripts/smoke-api.mjs` 38/38 通过；无头 Edge 实测登录态账号按钮仅显示右上角琥珀圆点、`theme-color` 随主题切换。
+
 ## 0.3.6 (2026-12-20)
 
 ### ✨ 新增与改进

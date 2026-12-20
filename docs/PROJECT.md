@@ -1,4 +1,4 @@
-# RainZen 项目文档（v0.3.6）
+# RainZen 项目文档（v0.3.7）
 
 > 面向后续开发会话的完整技术交接文档。更新于 2026-12-20。
 
@@ -6,11 +6,11 @@
 
 - **产品**：RainZen（听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
 - **仓库**：https://github.com/TTITion/RainZen （默认分支 `main`）
-- **当前版本**：`0.3.6`（tag `v0.3.6`；上一发布版 `v0.3.5`）
+- **当前版本**：`0.3.7`（tag `v0.3.7`；上一发布版 `v0.3.6`）
 - **统一文案**：网站标题与媒体会话标题均为 `RainZen 听雨 · 静谧自成`，媒体歌手 `RainZen`；界面主标题「云舒雨落 / 静谧自成」。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
 - **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
-- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.35 MB（1387 KiB）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中 `public/sounds` 约 105 MB，已移除未引用的 binaural wav）。git 历史已于 v0.3.5 重写瘦身：`.git` 128 MB → 108 MB（202 个已废弃历史路径约 25 MB 对象全部移除，HEAD 树不变）。
+- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.36 MB（1392 KiB）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中 `public/sounds` 约 105 MB，已移除未引用的 binaural wav）。git 历史已于 v0.3.5 重写瘦身：`.git` 128 MB → 108 MB（202 个已废弃历史路径约 25 MB 对象全部移除，HEAD 树不变）。
 
 ## 2. 技术栈
 
@@ -65,7 +65,7 @@ lib/
   mix.ts / mix-identity.ts       混音快照、方案识别、HUD 名称截断
   audio-analyser.ts              Howler masterGain AnalyserNode
   tabs.ts                        overview | mixer | library | tools
-  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.6、REPO_URL 默认项目仓库）
+  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.7、REPO_URL 默认项目仓库）
   server/                        auth/config/db（migration v1–v3: users/sessions/mixes/auth_attempts/tool_layouts/user_settings）/http/logger/logging/mixes/session
 hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
 i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
@@ -103,7 +103,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - **声景库标题与工具行（2026-12-20 修订）**：`.top` 用一个 CSS Grid + `.head/.controls { display: contents }` 重排——桌面端标题/副标题占上两行，第三行为「分类 chip（左）/ 已选 N 轨胶囊 + 清空按钮（中）/ 搜索框（右）」；≤640px 网格改为 `title selection / subtitle / cats / search`，把「已选 N 轨」胶囊（`library.selectedCount`，accent-soft 底 + accent 边/字，`useAudibleCount()`）与移植自混音台的「清空」按钮（`.clearBtn`，`data-library-clear`，空态禁用、细指针 hover 红、触屏 `:active` 红；`unselectAll()` + `mixer.toastClear`）移到「自然声景库 84 / 84」标题同一行右侧，分类与搜索各占整行。计数改为 `.count`（inline-flex、`gap: .16em–.2em`，各数字 `min-width: 2ch` 等宽占位，避免 5→10 或筛选时抖动），标题文字 `.titleText` 以省略号兜底但不换行、不压住按钮；≤640px 标题/计数 15px、≤380px 14.5px/14px 并收紧胶囊内边距与间距（≤340px 隐藏清空图标），320–390px 中文/英文实测不换行、不溢出、无截断（英文标题精简为 `Sound Library`）。
 - Hero 播放胶囊：桌面 `min(416px, 100%) × 62px`（`minmax(0,1fr) 112px 46px`，标签列固定 112px）；≤440px 高 56px / 标签列 92px / 播放键 42px / 标签 12.5px；≤380px 标签列 88px / 标签 12px。固定标签列让空闲与播放两态的胶囊、频谱槽、21 点布局完全一致（桌面槽 212px / 画布 184px；390 宽槽 167.5px；360 宽槽 147.5px）。
 - 底部播放条：桌面 `width: min(520px, calc(100% - 28px))`；`≤640px` 对齐页面 90% 框架并封顶 `360px`（360 宽 = 324px），高度压缩为 32px 圆键 + 7px 内边距（约 48px）；底部位置 `max(16px/10px, env(safe-area-inset-bottom))`。
-- **移动端状态栏融合与全屏兼容（2026-12-20 修订）**：`viewport` 含 `viewport-fit=cover`；`html` 背景 `var(--color-background)`，顶栏 `padding-top: env(safe-area-inset-top)` 使顶栏背景延伸到状态栏区域、`scroll-padding-top` 计入安全区。`theme-color`（`layout.astro` 首帧前内联脚本 + `lib/theme.ts` 的 `THEME_COLORS`）与 manifest `theme_color`（`astro.config.mjs`）统一设为顶栏上缘实际颜色：暗色 `#0b1017`、亮色 `#fcfcfd`，主题切换/系统主题变化时同步更新。安装后的 PWA 由该色渲染状态栏（Android WebAPK 读取 manifest/meta；iOS 15+ 主屏幕 App 默认状态栏样式实测读取 `theme-color` meta），与顶栏无缝衔接；普通浏览器标签页的系统状态栏属于浏览器/系统 UI，网页无法绘制或强制合并（只能通过 `theme-color` 影响地址栏/工具栏与顶栏同色，Chrome 135+ Android 边到边也仅延伸到手势导航栏），属于平台限制。已知限制：部分 Android WebAPK 版本在亮色主题下可能保留 manifest 的暗色 `theme_color` 直至系统刷新清单。**2026-12-20 补丁**：manifest 增加 `display_override: ['fullscreen', 'standalone']`（Android 安装后全屏隐藏状态栏，iOS 忽略 override 仍用 `display: standalone`）；`layout.astro` 增加 `mobile-web-app-capable` / `apple-mobile-web-app-capable` / `apple-mobile-web-app-title` / `apple-mobile-web-app-status-bar-style`（暗色 `black-translucent` 让深色顶栏延伸到状态栏下、亮色首帧脚本与 `applyTheme()` 切为 `default` 保证深色图标可读）；已安装旧 PWA 可能缓存原 manifest/meta，需删除重装或等系统刷新。
+- **移动端状态栏融合与全屏兼容（2026-12-20 修订）**：`viewport` 含 `viewport-fit=cover`；`html` 背景 `var(--color-background)`，顶栏 `padding-top: env(safe-area-inset-top)` 使顶栏背景延伸到状态栏区域、`scroll-padding-top` 计入安全区。`theme-color`（`layout.astro` 首帧前内联脚本 + `lib/theme.ts` 的 `THEME_COLORS`）与 manifest `theme_color`（`astro.config.mjs`）统一设为顶栏上缘实际颜色：暗色 `#0b1017`、亮色 `#fcfcfd`，主题切换/系统主题变化时同步更新。安装后的 PWA 由该色渲染状态栏（Android WebAPK 读取 manifest/meta；iOS 15+ 主屏幕 App 默认状态栏样式实测读取 `theme-color` meta），与顶栏无缝衔接；普通浏览器标签页的系统状态栏属于浏览器/系统 UI，网页无法绘制或强制合并（只能通过 `theme-color` 影响地址栏/工具栏与顶栏同色，Chrome 135+ Android 边到边也仅延伸到手势导航栏），属于平台限制。已知限制：部分 Android WebAPK 版本在亮色主题下可能保留 manifest 的暗色 `theme_color` 直至系统刷新清单。**2026-12-20 补丁（已回退 fullscreen）**：`layout.astro` 增加 `mobile-web-app-capable` / `apple-mobile-web-app-capable` / `apple-mobile-web-app-title` / `apple-mobile-web-app-status-bar-style`（暗色 `black-translucent` 让深色顶栏延伸到状态栏下、亮色首帧脚本与 `applyTheme()` 切为 `default` 保证深色图标可读）。manifest **只保留 `display: 'standalone'`，不要再加 `display_override: ['fullscreen', ...]`**：v0.3.6 曾加入 `display_override: ['fullscreen', 'standalone']`，Chromium 会因此以沉浸式 fullscreen 启动已安装 PWA——隐藏状态栏图标、把状态栏/导航栏与屏幕挖孔（cutout）区强制涂成纯黑，并在 fullscreen 下忽略 `theme_color`（Chromium 在 `display: fullscreen` 时明确丢弃 manifest 品牌色），手机上表现为顶部一条纯黑、无图标、亮色主题也不变色的区域。安卓 Chrome/Edge 安装的 PWA 会缓存安装时的 manifest，修改后需卸载重装（或等 WebAPK 后台刷新清单）；`src/lib/theme.ts` 的动态 `theme-color` 逻辑无需改动。
 - **Hero 画报版式（2026-12-20 修订，全端统一）**：**桌面（>960px）为全宽电影画报**——`.hero` 深色底（`--hero-card-bg`，亮色锁深石板蓝 `#16202e`）、`min-height: clamp(440px, 42vw, 540px)`、`padding: 48px 0 56px`、`margin-bottom: 22px`、`overflow: hidden`；`.art` 绝对定位 `inset: 0` 铺满整个 `.hero`（`.inner` 桌面不定位，让 `.art` 以 `.hero` 为包含块），`.copy` 叠在其上（`position: relative; z-index: 2; max-width: min(520px, 52%)`）与下方 90%/1180px 容器左对齐；`.art::after` 左侧 scrim（`--hero-card-scrim` 0% 100% → 28% 90% → 48% 52% → 68% 12% → 82% 透明）+ 底部暗角（`--hero-card-scrim` 72% → 18% 透明）；`hero-stage` 去掉四边羽化 `--edge-mask`，`.layer` 全幅 `background-position: 72% 75%`（宽屏保留右半主体与水滴/叶片）、亮色主题 `filter: brightness(1.06) contrast(0.96)`；**6 个快捷声景 + 自定义混音（两套风格共 14 张）桌面端 `.layer` 改为 `left: 20%; width: 80%`（右对齐占 80% 宽，主体约缩小 20%，左侧 20% 为石板底色并与 scrim 融合；`.layer` 带 `data-art-key`，默认主图保持全幅）**；标题/描述统一 `--hero-card-title` / `--hero-card-desc` + 固定暗色投影；`HeroAmbient` 仅 ≤960px 显示（桌面 `display: none`）；标题原 `--hero-title-color` / `--hero-title-shadow` token 已删。
 - **Hero 画报卡片（≤960px）**：`≤960px` 首屏为「独立夜景画报卡片」——`.copy { display: contents }` 让 intro / actions 成为 `.inner` 网格项；`.art` 与 `.intro` 同占第 1 行叠放，**主图整幅铺满卡片（无 mask）**：`≤640px` 用 `aspect-ratio: 16/9`（整张 16:9 图完整呈现），641–960px 高 `clamp(250px, 36vw, 340px)`（横向满宽、仅裁上下）；卡片底色/遮罩/文字/边框/阴影用 `--hero-card-*` token：暗色卡片 `#080b10`，亮色卡片锁深石板蓝 `#16202e` + 浅色文字（`--hero-card-title #e8eef7` / `--hero-card-desc`），`.art::after` 用 `--hero-card-scrim` 深色渐变（0% 100% → 24% 86% → 46% 46% → 64% 10% → 76% 透明），亮色主题不再把左半涂白；标题 `≤640px` 为 `clamp(1.55rem, 7vw, 1.85rem)`、第二行缩进 0.5em；`HeroActions` 在画报下方通栏（`≤640px` 100%，641–960px `min(100%,460px)`）；已删除 `hero.tagline` 与 `.tagline` 元素。
 
@@ -183,17 +183,24 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - Astro 模板 `<style>` 不作用于 React 岛内部节点，岛内样式放 `.module.css`。
 - 新增 i18n 词条需同时改 `zh-CN.ts` 与 `en.ts`（`tests/i18n.test.ts` 校验键集合、占位符与已用键存在）。
 
-## 8. v0.3.6 主要变更（2026-12-20）
+## 8. v0.3.7 主要变更（2026-12-20）
 
-- **账号入口已登录态**：未登录保持玻璃圆钮；已登录时账号按钮整体改为琥珀色（`--color-amber` / `--color-amber-soft` / `--color-amber-border`，带柔光外圈），并移除右上角状态圆点。
-- **PWA 全屏与状态栏**：manifest 增加 `display_override: ['fullscreen', 'standalone']`，Android 安装后优先全屏隐藏状态栏（iOS 保持 `standalone`）；补充 `mobile-web-app-capable`、`apple-mobile-web-app-capable`、`apple-mobile-web-app-title` 与 `apple-mobile-web-app-status-bar-style` meta，暗色 `black-translucent` 让顶栏背景延伸到状态栏下方，亮色通过首帧脚本与 `applyTheme()` 切为 `default`。
+- **PWA 状态栏修复（回退 fullscreen）**：manifest 删除 `display_override: ['fullscreen', 'standalone']`，只保留 `display: 'standalone'`。Chromium 会以 `display_override` 数组首个受支持模式启动已安装 PWA；`fullscreen` 下状态栏图标被隐藏、状态栏/导航栏与屏幕挖孔区被强制涂成纯黑且 `theme_color` 被忽略，导致 Android 安装后顶部出现一条不可读的纯黑区域（亮色主题也不变色）。改回 `standalone` 后状态栏恢复显示并跟随 `meta[name="theme-color"]`（暗 `#0b1017` / 亮 `#fcfcfd`）。`layout.astro` 的 apple metas 与 `lib/theme.ts` 的 `applyTheme()` 不变；已安装的旧 PWA 需卸载重装（或等 WebAPK 后台刷新清单）才会生效。
+- **账号入口已登录态还原为小圆点**：撤销 v0.3.6 的「整体琥珀填充」样式，恢复 v0.3.5 的玻璃圆钮 + 右上角 7px 琥珀圆点（`account-button.module.css` `.dot`：`--color-amber` 底、`--color-background` 描边、`--color-amber-soft` 外圈）；`account-button.tsx` 去掉 `styles.signedIn`，恢复登录后条件渲染圆点；弹窗内用户名与退出按钮保持琥珀。
+- **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.7`。
+- **验证**：`biome check .` 0 issue、`astro check` 0 errors / 0 warnings、Vitest 116/116（12 文件）、`astro build` 成功（PWA 预缓存 68 项 / 1392 KiB）、`smoke-api` 38/38；构建产物与运行中服务的 `manifest.webmanifest` 仅 `"display":"standalone"`、无 `display_override` / `fullscreen`；无头 Edge 390×844 实测登录后账号按钮仍为玻璃底、仅多出 7×7px 琥珀圆点，点击亮色后 `meta[name="theme-color"]` `#0b1017 → #fcfcfd`。
+
+## 8.1 v0.3.6 主要变更（2026-12-20）
+
+- **账号入口已登录态**：已登录时账号按钮整体改为琥珀色（`--color-amber` / `--color-amber-soft` / `--color-amber-border`，带柔光外圈），并移除右上角状态圆点（v0.3.7 已回退为玻璃圆钮 + 琥珀小圆点）。
+- **PWA 全屏与状态栏**：manifest 增加 `display_override: ['fullscreen', 'standalone']`（Android 全屏隐藏状态栏；v0.3.7 因 fullscreen 导致顶部黑条与 `theme_color` 失效已移除，只保留 `standalone`）；补充 `mobile-web-app-capable`、`apple-mobile-web-app-capable`、`apple-mobile-web-app-title` 与 `apple-mobile-web-app-status-bar-style` meta，暗色 `black-translucent` 让顶栏背景延伸到状态栏下方，亮色通过首帧脚本与 `applyTheme()` 切为 `default`。
 - **移动端 Hero 背景收束**：`HeroAmbient` 在 ≤960px 下由 `inset: -10px 0` 改为 `inset: -10px 0 0`（不再向下溢出 Hero 10px），并在底部增加 44px 渐隐遮罩；修复模糊画作背景在「快捷声景 + 6 组预设」标题行顶部裁出硬边灰带的问题（亮色主题更明显）。
 - **首屏音频池告警**：`useSoundEffect` 改为首次调用 `play()` 时才创建 `Howl({ html5: true })`，避免 Howler 解锁池尚未填充时构造 HTML5 音频对象而输出 `HTML5 Audio pool exhausted`。
 - **表单字段无障碍警告**：为全部原生 `input` / `select` / `textarea` 与搜索框补齐 `id` / `name` 属性，消除浏览器 “A form field element should have an id or name attribute”。
 - **控制台 preload 告警**：`preload ... request credentials mode does not match` 来自 Cloudflare Rocket Loader 对 ES module 脚本的改写，已在 Cloudflare 后台关闭 Rocket Loader，代码侧不保留绕过钩子。
 - **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.6`。
 
-## 8.1 v0.3.5 主要变更（2026-12-20）
+## 8.2 v0.3.5 主要变更（2026-12-20）
 
 - **移动端状态栏与顶栏底色统一**：`THEME_COLORS` 改为顶栏上缘实际颜色（暗 `#0b1017` / 亮 `#fcfcfd`），首帧内联脚本与 `applyTheme()` 同步更新 `theme-color`，manifest `theme_color` 一致；保留 `viewport-fit=cover`、顶栏 `env(safe-area-inset-top)` 延伸与 `html` 主题背景。安装后的 PWA 状态栏与顶栏无缝同色；普通浏览器标签页的系统状态栏无法由网页绘制（平台限制，仅能通过 `theme-color` 让地址栏/工具栏同色）。
 - **声景库移动端标题行**：`≤640px` 网格为 `title selection / subtitle / cats / search`，「已选 N 轨」胶囊 + 「清空」按钮移到「自然声景库 84 / 84」同行右侧；计数采用 `min-width: 2ch` 等宽占位、标题不换行省略兜底；320–390px 中英文实测不换行、不溢出、无截断；英文标题精简为 `Sound Library`。
@@ -202,7 +209,7 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **CHANGELOG 重写**：仅保留 RainZen 0.2.0 以来版本记录（中文），删除上游 Moodist 历史日志。
 - **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.5`。
 
-## 8.2 v0.3.2 主要变更（2026-12-20）
+## 8.3 v0.3.2 主要变更（2026-12-20）
 
 - **场景图文联动 + 两套图案风格**：16 张新主图（日系漫画 / 3D 黏土微缩）导出 960/1440 webp；默认/经典场景/未显式选择的 SC-01 → 默认主图 +「云舒雨落 / 静谧自成」；6 个快捷声景 → 各自场景图 + 专属短标题；自定义混音与已保存方案 → 自定义混音主图 +「随心混响 / 自在听雨」。设置弹窗与主菜单新增「图案风格」切换（默认日系漫画），`<html data-art-style>` 首帧前写入 + CSS 变量换图，首帧即目标风格且只下载当前风格；`og.jpg`/`banner` 用新默认主图重生成。
 - **云端设置同步**：DB migration v3 `user_settings` + `GET/PUT /api/settings`；登录后音量/主题/图案风格/语言随账号同步，未登录保存在本地。
@@ -215,12 +222,12 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **本轮后续修订（2026-12-20 晚，未发版）**：`THEME_COLORS` 暗 `#0b1017` / 亮 `#fcfcfd` 同步 `theme-color` 与 manifest `theme_color`（原 `#080b10` / `#f3f5f8` 与顶栏上缘不完全一致）；声景库移动端把已选/清空移到标题行右侧（桌面版式不变），计数等宽占位并收紧窄屏，英文标题改为 `Sound Library`；`README.md` 改为默认中文（英文 `README.en.md`），合并 `UPSTREAM.md` 与 `NOTICE.md` 后删除旧文件，删除未引用的 `src/hooks/use-local-storage.ts`，修正 README 过期描述（场景图文、PWA 68 项/1.35 MB、声音库约 105 MB、`/api/settings`、migration v3、目录结构）。
 - **资源清理与镜像瘦身**：删除无引用的 `public/sounds/binaural/*.wav`（5 个，13.2MB，旧双耳节拍遗留；现双耳/等时音由 Web Audio 生成）、旧品牌文件 `brand/rainzen-hero.jpg` / `brand/rainzen-brand-guidelines.pdf`、未引用图标 `public/favicon-64x64.png` / `brand/icon-128/192/256.png` / `brand/logo-1024×2`（同步精简 `generate-brand-assets.mjs`）；`.dockerignore` 排除 `brand/ assets/ docs/ .husky/ .vscode/ audit/ worklogs/`；运行镜像只复制 `backup-db.mjs` / `migrate-wheesys-db.mjs` / `reset-password.mjs`，不再携带 `smoke-api.mjs` 与生成脚本。
 
-## 8.3 v0.3.1 主要变更（在 v0.3.0 基础上）
+## 8.4 v0.3.1 主要变更（在 v0.3.0 基础上）
 
 - **可读日志与轮转落盘**：默认 `LOG_FORMAT=pretty` 单行可读日志（`LOG_FORMAT=json` 可切回）；`LOG_DIR` 下落盘 `rainzen.log` 并按 `LOG_MAX_SIZE`（默认 10m）轮转、`LOG_MAX_TOTAL_SIZE`（默认 50m）限制总量；Dockerfile/compose 新增 `/app/logs` 与 `rainzen-logs` 卷；CI 同步校验 pretty、json 与文件日志。
 - **LOGO 锁排与移动端**：文字标志整体下移 2px（听雨更贴近图形中线）；移除 `≤380px` 隐藏文字规则（360/320 宽显示完整 LOGO + 听雨/RAINZEN）；全站 `-webkit-tap-highlight-color: transparent` 消除移动端点击选中方框。
 
-## 8.4 v0.3.0 主要变更
+## 8.5 v0.3.0 主要变更
 
 - **安全加固（发布前代码审计修复）**：`TRUST_PROXY` 默认 `false`，开启时 `X-Forwarded-For` 仅取代理追加的最后一跳（回退 `X-Real-IP`）；`assertSameOrigin` 优先 `SITE_URL`，转发头仅在 `TRUST_PROXY=true` 时采信；`readJsonObject` 流式读取并硬限制 64 KB（分块上传超限立即 413）；登录限流改为 bcrypt 前同步预占（并发突发无法超额），成功登录释放 IP 预占并清空用户名失败记录；`Permissions-Policy` 全站、HTTPS 下输出 HSTS（`max-age=15552000`），`server.mjs` 为预渲染 HTML/静态资源补齐安全头；关闭 Astro 内置 `security.checkOrigin`（反代 HTTPS 下会误拒无请求体的同源 logout/DELETE），由应用层 `assertSameOrigin` 统一防护；`migrate-wheesys-db.mjs` 为新库写入 `user_version = 1`。详见 §6.1。
 - **工具标签页 + 菜单重构**：9 张工具卡片（单一 3 列网格、无分组、任意拖拽排序、增删、云端持久化）、`/api/tools-layout` + `tool_layouts` 表、关于弹窗、快捷键跳转卡片；删除心流计时全部代码与词条；混音台侧栏工具卡片（WidgetRail、相关 store/lib/i18n/样式与呼吸 store）全部删除，工具统一在「工具」页。

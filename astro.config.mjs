@@ -153,11 +153,14 @@ export default defineConfig({
         background_color: '#080b10',
         description: 'Natural rain sounds for sleep, meditation and calm.',
         lang: 'zh-CN',
+        // Keep `standalone` only; never add `display_override: ['fullscreen',
+        // ...]`. Chromium then launches the installed PWA in immersive
+        // fullscreen, which hides the status-bar icons, paints the status /
+        // navigation bar and the display-cutout area solid black, and ignores
+        // `theme_color` (Chromium drops the brand color in fullscreen). In
+        // standalone the status bar stays visible and follows the per-page
+        // `theme-color` meta (see THEME_COLORS in src/lib/theme.ts).
         display: 'standalone',
-        // Android picks fullscreen from display_override (hides the status
-        // bar for a true edge-to-edge PWA); iOS ignores display_override and
-        // keeps `display: standalone` with the black-translucent status bar.
-        display_override: ['fullscreen', 'standalone'],
         icons: [
           ...[128, 192, 256, 512].map(size => ({
             sizes: `${size}x${size}`,

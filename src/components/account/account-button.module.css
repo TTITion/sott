@@ -31,27 +31,18 @@
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
+}
 
-  /* Signed-in: the trigger itself carries the amber "saved/active" language
-     (no status dot). */
-  &.signedIn {
-    color: var(--color-amber);
-    background: var(--color-amber-soft);
-    border-color: var(--color-amber-border);
-    box-shadow:
-      var(--glass-control-shadow),
-      0 0 0 3px var(--color-amber-soft);
-
-    &:hover,
-    &:focus-visible {
-      color: var(--color-amber);
-      background: var(--color-amber-soft);
-      border-color: var(--color-amber);
-      box-shadow:
-        var(--glass-control-shadow-hover),
-        0 0 0 3px var(--color-amber-soft);
-    }
-  }
+.dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  background-color: var(--color-amber);
+  border: 1.5px solid var(--color-background);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-amber-soft);
 }
 
 .form {
