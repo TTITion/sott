@@ -166,7 +166,9 @@ export default defineConfig({
         scope: '/',
         short_name: 'RainZen',
         start_url: '/',
-        theme_color: '#080b10',
+        // Topbar top color (see THEME_COLORS in src/lib/theme.ts); the
+        // per-page theme-color meta overrides it at runtime for light theme.
+        theme_color: '#0b1017',
       },
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       registerType: 'prompt',

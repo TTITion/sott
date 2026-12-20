@@ -10,7 +10,7 @@
 - **统一文案**：网站标题与媒体会话标题均为 `RainZen 听雨 · 静谧自成`，媒体歌手 `RainZen`；界面主标题「云舒雨落 / 静谧自成」。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
 - **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
-- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.35 MB（移除未引用图标后）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中音频约 104 MB，已移除未引用的 binaural wav）。
+- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.35 MB（1387 KiB）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中 `public/sounds` 约 105 MB，已移除未引用的 binaural wav）。
 
 ## 2. 技术栈
 
@@ -24,8 +24,8 @@
 | 字体 | `@fontsource` 经 Astro `experimental.fonts`：Inter / Inter Tight / JetBrains Mono；中文系统字体栈 |
 | 后端 | Astro API Routes + better-sqlite3 + bcryptjs，独立 `server.mjs` 启动器 |
 | PWA | `@vite-pwa/astro`（generateSW，precache 只含应用壳，`/sounds/**` 运行时 CacheFirst） |
-| 测试/规范 | Vitest 5（96 项 / 10 文件）、Biome 2、`@astrojs/check`、GitHub Actions CI |
-| 部署 | 单容器多阶段 Dockerfile（amd64 + arm64），数据卷 `/app/data`（SQLite，migration v2） |
+| 测试/规范 | Vitest 5（116 项 / 12 文件）、Biome 2、`@astrojs/check`、GitHub Actions CI |
+| 部署 | 单容器多阶段 Dockerfile（amd64 + arm64），数据卷 `/app/data`（SQLite，migration v1–v3） |
 
 ## 3. 目录结构（`src/` 重点）
 
@@ -66,7 +66,7 @@ lib/
   audio-analyser.ts              Howler masterGain AnalyserNode
   tabs.ts                        overview | mixer | library | tools
   theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.2、REPO_URL 默认项目仓库）
-  server/                        auth/config/db（migration v2: tool_layouts）/http/logger/logging/mixes/session
+  server/                        auth/config/db（migration v1–v3: users/sessions/mixes/auth_attempts/tool_layouts/user_settings）/http/logger/logging/mixes/session
 hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
 i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
 styles/                          global.css → variables（color/typography）+ base（含 --z-* 层级 token）
@@ -100,10 +100,10 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 ### 4.4 版式与断点
 - 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面：品牌锁排 34px logo + 3px 间距 + 34px 高双行签名（`.brand-text` 为 flex 列 `justify-content: center; gap: 1.5px; width: max-content; height: 34px; transform: translateY(2px)`，签名整体较 logo 中线再下移 2px，让「听雨」更贴近图形水平中心、RAINZEN 底边仍落在图形高度内：听雨 14px / 行高 1、RAINZEN 7px / 行高 1 / 字距 0.04em / 颜色 `--color-foreground-subtler` / `margin-left: -0.16em` 使英文与听雨水平居中对齐（听雨位置不动，仅英文左移 1.12px）；`≤640px` 听雨 13px、RAINZEN 6.5px；品牌按钮宽 67.3px / ≤640px 65.1px，原先 `≤380px` 隐藏文字的规则已移除，360/320 宽仍显示完整「LOGO + 听雨/RAINZEN」（360 宽品牌 65.1px，距右侧按钮组 108.9px；320 宽余量 72.9px）），导航胶囊内边距 3px、标签 5px 12px（高约 36px），实时/方案胶囊高 32px（padding 0 10px、字号 10.5px），顶栏整体高约 57px；`≤1120px` 隐藏 `48 kHz` 次要读数以保证 4 个标签不被挤压，`≤960px` 实时胶囊独立成行，`≤560px` 三行（390px 实测顶栏约 132px）。
 - 弹窗 ≤640px 收窄内边距（`modal.module.css`）；快捷声景/声景库卡片网格：桌面 3 列、≤960px 2 列、≤620px 1 列；工具页卡片网格：桌面 3 列、≤900px 2 列、≤620px 1 列；混音台声轨 rack：桌面 3 列、≤1120px 2 列、≤640px 1 列。
-- **声景库工具行**：分类 chip 之后、搜索框之前为「已选 N 轨」胶囊（`library.selectedCount`，accent-soft 底 + accent 边/字，`useAudibleCount()` 统计）+ 移植自混音台的「清空」按钮（`.clearBtn` 玻璃胶囊 + 垃圾桶图标，`data-library-clear`，空态禁用、细指针 hover 红、触屏 `:active` 红；点击 `unselectAll()` 并提示 `mixer.toastClear`）；`.selection` 与 `.search` 均为 `margin-left: auto`，桌面端位于分类与搜索之间，≤640px 搜索独占一行、已选/清空右对齐在其上方。
+- **声景库标题与工具行（2026-12-20 修订）**：`.top` 用一个 CSS Grid + `.head/.controls { display: contents }` 重排——桌面端标题/副标题占上两行，第三行为「分类 chip（左）/ 已选 N 轨胶囊 + 清空按钮（中）/ 搜索框（右）」；≤640px 网格改为 `title selection / subtitle / cats / search`，把「已选 N 轨」胶囊（`library.selectedCount`，accent-soft 底 + accent 边/字，`useAudibleCount()`）与移植自混音台的「清空」按钮（`.clearBtn`，`data-library-clear`，空态禁用、细指针 hover 红、触屏 `:active` 红；`unselectAll()` + `mixer.toastClear`）移到「自然声景库 84 / 84」标题同一行右侧，分类与搜索各占整行。计数改为 `.count`（inline-flex、`gap: .16em–.2em`，各数字 `min-width: 2ch` 等宽占位，避免 5→10 或筛选时抖动），标题文字 `.titleText` 以省略号兜底但不换行、不压住按钮；≤640px 标题/计数 15px、≤380px 14.5px/14px 并收紧胶囊内边距与间距（≤340px 隐藏清空图标），320–390px 中文/英文实测不换行、不溢出、无截断（英文标题精简为 `Sound Library`）。
 - Hero 播放胶囊：桌面 `min(416px, 100%) × 62px`（`minmax(0,1fr) 112px 46px`，标签列固定 112px）；≤440px 高 56px / 标签列 92px / 播放键 42px / 标签 12.5px；≤380px 标签列 88px / 标签 12px。固定标签列让空闲与播放两态的胶囊、频谱槽、21 点布局完全一致（桌面槽 212px / 画布 184px；390 宽槽 167.5px；360 宽槽 147.5px）。
 - 底部播放条：桌面 `width: min(520px, calc(100% - 28px))`；`≤640px` 对齐页面 90% 框架并封顶 `360px`（360 宽 = 324px），高度压缩为 32px 圆键 + 7px 内边距（约 48px）；底部位置 `max(16px/10px, env(safe-area-inset-bottom))`。
-- **移动端 PWA 全屏兼容**：`viewport` 含 `viewport-fit=cover`；`html` 带 `background-color: var(--color-background)`；顶栏 `padding-top: env(safe-area-inset-top)` 使顶栏背景向上延伸到状态栏区域（与 `theme-color` / manifest `theme_color` 一致）；`scroll-padding-top` 计入安全区。
+- **移动端状态栏融合与全屏兼容（2026-12-20 修订）**：`viewport` 含 `viewport-fit=cover`；`html` 背景 `var(--color-background)`，顶栏 `padding-top: env(safe-area-inset-top)` 使顶栏背景延伸到状态栏区域、`scroll-padding-top` 计入安全区。`theme-color`（`layout.astro` 首帧前内联脚本 + `lib/theme.ts` 的 `THEME_COLORS`）与 manifest `theme_color`（`astro.config.mjs`）统一设为顶栏上缘实际颜色：暗色 `#0b1017`、亮色 `#fcfcfd`，主题切换/系统主题变化时同步更新。安装后的 PWA 由该色渲染状态栏（Android WebAPK 读取 manifest/meta；iOS 15+ 主屏幕 App 默认状态栏样式实测读取 `theme-color` meta），与顶栏无缝衔接；普通浏览器标签页的系统状态栏属于浏览器/系统 UI，网页无法绘制或强制合并（只能通过 `theme-color` 影响地址栏/工具栏与顶栏同色，Chrome 135+ Android 边到边也仅延伸到手势导航栏），属于平台限制。已知限制：部分 Android WebAPK 版本在亮色主题下可能保留 manifest 的暗色 `theme_color` 直至系统刷新清单；iOS 未采用 `black-translucent`（会造成亮色主题白字图标不可读），而由 `theme-color` 着色状态栏条。
 - **Hero 画报版式（2026-12-20 修订，全端统一）**：**桌面（>960px）为全宽电影画报**——`.hero` 深色底（`--hero-card-bg`，亮色锁深石板蓝 `#16202e`）、`min-height: clamp(440px, 42vw, 540px)`、`padding: 48px 0 56px`、`margin-bottom: 22px`、`overflow: hidden`；`.art` 绝对定位 `inset: 0` 铺满整个 `.hero`（`.inner` 桌面不定位，让 `.art` 以 `.hero` 为包含块），`.copy` 叠在其上（`position: relative; z-index: 2; max-width: min(520px, 52%)`）与下方 90%/1180px 容器左对齐；`.art::after` 左侧 scrim（`--hero-card-scrim` 0% 100% → 28% 90% → 48% 52% → 68% 12% → 82% 透明）+ 底部暗角（`--hero-card-scrim` 72% → 18% 透明）；`hero-stage` 去掉四边羽化 `--edge-mask`，`.layer` 全幅 `background-position: 72% 75%`（宽屏保留右半主体与水滴/叶片）、亮色主题 `filter: brightness(1.06) contrast(0.96)`；**6 个快捷声景 + 自定义混音（两套风格共 14 张）桌面端 `.layer` 改为 `left: 20%; width: 80%`（右对齐占 80% 宽，主体约缩小 20%，左侧 20% 为石板底色并与 scrim 融合；`.layer` 带 `data-art-key`，默认主图保持全幅）**；标题/描述统一 `--hero-card-title` / `--hero-card-desc` + 固定暗色投影；`HeroAmbient` 仅 ≤960px 显示（桌面 `display: none`）；标题原 `--hero-title-color` / `--hero-title-shadow` token 已删。
 - **Hero 画报卡片（≤960px）**：`≤960px` 首屏为「独立夜景画报卡片」——`.copy { display: contents }` 让 intro / actions 成为 `.inner` 网格项；`.art` 与 `.intro` 同占第 1 行叠放，**主图整幅铺满卡片（无 mask）**：`≤640px` 用 `aspect-ratio: 16/9`（整张 16:9 图完整呈现），641–960px 高 `clamp(250px, 36vw, 340px)`（横向满宽、仅裁上下）；卡片底色/遮罩/文字/边框/阴影用 `--hero-card-*` token：暗色卡片 `#080b10`，亮色卡片锁深石板蓝 `#16202e` + 浅色文字（`--hero-card-title #e8eef7` / `--hero-card-desc`），`.art::after` 用 `--hero-card-scrim` 深色渐变（0% 100% → 24% 86% → 46% 46% → 64% 10% → 76% 透明），亮色主题不再把左半涂白；标题 `≤640px` 为 `clamp(1.55rem, 7vw, 1.85rem)`、第二行缩进 0.5em；`HeroActions` 在画报下方通栏（`≤640px` 100%，641–960px `min(100%,460px)`）；已删除 `hero.tagline` 与 `.tagline` 元素。
 
@@ -147,7 +147,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
   - v3：`user_settings (user_id PK REFERENCES users(id) ON DELETE CASCADE, settings TEXT, updated_at TEXT)`；`getUserSettings(userId)` / `saveUserSettings(userId, json)`（UPSERT）。
 - **API**：`POST /api/auth/register|login|logout`、`GET /api/auth/me`、`GET/POST /api/mixes`、`GET/PUT/DELETE /api/mixes/[id]`、`GET/PUT /api/tools-layout`（PUT 校验同源、仅允许 `layout` 字段、`sanitizeToolLayout` 失败返回 `INVALID_INPUT`）、`GET/PUT /api/settings`（登录用户；PUT 同源、仅允许 `settings` 字段，`sanitizeSyncedSettings` 校验 `alarmVolume/globalVolume(0..1 夹取) / artStyle(manga|clay) / theme(dark|light|system)`，拒绝未知键与非法值，缺失键取默认值；`settings` 为 null 表示该账号尚未保存过）、`GET /api/health`。
 - **云端设置同步**（`lib/settings-sync.ts`、`components/cloud/cloud-settings-sync.tsx`，挂载于顶栏 `TopbarActions`）：登录后先 `GET /api/settings`，有云端记录则以云端覆盖本地（音量、图案风格、主题、**语言**）；无记录则把当前本地设置 `PUT` 上去；之后本地任何设置变化 500ms 防抖 `PUT`。未登录只写本地（`moodist-settings`、`moodist-theme`、`rainzen-art-style`、`rainzen-language`）。语言：`applyLocalePreference` 在云端语言与当前页不符时写入 localStorage/cookie 并跳转对应 `/en`、`/` 路由；`switchLocale` 改为异步，登录状态下先 `PUT` 合并后的设置（含新语言与当前音量/主题/风格）再跳转，避免刷新后被旧云端语言回滚。`GET/PUT /api/settings` 的 `sanitizeSyncedSettings` 增加 `language (zh-CN|en)`。
-- **PWA**：`astro.config.mjs` 中 `generateSW` 仅预缓存 JS/CSS/HTML/字体/图标（约 1.5MB），忽略 `sounds/**`、`og.jpg`；`runtimeCaching` 对 `/sounds/*.mp3|wav` 使用 `CacheFirst`（缓存 `rainzen-audio-v1`，最多 120 条 / 30 天，支持 Range）。
+- **PWA**：`astro.config.mjs` 中 `generateSW` 仅预缓存 JS/CSS/HTML/字体/图标（约 1.35MB，68 项），忽略 `sounds/**`、`og.jpg`；`runtimeCaching` 对 `/sounds/*.mp3|wav` 使用 `CacheFirst`（缓存 `rainzen-audio-v1`，最多 120 条 / 30 天，支持 Range）。
 - **react-icons 构建插件**：`astro.config.mjs` 的 `reactIconsEsm()` 将 `react-icons/<pack>` 解析为虚拟 ESM 模块（内联 `iconContext/iconBase` 运行时代码，去掉对 `../lib` 的无扩展名目录导入），使 dev/build SSR 与客户端摇树都正常。
 - **Docker / CI**：`Dockerfile`、`docker-compose*.yml`、`.github/workflows/ci.yml`、`docker-publish.yml`（行为不变）。
 
@@ -159,7 +159,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - **请求体上限**：`readJsonObject` 用 `request.body.getReader()` 流式读取并累计字节数，超过 64 KB（`JSON_BODY_LIMIT_BYTES`）立即 `reader.cancel()` 并返回 `413 PAYLOAD_TOO_LARGE`；`Content-Length` 仅作提前拒绝，不依赖它（缺失或伪造时由流式计数兜底）。
 - **登录限流预占**：`authenticate` 在 `bcrypt` 之前同步完成两项配额检查并各写入一条 `auth_attempts`（`reserveLoginAttempt`），消除并发突发绕过窗口；成功后删除本次 IP 预占记录（失败计数保留）并清空该用户名失败记录（`releaseSuccessfulLogin`）。注册限流原本即为同步「先查后记」。
 - **安全响应头**：`Permissions-Policy: camera=(), microphone=(), geolocation=()` 全站所有响应；`Strict-Transport-Security: max-age=15552000`（不含 `includeSubDomains`）仅在 HTTPS 部署输出——直连 TLS、`SITE_URL=https://…`、`COOKIE_SECURE=true`、或 `TRUST_PROXY=true` 且可信代理传入 `X-Forwarded-Proto: https`。`src/middleware.ts` 负责 SSR/API，`server.mjs` 负责静态文件与预渲染 HTML（含 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options`）。未启用完整 CSP。
-- **迁移脚本**：`scripts/migrate-wheesys-db.mjs` 创建新目标库后仅在 `user_version < 1` 时写入 `PRAGMA user_version = 1`，不降级更高版本库；首次启动自动执行 v2 创建 `tool_layouts`。
+- **迁移脚本**：`scripts/migrate-wheesys-db.mjs` 创建新目标库后仅在 `user_version < 1` 时写入 `PRAGMA user_version = 1`，不降级更高版本库；首次启动自动执行 v2 创建 `tool_layouts`、v3 创建 `user_settings`。
 - **部署配置建议**：HTTPS 反代场景设 `SITE_URL=https://实际域名`、`TRUST_PROXY=true`（代理覆盖转发头）；纯 HTTP 或直接暴露 8080 时保持 `TRUST_PROXY=false`。`COOKIE_SECURE` 通常留空由 `SITE_URL` 推导。审计中未实施项：SEC-003 代码默认值改严（用上述环境变量解决）、SEC-006 登录时序枚举、SEC-009 共享浏览器布局串号、SEC-010 待办 store 校验、SEC-011 Actions 固定 SHA。
 
 ## 7. 命令与验证
@@ -171,7 +171,7 @@ pnpm build
 pnpm start:prod
 pnpm check       # biome check .
 pnpm typecheck   # astro check
-pnpm test        # vitest run（115 项 / 12 文件）
+pnpm test        # vitest run（116 项 / 12 文件）
 pnpm smoke:api   # SMOKE_BASE_URL，默认 http://127.0.0.1:8080
 pnpm brand:assets
 pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
@@ -193,6 +193,7 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **选中态统一 + 琥珀语义调整**：统一 `--selected-*` 配方；顶栏/分段开关/主题切换保留玻璃胶囊 + accent 强调；已载入=琥珀、播放中=accent（快捷声景与经典场景一致）；声景库条目选中改为经典场景同款；金色渐变 token 全部移除、主按钮改实心琥珀，账号已登录圆点/用户名/云端徽标等改琥珀，恢复场景/混音信息自定义态/声景库计数/工具定位高亮/菜单激活点改 accent。
 - **工具页**：去掉「N 张卡片」、管理按钮移至标题行右侧；取消手柄改为长按整块标题行拖拽（触屏 400ms / 鼠标即拖，移动阈值 8px、底色渐显 + 卡片抬起 + ghost 弹出 + 触觉反馈）；恢复默认带按压/依次落入动画 + snackbar；混音台「清空」hover 仅限可悬停设备、增加按压反馈并在空混音时禁用。
 - **日志**：pretty 格式改为 `日期 时间 [标签] 级别 内容`、UA 简化、`LOG_COLOR`（Docker 默认 `always`）。
+- **本轮后续修订（2026-12-20 晚，未发版）**：`THEME_COLORS` 暗 `#0b1017` / 亮 `#fcfcfd` 同步 `theme-color` 与 manifest `theme_color`（原 `#080b10` / `#f3f5f8` 与顶栏上缘不完全一致）；声景库移动端把已选/清空移到标题行右侧（桌面版式不变），计数等宽占位并收紧窄屏，英文标题改为 `Sound Library`；`README.md` 改为默认中文（英文 `README.en.md`），合并 `UPSTREAM.md` 与 `NOTICE.md` 后删除旧文件，删除未引用的 `src/hooks/use-local-storage.ts`，修正 README 过期描述（场景图文、PWA 68 项/1.35 MB、声音库约 105 MB、`/api/settings`、migration v3、目录结构）。
 - **资源清理与镜像瘦身**：删除无引用的 `public/sounds/binaural/*.wav`（5 个，13.2MB，旧双耳节拍遗留；现双耳/等时音由 Web Audio 生成）、旧品牌文件 `brand/rainzen-hero.jpg` / `brand/rainzen-brand-guidelines.pdf`、未引用图标 `public/favicon-64x64.png` / `brand/icon-128/192/256.png` / `brand/logo-1024×2`（同步精简 `generate-brand-assets.mjs`）；`.dockerignore` 排除 `brand/ assets/ docs/ .husky/ .vscode/ audit/ worklogs/`；运行镜像只复制 `backup-db.mjs` / `migrate-wheesys-db.mjs` / `reset-password.mjs`，不再携带 `smoke-api.mjs` 与生成脚本。
 
 ## 8.1 v0.3.1 主要变更（在 v0.3.0 基础上）

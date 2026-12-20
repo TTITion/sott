@@ -2,44 +2,84 @@
   padding: 18px 0 28px;
 }
 
-.head {
-  margin-bottom: 16px;
+/* Heading + toolbar share one grid so the selection pills can sit in the
+   controls row on desktop and on the heading row on phones without
+   duplicating markup. */
+.top {
+  display: grid;
+  grid-template-areas:
+    'title title title'
+    'subtitle subtitle subtitle'
+    'cats selection search';
+  grid-template-columns: minmax(0, 1fr) auto minmax(200px, 340px);
+  column-gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.head,
+.controls {
+  display: contents;
 }
 
 .title {
+  display: flex;
+  grid-area: title;
+  align-items: baseline;
+  min-width: 0;
   font-family: var(--font-heading);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--color-foreground);
+  white-space: nowrap;
+}
+
+.titleText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .count {
-  margin-left: 7px;
+  display: inline-flex;
+  flex: none;
+  gap: 0.2em;
+  align-items: baseline;
+  margin-left: 6px;
   font-size: 16px;
+  font-variant-numeric: tabular-nums;
   color: var(--color-accent);
+  white-space: nowrap;
+}
+
+/* Reserve two digit slots per number so filtering (84/84 → 6/84) does not
+   shift the heading or the pills beside it. */
+.countValue {
+  min-width: 2ch;
+  text-align: center;
+}
+
+.countSlash {
+  opacity: 0.72;
 }
 
 .subtitle {
+  grid-area: subtitle;
   margin-top: 4px;
   font-size: 12.5px;
   color: var(--color-foreground-subtler);
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
 .categories {
   display: flex;
   flex-wrap: wrap;
+  grid-area: cats;
   gap: 8px;
   align-items: center;
+  min-width: 0;
+  margin-top: 16px;
 }
 
 .chip {
@@ -83,9 +123,11 @@
 .selection {
   display: flex;
   flex: none;
+  grid-area: selection;
   gap: 8px;
   align-items: center;
-  margin-left: auto;
+  justify-self: end;
+  margin-top: 16px;
 }
 
 .selectedCount {
@@ -166,10 +208,11 @@
 
 .search {
   position: relative;
-  flex: 1 1 220px;
-  min-width: 200px;
-  max-width: 340px;
-  margin-left: auto;
+  grid-area: search;
+  justify-self: end;
+  width: 100%;
+  min-width: 0;
+  margin-top: 16px;
 }
 
 .searchIcon {
@@ -302,10 +345,102 @@
     padding: 16px 0 24px;
   }
 
+  /* Phone layout: selection pills move up beside the heading, categories
+     and search keep their own full-width rows. */
+  .top {
+    grid-template-areas:
+      'title selection'
+      'subtitle subtitle'
+      'cats cats'
+      'search search';
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 8px;
+  }
+
+  .title {
+    min-width: 0;
+    font-size: 15px;
+  }
+
+  .count {
+    gap: 0.16em;
+    margin-left: 4px;
+    font-size: 15px;
+  }
+
+  .selection {
+    gap: 6px;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .categories {
+    margin-top: 12px;
+  }
+
   .search {
-    flex-basis: 100%;
-    max-width: none;
-    margin-left: 0;
+    justify-self: stretch;
+    margin-top: 12px;
+  }
+}
+
+@media (width <= 380px) {
+  .top {
+    column-gap: 6px;
+  }
+
+  .title {
+    font-size: 14.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .count {
+    gap: 0.12em;
+    margin-left: 4px;
+    font-size: 14px;
+  }
+
+  .selection {
+    gap: 4px;
+  }
+
+  .selectedCount {
+    padding: 6px 9px;
+    font-size: 11.5px;
+  }
+
+  .clearBtn {
+    gap: 4px;
+    padding: 6px 9px;
+    font-size: 11.5px;
+
+    & svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
+@media (width <= 340px) {
+  .title {
+    font-size: 14px;
+  }
+
+  .count {
+    margin-left: 3px;
+    font-size: 13px;
+  }
+
+  .selectedCount {
+    padding: 5px 8px;
+  }
+
+  .clearBtn {
+    padding: 5px 8px;
+
+    & svg {
+      display: none;
+    }
   }
 }
 

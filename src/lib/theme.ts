@@ -5,6 +5,18 @@ export type Theme = 'dark' | 'light' | 'system';
 export const DEFAULT_THEME: Theme = 'dark';
 export const themes: Theme[] = ['system', 'light', 'dark'];
 
+/**
+ * Browser/OS chrome color (address bar, installed-PWA status bar).
+ * Matches the top edge of `.topbar` (its translucent gradient over the page
+ * canvas) so the system status bar reads as a continuation of the page top.
+ * Keep in sync with the pre-paint script in `src/layouts/layout.astro` and
+ * `theme_color` in `astro.config.mjs`.
+ */
+export const THEME_COLORS = {
+  dark: '#0b1017',
+  light: '#fcfcfd',
+} as const;
+
 export function savedThemePreference(): Theme {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
 
@@ -29,10 +41,7 @@ export function applyTheme(theme: Theme) {
   const themeColor = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"]',
   );
-  themeColor?.setAttribute(
-    'content',
-    resolvedTheme === 'dark' ? '#080b10' : '#f3f5f8',
-  );
+  themeColor?.setAttribute('content', THEME_COLORS[resolvedTheme]);
 
   window.dispatchEvent(new CustomEvent('themechange'));
 }

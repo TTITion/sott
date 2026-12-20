@@ -271,7 +271,7 @@ export const en = {
     },
   },
   library: {
-    title: 'Nature Sound Library',
+    title: 'Sound Library',
     subtitle:
       'Browse every sound by category — tap an entry to add or remove it from the current mix',
     all: 'All',

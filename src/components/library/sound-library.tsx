@@ -93,86 +93,96 @@ function SoundLibraryInner() {
 
   return (
     <Container className={styles.panel}>
-      <div className={styles.head}>
-        <h2 className={styles.title}>
-          {t('library.title')}
-          <span className={cn(styles.count, 'mono')}>
-            {items.length} / {total}
-          </span>
-        </h2>
-        <p className={styles.subtitle}>{t('library.subtitle')}</p>
-      </div>
+      <div className={styles.top}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>
+            <span className={styles.titleText}>{t('library.title')}</span>
+            <span className={cn(styles.count, 'mono')}>
+              <span className={styles.countValue}>{items.length}</span>
+              <span className={styles.countSlash}>/</span>
+              <span className={styles.countValue}>{total}</span>
+            </span>
+          </h2>
+          <p className={styles.subtitle}>{t('library.subtitle')}</p>
+        </div>
 
-      <div className={styles.controls}>
-        <div
-          aria-label={t('browse.categoriesAria')}
-          className={styles.categories}
-          role="group"
-        >
-          <button
-            aria-pressed={category === 'all'}
-            className={cn(styles.chip, category === 'all' && styles.chipActive)}
-            type="button"
-            onClick={() => setCategory('all')}
+        <div className={styles.controls}>
+          <div
+            aria-label={t('browse.categoriesAria')}
+            className={styles.categories}
+            role="group"
           >
-            {t('library.all')}
-          </button>
-          {CATEGORY_IDS.map(id => (
             <button
-              aria-pressed={category === id}
-              className={cn(styles.chip, category === id && styles.chipActive)}
-              key={id}
+              aria-pressed={category === 'all'}
+              className={cn(
+                styles.chip,
+                category === 'all' && styles.chipActive,
+              )}
               type="button"
-              onClick={() => setCategory(id)}
+              onClick={() => setCategory('all')}
             >
-              {categoryLabel(locale, id)}
+              {t('library.all')}
             </button>
-          ))}
-        </div>
+            {CATEGORY_IDS.map(id => (
+              <button
+                aria-pressed={category === id}
+                className={cn(
+                  styles.chip,
+                  category === id && styles.chipActive,
+                )}
+                key={id}
+                type="button"
+                onClick={() => setCategory(id)}
+              >
+                {categoryLabel(locale, id)}
+              </button>
+            ))}
+          </div>
 
-        <div className={styles.selection}>
-          <span className={styles.selectedCount}>
-            {t('library.selectedCount', { count: audibleCount })}
-          </span>
-          <button
-            aria-label={t('mixer.clearAria')}
-            className={styles.clearBtn}
-            data-library-clear="true"
-            disabled={isEmpty}
-            type="button"
-            onClick={clearAll}
-          >
-            <svg
-              aria-hidden="true"
-              fill="none"
-              height="14"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.9"
-              viewBox="0 0 24 24"
-              width="14"
+          <div className={styles.selection}>
+            <span className={styles.selectedCount}>
+              {t('library.selectedCount', { count: audibleCount })}
+            </span>
+            <button
+              aria-label={t('mixer.clearAria')}
+              className={styles.clearBtn}
+              data-library-clear="true"
+              disabled={isEmpty}
+              type="button"
+              onClick={clearAll}
             >
-              <path d="M4 7h16" />
-              <path d="M9 7V5h6v2" />
-              <path d="M6.5 7l.9 12h9.2l.9-12" />
-              <path d="M10 11v5M14 11v5" />
-            </svg>
-            <span>{t('mixer.clear')}</span>
-          </button>
-        </div>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="14"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.9"
+                viewBox="0 0 24 24"
+                width="14"
+              >
+                <path d="M4 7h16" />
+                <path d="M9 7V5h6v2" />
+                <path d="M6.5 7l.9 12h9.2l.9-12" />
+                <path d="M10 11v5M14 11v5" />
+              </svg>
+              <span>{t('mixer.clear')}</span>
+            </button>
+          </div>
 
-        <div className={styles.search}>
-          <BiSearch aria-hidden="true" className={styles.searchIcon} />
-          <input
-            aria-label={t('library.searchAria')}
-            autoComplete="off"
-            className={styles.input}
-            placeholder={t('library.searchPlaceholder', { count: total })}
-            type="search"
-            value={query}
-            onChange={event => setQuery(event.target.value)}
-          />
+          <div className={styles.search}>
+            <BiSearch aria-hidden="true" className={styles.searchIcon} />
+            <input
+              aria-label={t('library.searchAria')}
+              autoComplete="off"
+              className={styles.input}
+              placeholder={t('library.searchPlaceholder', { count: total })}
+              type="search"
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+            />
+          </div>
         </div>
       </div>
 
