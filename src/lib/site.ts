@@ -1,5 +1,5 @@
 export const SITE_NAME = 'RainZen';
-export const APP_VERSION = '0.3.2';
+export const APP_VERSION = '0.3.5';
 export const UPSTREAM_URL = 'https://github.com/remvze/moodist';
 export const PROJECT_URL = 'https://github.com/TTITion/RainZen';
 

@@ -1,4 +1,4 @@
-# RainZen 项目文档（v0.3.2）
+# RainZen 项目文档（v0.3.5）
 
 > 面向后续开发会话的完整技术交接文档。更新于 2026-12-20。
 
@@ -6,11 +6,11 @@
 
 - **产品**：RainZen（听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
 - **仓库**：https://github.com/TTITion/RainZen （默认分支 `main`）
-- **当前版本**：`0.3.2`（tag `v0.3.2`；上一发布版 `v0.3.1`）
+- **当前版本**：`0.3.5`（tag `v0.3.5`；上一发布版 `v0.3.2`）
 - **统一文案**：网站标题与媒体会话标题均为 `RainZen 听雨 · 静谧自成`，媒体歌手 `RainZen`；界面主标题「云舒雨落 / 静谧自成」。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
 - **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
-- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.35 MB（1387 KiB）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中 `public/sounds` 约 105 MB，已移除未引用的 binaural wav）。
+- **当前验证**：biome 0 error、`astro check` 0 errors / 0 warnings、vitest 116/116（12 文件）、`astro build` 成功；生产构建首屏 JS 约 0.64 MB raw / 0.22 MB gzip，PWA 预缓存 68 项约 1.35 MB（1387 KiB）；`smoke-api` 38/38（直连 HTTP，覆盖 `/`、`/en`、`/zh`）；`dist` 约 108 MB（其中 `public/sounds` 约 105 MB，已移除未引用的 binaural wav）。git 历史已于 v0.3.5 重写瘦身：`.git` 128 MB → 108 MB（202 个已废弃历史路径约 25 MB 对象全部移除，HEAD 树不变）。
 
 ## 2. 技术栈
 
@@ -65,7 +65,7 @@ lib/
   mix.ts / mix-identity.ts       混音快照、方案识别、HUD 名称截断
   audio-analyser.ts              Howler masterGain AnalyserNode
   tabs.ts                        overview | mixer | library | tools
-  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.2、REPO_URL 默认项目仓库）
+  theme.ts / modal.ts / motion.ts / event.ts / site.ts（APP_VERSION 0.3.5、REPO_URL 默认项目仓库）
   server/                        auth/config/db（migration v1–v3: users/sessions/mixes/auth_attempts/tool_layouts/user_settings）/http/logger/logging/mixes/session
 hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
 i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
@@ -183,7 +183,16 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - Astro 模板 `<style>` 不作用于 React 岛内部节点，岛内样式放 `.module.css`。
 - 新增 i18n 词条需同时改 `zh-CN.ts` 与 `en.ts`（`tests/i18n.test.ts` 校验键集合、占位符与已用键存在）。
 
-## 8. v0.3.2 主要变更（2026-12-20）
+## 8. v0.3.5 主要变更（2026-12-20）
+
+- **移动端状态栏与顶栏底色统一**：`THEME_COLORS` 改为顶栏上缘实际颜色（暗 `#0b1017` / 亮 `#fcfcfd`），首帧内联脚本与 `applyTheme()` 同步更新 `theme-color`，manifest `theme_color` 一致；保留 `viewport-fit=cover`、顶栏 `env(safe-area-inset-top)` 延伸与 `html` 主题背景。安装后的 PWA 状态栏与顶栏无缝同色；普通浏览器标签页的系统状态栏无法由网页绘制（平台限制，仅能通过 `theme-color` 让地址栏/工具栏同色）。
+- **声景库移动端标题行**：`≤640px` 网格为 `title selection / subtitle / cats / search`，「已选 N 轨」胶囊 + 「清空」按钮移到「自然声景库 84 / 84」同行右侧；计数采用 `min-width: 2ch` 等宽占位、标题不换行省略兜底；320–390px 中英文实测不换行、不溢出、无截断；英文标题精简为 `Sound Library`。
+- **README 与文档整理**：`README.md` 默认简体中文，英文迁至 `README.en.md`；`UPSTREAM.md` / `NOTICE.md` 合并入 README 后删除（`README.zh-CN.md` 一并删除）；修正过期描述并同步 GitHub About（简介/主页/9 个 topics）；删除未引用的 `src/hooks/use-local-storage.ts`。
+- **git 历史重写瘦身**：用 git-filter-repo 从全部 21 个提交中剔除 202 个当前不存在的历史路径（约 25 MB：旧双耳 wav 13.2 MB、旧品牌图/PDF 约 6 MB、旧图标/旧 PWA 图标/早期主图等）；HEAD 树哈希不变；`.git` 128 MB → 108 MB；历史 tag 同步重写并强制推送。
+- **CHANGELOG 重写**：仅保留 RainZen 0.2.0 以来版本记录（中文），删除上游 Moodist 历史日志。
+- **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.5`。
+
+## 8.1 v0.3.2 主要变更（2026-12-20）
 
 - **场景图文联动 + 两套图案风格**：16 张新主图（日系漫画 / 3D 黏土微缩）导出 960/1440 webp；默认/经典场景/未显式选择的 SC-01 → 默认主图 +「云舒雨落 / 静谧自成」；6 个快捷声景 → 各自场景图 + 专属短标题；自定义混音与已保存方案 → 自定义混音主图 +「随心混响 / 自在听雨」。设置弹窗与主菜单新增「图案风格」切换（默认日系漫画），`<html data-art-style>` 首帧前写入 + CSS 变量换图，首帧即目标风格且只下载当前风格；`og.jpg`/`banner` 用新默认主图重生成。
 - **云端设置同步**：DB migration v3 `user_settings` + `GET/PUT /api/settings`；登录后音量/主题/图案风格/语言随账号同步，未登录保存在本地。
@@ -196,12 +205,12 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **本轮后续修订（2026-12-20 晚，未发版）**：`THEME_COLORS` 暗 `#0b1017` / 亮 `#fcfcfd` 同步 `theme-color` 与 manifest `theme_color`（原 `#080b10` / `#f3f5f8` 与顶栏上缘不完全一致）；声景库移动端把已选/清空移到标题行右侧（桌面版式不变），计数等宽占位并收紧窄屏，英文标题改为 `Sound Library`；`README.md` 改为默认中文（英文 `README.en.md`），合并 `UPSTREAM.md` 与 `NOTICE.md` 后删除旧文件，删除未引用的 `src/hooks/use-local-storage.ts`，修正 README 过期描述（场景图文、PWA 68 项/1.35 MB、声音库约 105 MB、`/api/settings`、migration v3、目录结构）。
 - **资源清理与镜像瘦身**：删除无引用的 `public/sounds/binaural/*.wav`（5 个，13.2MB，旧双耳节拍遗留；现双耳/等时音由 Web Audio 生成）、旧品牌文件 `brand/rainzen-hero.jpg` / `brand/rainzen-brand-guidelines.pdf`、未引用图标 `public/favicon-64x64.png` / `brand/icon-128/192/256.png` / `brand/logo-1024×2`（同步精简 `generate-brand-assets.mjs`）；`.dockerignore` 排除 `brand/ assets/ docs/ .husky/ .vscode/ audit/ worklogs/`；运行镜像只复制 `backup-db.mjs` / `migrate-wheesys-db.mjs` / `reset-password.mjs`，不再携带 `smoke-api.mjs` 与生成脚本。
 
-## 8.1 v0.3.1 主要变更（在 v0.3.0 基础上）
+## 8.2 v0.3.1 主要变更（在 v0.3.0 基础上）
 
 - **可读日志与轮转落盘**：默认 `LOG_FORMAT=pretty` 单行可读日志（`LOG_FORMAT=json` 可切回）；`LOG_DIR` 下落盘 `rainzen.log` 并按 `LOG_MAX_SIZE`（默认 10m）轮转、`LOG_MAX_TOTAL_SIZE`（默认 50m）限制总量；Dockerfile/compose 新增 `/app/logs` 与 `rainzen-logs` 卷；CI 同步校验 pretty、json 与文件日志。
 - **LOGO 锁排与移动端**：文字标志整体下移 2px（听雨更贴近图形中线）；移除 `≤380px` 隐藏文字规则（360/320 宽显示完整 LOGO + 听雨/RAINZEN）；全站 `-webkit-tap-highlight-color: transparent` 消除移动端点击选中方框。
 
-## 8.2 v0.3.0 主要变更
+## 8.3 v0.3.0 主要变更
 
 - **安全加固（发布前代码审计修复）**：`TRUST_PROXY` 默认 `false`，开启时 `X-Forwarded-For` 仅取代理追加的最后一跳（回退 `X-Real-IP`）；`assertSameOrigin` 优先 `SITE_URL`，转发头仅在 `TRUST_PROXY=true` 时采信；`readJsonObject` 流式读取并硬限制 64 KB（分块上传超限立即 413）；登录限流改为 bcrypt 前同步预占（并发突发无法超额），成功登录释放 IP 预占并清空用户名失败记录；`Permissions-Policy` 全站、HTTPS 下输出 HSTS（`max-age=15552000`），`server.mjs` 为预渲染 HTML/静态资源补齐安全头；关闭 Astro 内置 `security.checkOrigin`（反代 HTTPS 下会误拒无请求体的同源 logout/DELETE），由应用层 `assertSameOrigin` 统一防护；`migrate-wheesys-db.mjs` 为新库写入 `user_version = 1`。详见 §6.1。
 - **工具标签页 + 菜单重构**：9 张工具卡片（单一 3 列网格、无分组、任意拖拽排序、增删、云端持久化）、`/api/tools-layout` + `tool_layouts` 表、关于弹窗、快捷键跳转卡片；删除心流计时全部代码与词条；混音台侧栏工具卡片（WidgetRail、相关 store/lib/i18n/样式与呼吸 store）全部删除，工具统一在「工具」页。
@@ -219,7 +228,7 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 1. **场景主图扩展**：8 个混音台经典场景暂无专属主图（统一用默认主图）；如需可再补图并注册到 `resolveHeroScene`。
 2. **移动端顶栏高度**：390px 下顶栏三行约 132px（已收紧品牌、标签与胶囊），如需可折叠实时胶囊或滚动隐藏。
 3. **旧 i18n 词条**：清理旧组件后仍有部分未被引用的键（如 `menu.source`、`about.*` 等），不影响构建与测试；`widgets.*`、`tools.categories.*` 已随本轮删除。
-4. **旧品牌文档/主图**：`brand/rainzen-hero.jpg` 与 `brand/rainzen-brand-guidelines.pdf` 已在 v0.3.2 清理时删除；图标源包保留在 `brand/transparent-icon-pack/`，主图母图保留在 `assets/hero-art/`。
+4. **旧品牌文档/主图**：`brand/rainzen-hero.jpg` 与 `brand/rainzen-brand-guidelines.pdf` 已在 v0.3.2 清理时从当前版本删除，并在 v0.3.5 重写 git 历史时从全部旧提交中移除；图标源包保留在 `brand/transparent-icon-pack/`，主图母图保留在 `assets/hero-art/`。
 5. **PWA 缓存**：`registerType: 'prompt'`，发版后旧客户端会触发 `Reload` 提示；调试样式异常先清 Service Worker / 强刷；首次播放某声音需联网，之后由 SW 运行时缓存。
 6. **旧本地缓存键**：`rainzen-tools-layout` 正常沿用；旧侧栏模块的本地存储键（若曾写入）已不再读取，可忽略。
 7. **Hero 频谱响应幅度**：圆点跳动采用参考实现的固定脉冲/弹簧参数（物理幅度上限约 10.5px）；若后续希望不同混音音量下跳动更夸张，可调 `step()` 内 `impulse` 增益与触发概率。

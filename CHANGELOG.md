@@ -1,1019 +1,127 @@
-# Changelog
+# 更新日志
+
+本文件只记录 RainZen（听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
+
+## 0.3.5 (2026-12-20)
+
+### ✨ 新增与改进
+
+* **移动端状态栏与顶栏底色统一**：`theme-color` 与 manifest `theme_color` 改为顶栏上缘的实际颜色（暗色 `#0b1017`、亮色 `#fcfcfd`），首帧内联脚本在绘制前写入，主题切换或系统主题变化时由 `applyTheme()` 实时同步。安装后的 PWA 状态栏由该色渲染，与页面顶部无缝衔接；保留 `viewport-fit=cover`、`html` 主题背景与顶栏 `env(safe-area-inset-top)` 向上延伸。普通浏览器标签页的系统状态栏由浏览器/系统绘制，网页无法覆盖，只能通过 `theme-color` 让地址栏与工具栏尽量同色（平台限制）。
+* **声景库移动端标题行**：`≤640px` 时「已选 N 轨」胶囊与「清空」按钮移到「自然声景库 84 / 84」同一行右侧，分类芯片与搜索框各占一行；计数数字使用 `min-width: 2ch` 等宽占位避免数量或筛选变化时抖动，窄屏收紧字号、间距与内边距（`≤340px` 隐藏清空图标），320–390px 中英文实测不换行、不溢出、不截断；英文标题精简为 `Sound Library`。
+* **README 与文档整理**：`README.md` 改为简体中文并作为 GitHub 仓库默认说明，英文版迁至 `README.en.md`；`UPSTREAM.md` 与 `NOTICE.md` 合并进两份 README 后删除。修正 README 中的过期描述（场景图文联动、PWA 预缓存 68 项约 1.35 MB、声音库约 105 MB、`/api/settings`、数据库迁移 v3、目录结构等）；删除未引用的 `src/hooks/use-local-storage.ts`，`CONTRIBUTING.md` 的上游说明改为指向 `README.md#上游跟踪`；同步更新 GitHub 仓库简介、主页与主题标签。
+
+### 🧹 仓库瘦身与历史重写
+
+* 重写 git 历史，从全部提交中移除当前版本已不存在的 202 个历史路径及其对象（约 25 MB）：包括旧版双耳节拍 wav（`public/sounds/binaural/*.wav` 5 个，13.2 MB）、旧品牌主图与品牌规范 PDF（`brand/rainzen-hero.jpg`、`brand/rainzen-brand-guidelines.pdf`、`brand/rainzen-icon.jpg`，约 6 MB）、旧图标与旧 PWA 图标、早期演示图及旧版主图等；当前检出的树哈希保持不变，`.git` 由 128 MB 降至 108 MB（当前工作树约 109 MB），历史标签同步指向重写后的提交。
+* 重写 `CHANGELOG.md`：删除上游 Moodist 历史日志，仅保留 RainZen 0.2.0 以来的版本记录并统一为中文。
+
+### ✅ 测试与验证
+
+* `biome check .`、`astro check` 通过；Vitest 116/116（12 文件）通过；`astro build` 成功；`scripts/smoke-api.mjs` 38/38 通过。
 
 ## 0.3.2 (2026-12-20)
 
-### ✨ Features
+### ✨ 新增与改进
 
-* **Scene art + copy linkage with two artwork skins**: sixteen new 16:9 artworks (Japanese manga, default · 3D clay diorama) are exported to `public/images/hero/<skin>/<key>-{960,1440}.webp` by the new `pnpm hero:art` script. Hero artwork and copy now follow the active mix: empty mix, the eight classic scenes and the untouched default preset keep the default artwork + “云舒雨落 / 静谧自成”; the six quick-scene presets get their own artwork and short two-line titles; custom mixes and saved schemes show the custom artwork + “随心混响 / 自在听雨”. `og.jpg` and `banner.jpg` are regenerated from the new default artwork.
-* **Art style switch (图案风格)**: a new picker in Settings and two entries in the main menu switch between “日系漫画” (default) and “3D 黏土微缩”. The choice is written to `<html data-art-style>` before first paint and artwork URLs swap through CSS variables, so the first frame already shows the chosen skin and only that skin is downloaded; switching cross-fades in the hero and ambient wash.
-* **Cloud-synced settings**: signed-in accounts now sync sound volume, alarm volume, colour theme, art style and language through `GET/PUT /api/settings` (SQLite migration v3 adds `user_settings`); guests keep everything in local storage. On sign-in the cloud copy is applied (switching to the saved locale route when needed; local settings are uploaded on first use) and later changes are debounce-saved. Switching language while signed in pushes the merged settings before navigating so the cloud copy cannot revert it.
-* **Full-bleed film-poster hero on every screen**: on desktop (>960px) the artwork now covers the whole hero band edge to edge (`.art` fills `.hero`, no more four-edge feather mask), with a left-to-right slate scrim, a soft bottom vignette and the title, caption and play capsule overlaid in the left column aligned with the content grid; preset and custom artworks sit in the right 80% of the band so their subjects read smaller on wide screens, while the default artwork stays full-bleed. At ≤960px the hero remains a merged poster card — the full artwork spans the card edge to edge (16:9 on phones, no left-side fade-out), a deep slate/night scrim (`--hero-card-*` tokens) keeps the left copy legible in both themes, the play capsule spans the row below, and ≤640px uses 25–30px titles, a 0.5em second-line indent and a full-width CTA. In light mode the poster stays a deep night-slate window (`#16202e` with light text) instead of fading the left half to white. The hero tagline is removed on all breakpoints.
-* **Library selected-track readout + clear button**: the sound library toolbar now shows an “已选 N 轨 / N selected” accent pill next to the category chips and a Clear button ported from the mixer (trash icon, disabled when empty, red hover on fine pointers and pressed feedback on touch); clearing stops playback, deselects every sound and shows the same toast as the mixer.
-* **Scene descriptions everywhere**: the default caption now describes the ripple-pond artwork (“雨滴坠入深潭，涟漪轻漾，落叶随波浮动…”); the six quick-scene presets reuse their existing descriptions, the eight classic mixer scenes show their own existing descriptions under the default title, and custom/saved mixes reuse the existing custom-mix caption.
-* **Edge-to-edge PWA support**: `viewport-fit=cover`, `html` background and topbar `env(safe-area-inset-top)` extend the dark topbar behind the Android status bar; the player dock respects `env(safe-area-inset-bottom)`.
+* **场景图文联动与两套图案风格**：新增 16 张 16:9 主图（日系漫画，默认；3D 黏土微缩），由 `pnpm hero:art` 从 `assets/hero-art/` 导出为 `public/images/hero/<skin>/<key>-{960,1440}.webp`。Hero 图文随当前混音变化：空混音、8 个经典场景与未显式选择的默认预设使用默认主图「云舒雨落 / 静谧自成」；6 个快捷声景使用各自主图与短标题；自定义混音与已保存方案使用自定义主图「随心混响 / 自在听雨」。设置弹窗与主菜单新增「图案风格」切换，`<html data-art-style>` 首帧前写入、通过 CSS 变量换图，首帧即目标风格且只下载当前风格。
+* **云端设置同步**：已登录账号同步音量、闹钟音量、主题、图案风格与语言（`GET/PUT /api/settings`，SQLite 迁移 v3 新增 `user_settings`）；未登录继续使用本地存储。登录后应用云端设置（必要时切换到对应语言路由），首次使用上传本地设置，后续修改防抖保存；登录状态下切换语言会先推送合并后的设置再跳转。
+* **全端统一的 Hero 画报版式**：>960px 为全宽电影画报（主图铺满整条 Hero，左侧深色 scrim + 底部暗角，文案与播放胶囊叠在左侧与内容网格对齐；快捷声景与自定义共 14 张主图在桌面端右对齐占 80% 宽，默认主图保持全幅）；≤960px 为独立夜景画报卡片（主图铺满卡片、通用深石板蓝遮罩、CTA 在卡片下方通栏，≤640px 使用 16:9 卡片与 0.5em 第二行缩进）；全端移除 tagline，`HeroAmbient` 仅 ≤960px 显示。
+* **声景库已选读数与清空按钮**：声景库工具行新增「已选 N 轨」胶囊与移植自混音台的「清空」按钮（垃圾桶图标、空态禁用、细指针悬停变红、触屏按压反馈）；清空会停止播放、取消所有选中并显示与混音台一致的提示。
+* **移动端 PWA 全屏与底部播放条**：`viewport-fit=cover`、`html` 主题背景、顶栏 `env(safe-area-inset-top)` 延伸、播放条 `env(safe-area-inset-bottom)` 安全区；≤640px 播放条宽度 90% 且封顶 360px、高度压缩至约 48px。
 
-### 🎨 UI
+### 🎨 界面与交互
 
-* **Unified selected state**: shared `--selected-bg / -border / -ring / -glow` tokens now drive selected cards, list items, category chips and menu entries; top tabs, the Overview switch and theme toggle keep their glass pill and add accent text/border/glow. Loaded = amber and playing = accent pulse for both quick scenes and classic scenes; library sound items now use the classic-scene selected recipe.
-* **Amber semantics**: all gold gradient tokens were removed — primary buttons (login/register, save to cloud, modal confirm, dock play) are solid amber; amber-soft marks secondary save/cloud actions (save preset, import, logout) and local/cloud badges; the account presence dot, signed-in username and cloud badge are amber. Restore scene, custom-mix summary border/count, library count, tool-card flash and menu active dot now use accent.
-* **Tools tab**: removed the “N cards” chip and moved “Manage cards” beside the “Calm Tools” title. Dragging is now a long press on the whole card title row (touch: 400 ms with movement cancel; mouse: immediate) with an accent wash while holding, a lifted source card, popped ghost and haptic tick. “Reset to default” has press feedback and restores the cards with a staggered entrance plus a snackbar.
+* **统一选中态**：`--selected-bg/-border/-ring/-glow` 复用至选中卡片、条目、分类芯片与菜单项；顶栏标签、概览切换与主题切换保留玻璃胶囊并叠加 accent 文字/边框/柔光；已载入为琥珀色、播放中为 accent 脉冲，快捷声景与经典场景一致；声景库条目选中改为经典场景同款配方。
+* **琥珀语义整理**：删除全部金色渐变 token，主按钮改为实心琥珀；次级保存/云端操作使用琥珀淡底；账号已登录圆点、用户名与云端徽标为琥珀色；恢复场景、自定义混音条、声景库计数、工具卡片高亮与菜单激活点改用 accent。
+* **工具页**：移除「N 张卡片」计数与管理按钮移入标题行右侧；拖拽改为长按整块卡片标题行（鼠标立即拖拽、触屏 400ms、移动 8px 取消、触屏阻止滚动并振动反馈、底色渐显 + 卡片抬起 + 幽灵落点）；「恢复默认」带按压反馈、依次落入动画与提示条。
 
-### 🐛 Bug Fixes
+### 🐛 修复
 
-* **Clear button stuck red on touch**: the mixer’s Clear button only applies its red hover on hover-capable pointers, gains a pressed state for touch and becomes disabled once the mix is empty.
-* **Log colours in Docker**: `docker logs` showed no ANSI colours because stdout is not a TTY. `LOG_COLOR=auto|always|never` was added and the Docker image/compose default to `always`.
+* 混音台「清空」按钮仅在支持悬停的设备上显示红色悬停，触屏改为按压反馈，并在空混音时禁用。
+* Docker 日志无颜色：新增 `LOG_COLOR=auto|always|never`，镜像与 compose 默认 `always`。
 
-### 🚚 Chores
+### 🚚 其他
 
-* **Readable log format**: pretty lines are now `date time [TAG] LEVEL message` (e.g. `[HTTP    ] INFO  GET /zh 200 · 4ms · 203.0.113.10 · Edge 159 / Windows`), with warnings/errors on stderr; User-Agent is condensed to “browser major / OS” in pretty output while JSON keeps the raw value. CI log assertions, `tests/logging.test.ts`, README/README.zh-CN and `docs/PROJECT.md` were updated.
-* **Release resource cleanup**: removed the five unreferenced `public/sounds/binaural/*.wav` leftovers (13.2 MB), the old `brand/rainzen-hero.jpg` and `brand/rainzen-brand-guidelines.pdf`, and unused icon/logo copies (`favicon-64x64.png`, `brand/icon-128/192/256.png`, 1024px logo PNGs — the generator script was trimmed to match). `.dockerignore` now excludes dev-only folders (`brand/`, `assets/`, `docs/`, `.husky/`, `.vscode/`) and the runtime image only receives the three operator scripts (`backup-db.mjs`, `migrate-wheesys-db.mjs`, `reset-password.mjs`) instead of every script in `scripts/`.
-* **Tests**: 116 tests across 12 files (new settings, scene-content and DB v3 coverage; smoke script now 38 checks).
+* **可读日志格式**：默认输出 `日期 时间 [TAG] 级别 内容`（如 `[HTTP    ] INFO  GET /zh 200 · 4ms · 203.0.113.10 · Edge 159 / Windows`），警告/错误输出到 stderr；pretty 输出将 User-Agent 精简为「浏览器主版本 / 系统」，JSON 保留原始值。
+* **资源清理与镜像瘦身**：删除未引用的 5 个 `public/sounds/binaural/*.wav`（13.2 MB）、旧 `brand/rainzen-hero.jpg`、`brand/rainzen-brand-guidelines.pdf` 与未引用图标副本（`favicon-64x64.png`、`brand/icon-128/192/256.png`、1024px logo PNG 等），精简 `generate-brand-assets.mjs`；`.dockerignore` 排除 `brand/ assets/ docs/ .husky/ .vscode/ audit/ worklogs/`；运行镜像只复制 `backup-db.mjs`、`migrate-wheesys-db.mjs`、`reset-password.mjs` 三个运维脚本。
 
 ## 0.3.1 (2026-12-19)
 
-### ✨ Features
+### ✨ 新增与改进
 
-* **Human-readable logs**: the production server and API logger now write single-line logs by default (`date time · LEVEL · event · message`) instead of JSON — access logs read `GET /zh 200 · 5ms · 203.0.113.10 · User-Agent`, while auth and mix events use `key=value` pairs; colors are applied only on terminals. Set `LOG_FORMAT=json` to restore JSON lines for log collectors.
-* **Rotated log files in a persistent volume**: when `LOG_DIR` is set, every log line is also appended to `rainzen.log` in that directory. The file is renamed to `rainzen-<UTC timestamp>.log` once it would exceed `LOG_MAX_SIZE` (default `10m`), and all log files together stay within `LOG_MAX_TOTAL_SIZE` (default `50m`, oldest archives removed first). The image and both compose files default to `/app/logs`, backed by the new `rainzen-logs` volume; `LOG_FORMAT`, `LOG_DIR`, `LOG_MAX_SIZE` and `LOG_MAX_TOTAL_SIZE` can be set in `.env` or compose. Unwritable directories fall back to stdout/stderr with a single warning.
+* **可读日志**：生产服务与 API 默认输出单行日志（`日期 时间 · 级别 · 事件 · 内容`），访问日志形如 `GET /zh 200 · 5ms · 203.0.113.10 · User-Agent`，认证与混音事件使用 `key=value`；仅终端着色，`LOG_FORMAT=json` 可恢复 JSON Lines。
+* **日志文件轮转**：设置 `LOG_DIR` 后日志同时写入 `rainzen.log`，达到 `LOG_MAX_SIZE`（默认 10m）时重命名为 `rainzen-<UTC 时间戳>.log`，全部日志总量不超过 `LOG_MAX_TOTAL_SIZE`（默认 50m，优先删除最旧归档）；镜像与两份 compose 默认 `/app/logs` 并挂载 `rainzen-logs` 卷；目录不可写时退回标准输出并给出一次性警告。
 
-### 🐛 Bug Fixes
+### 🐛 修复
 
-* **LOGO wordmark alignment**: the 听雨 / RAINZEN signature is nudged 2px below the mark's midline so 听雨 sits closer to the logo's horizontal centre while RAINZEN still ends inside the mark's height.
-* **Brand wordmark on small phones**: removed the ≤380px rule that hid the wordmark; 360px and 320px viewports now show the full 34px LOGO plus 听雨 / RAINZEN lockup without crowding the top-right actions.
-* **Mobile tap highlight**: `-webkit-tap-highlight-color: transparent` on the root element removes the translucent "selected" box that briefly appeared after tapping buttons, tabs, cards and icon buttons on mobile Chrome/Safari.
+* **LOGO 文字锁排**：`听雨 / RAINZEN` 签名整体下移 2px，使「听雨」更贴近图形水平中线且 `RAINZEN` 仍位于图形高度内。
+* **小屏显示完整品牌**：移除 `≤380px` 隐藏文字标志的规则，360px 与 320px 视口完整显示 34px LOGO 与文字锁排且不挤压右侧按钮。
+* **移动端点击高亮**：根元素设置 `-webkit-tap-highlight-color: transparent`，消除移动端 Chrome/Safari 点按按钮、标签、卡片后闪现的半透明选中框。
 
-### 🚚 Chores
+### 🚚 其他
 
-* **CI log checks and docs**: CI now verifies the readable default output, `LOG_FORMAT=json` and `LOG_DIR` file logging; `tests/logging.test.ts` grows to 15 cases (104 tests total) covering pretty formatting, size parsing, rotation/total caps and the shared file sink; README, `docs/PROJECT.md`, `.env.example` and both compose files document the log variables and the `rainzen-logs` volume.
+* CI 新增默认可读输出、`LOG_FORMAT=json` 与 `LOG_DIR` 文件日志校验；`tests/logging.test.ts` 扩至 15 项（当时共 104 项测试），覆盖 pretty 格式化、大小解析、轮转/总量上限与共享文件 sink；README、`docs/PROJECT.md`、`.env.example` 与两份 compose 补充日志变量说明。
 
 ## 0.3.0 (2026-12-19)
 
-### ✨ Features
+### ✨ 新增与改进
 
-* **Hero play capsule & dot spectrum**: replaced the gold hero button and 31-bar meter with a card-glass play capsule (inset spectrum slot · fixed-width label · round play/pause key) built from the shared card, tile and control tokens. The capsule and its spectrum slot keep one identical size in idle and playing states, always drawing all 21 dots (amber centre, accent flanks); dots hop on real FFT energy under spring-return gravity while playing and settle onto the centre line when paused, staying static under reduced motion. Labels are “开始聆听 / 正在聆听” (“Start listening / Listening”); a built-in `pauseAria` label keeps the button accessible. The spectrum reads `--color-accent` / `--color-amber` and repaints on theme change.
-* **Tools tab**: fourth top tab (right of Library) with 9 tool cards — sleep timer, countdown, notepad, todo, breathing guide (4-7-8 circle toggle with per-second countdown, circle-left/copy-right), binaural beats, isochronic tones, Lofi player and music radio — laid out in one ungrouped three-column grid (2 columns ≤900px, 1 column ≤620px). Every card can be dragged (pointer, drop before/after any target; on coarse pointers the handle grows to 38×40px and holding a drag near the viewport edges auto-scrolls the list) anywhere in the layout, removed, re-added via “Manage cards”, and reset; keyboard arrow reordering was removed (it did not work reliably), along with its copy. Guests persist in localStorage, signed-in users load/save through `GET/PUT /api/tools-layout` (new `tool_layouts` SQLite table, migration v2).
-* **Unified action language**: every start / stop / add / continue button in the Tools tab, the radio play key, the hero round play key, sliders and checkboxes now use the glass + sky-accent system shared with the scene cards (no gold); running states become solid accent. Modal neutral buttons, close buttons, account input focus rings and error hints share the same rounded glass tokens. Tool names and copy were harmonised (呼吸引导 / Breathing Guide, updated descriptions, grip hint).
-* **Menu trimmed to three groups**: language + theme; presets / shuffle / share; settings / shortcuts / about. Added an About dialog with version, sound count, license and the RainZen repository link; shortcuts for tools jump straight to the matching card.
-* **Overview presets**: “Quick scenes / My presets” switch beside the scene cards; guests see local presets, signed-in users also see cloud presets (load, delete, counts, login prompt).
-* **Save preset buttons** next to mixer Add track / Clear and next to Restore scene (opens the presets dialog).
-* **Unified copy**: page title and Media Session metadata now use “RainZen 听雨 · 静谧自成” with artist “RainZen”; removed the old crescent-drop icon family and switched to the full transparent icon pack (light/dark favicons, ICO, PNGs, SVG logos, theme-aware topbar logo, PWA icons, Apple Touch, About credits).
-* **Glass design language**: reworked Alabaster light tokens (cool-to-warm translucent sheen, visible glass edges) and tuned Obsidian; unified legacy modal/toolbox cards to rounded glass tiles; removed per-card `backdrop-filter` and kept blur only on floating chrome (topbar, dock, menus, modals, popovers).
-* **Performance**: react-icons imports now resolve to virtual tree-shakeable ESM modules (initial JS 24.0 MB raw / 6.5 MB gzip → 0.64 MB raw / 0.22 MB gzip); PWA precache reduced from 142 MB to 1.55 MB (73 entries) with runtime caching for `/sounds/**`; audio voices mount only for selected sounds and unload decoded buffers when unselected; removed `background-attachment: fixed`, page-card `backdrop-filter`, canvas `shadowBlur` and per-frame layout reads; the hero spectrum only runs rAF while playing or settling; hidden tabs hydrate with `client:idle`.
-* **Layout fixes**: unified z-index scale so menus, modals and dialogs always sit above topbar/dock; mobile modal breakpoints; track-palette category chips no longer collapse; bottom dock narrowed to 520px; baseline-aligned live pills; when idle the dB readout renders plain “−∞” text (no split spans or transforms), so it sits naturally centred with the pill text; mixer channels now form a full-width 3-column grid (2 columns ≤1120px, 1 column ≤640px).
-* **Compact topbar & fixed tab icon**: the browser tab icon (ICO/PNG/SVG) is now always the dark-theme mark with white inner strokes — no `prefers-color-scheme` switching and no light favicon files in `public/` — while the topbar LOGO still swaps between dark and light SVGs with the app theme. The brand lockup was tightened (34px logo, 7px gap, left-aligned 听雨 / RAINZEN), the tab pill and live/scheme pills were compacted (topbar ~57px on desktop, ~132px at 390px), and the secondary 48 kHz readout hides ≤1120px so all four tabs stay visible at 961–1200px widths.
+* **Hero 播放胶囊与点状频谱**：金色按钮与 31 柱频谱改为卡片玻璃胶囊（左侧频谱槽、固定宽度标签列、右侧圆形播放/暂停键），复用卡片、内嵌块与控件 token；空闲与播放两态胶囊及频谱槽尺寸一致，始终绘制 21 个点（中心琥珀色、两侧 accent），播放时随真实 FFT 能量在弹簧重力下跳动、暂停时回落中线，`prefers-reduced-motion` 或空闲时保持静态。标签为「开始聆听 / 正在聆听」，并附带 `pauseAria` 无障碍标签；主题切换时重新读取颜色重绘。
+* **工具标签页**：顶栏第四个标签（声景库右侧），包含 9 张工具卡片——睡眠定时、倒计时、记事本、待办、呼吸引导（4-7-8 圆钮 + 逐秒倒数）、双耳节拍、等时音、Lofi 播放器与音乐电台——单一无分组三列网格（≤900px 两列、≤620px 一列）。卡片可拖拽到任意位置、可移除、可经「管理卡片」重新添加并恢复默认；游客保存在本地，登录用户通过 `GET/PUT /api/tools-layout`（新增 `tool_layouts` 表，迁移 v2）加载与保存。
+* **统一操作语言**：工具页的开始/停止/添加/继续按钮、电台播放键、Hero 圆键、滑块与复选框统一为玻璃 + sky accent 体系（工具内无金色），运行态为实心 accent；弹窗中性按钮、关闭键、账号输入聚焦环与错误提示统一为圆角玻璃；统一工具中英文名称（呼吸引导 / Breathing Guide）。
+* **主菜单精简为三组**：语言 + 主题；预设 / 随机 / 分享；设置 / 快捷键 / 关于。新增关于弹窗（版本、声音数量、许可与仓库链接）；快捷键可直接跳转并高亮对应工具卡片。
+* **概览「我的预设」**：快捷声景旁新增「快捷声景 / 我的预设」切换；游客看到本机方案，登录用户还可查看云端方案（加载、删除、计数与登录提示）。混音台与混音信息条各有一个「保存方案」按钮。
+* **文案与图标**：页面标题与媒体会话统一为 `RainZen 听雨 · 静谧自成`、歌手 `RainZen`；移除旧月牙水滴图标系列，启用完整透明图标包（亮/暗 favicon、ICO、PNG、SVG logo、随主题切换的顶栏 logo、PWA 图标、Apple Touch 与关于页署名）。
+* **玻璃与主题**：重做亮色 Alabaster token（冷暖渐变半透明底与可见玻璃边缘）并微调 Obsidian；旧式弹窗/工具盒卡片统一为圆角玻璃块；移除页内卡片 `backdrop-filter`，仅保留悬浮层（顶栏、播放条、菜单、弹窗、浮层）模糊。
+* **性能**：react-icons 改为虚拟可摇树 ESM 模块（首屏 JS 24.0 MB raw / 6.5 MB gzip → 0.64 MB raw / 0.22 MB gzip）；PWA 预缓存由 142 MB 降至 1.55 MB（73 项，v0.3.2 清理后为 68 项 / 1.35 MB）并启用 `/sounds/**` 运行时缓存；声部仅为已选声音挂载并在取消选中时卸载解码缓存；移除固定背景、页内卡片模糊、画布 `shadowBlur` 与逐帧布局读取；Hero 频谱仅在播放或回落时运行 rAF；隐藏标签页 `client:idle` 延迟加载。
+* **布局修复**：统一 z-index 阶梯，菜单/弹窗始终位于顶栏与播放条之上；修复移动端弹窗适配、声轨分类芯片被压缩错位；底部播放条收窄为 520px；顶栏实时胶囊基线对齐，未播放时 dB 读数直接渲染纯文本 `−∞`；混音台声轨 rack 改为全宽 3 列网格（≤1120px 两列、≤640px 一列）。
+* **顶栏收紧与固定标签图标**：浏览器标签图标（ICO/PNG/SVG）固定使用暗色主题版本（白芯），不再随 `prefers-color-scheme` 切换，`public/` 不再保留浅色 favicon；顶栏 LOGO 仍随应用主题切换。品牌锁排收紧（34px logo、7px 间距、左对齐「听雨 / RAINZEN」），标签胶囊与实时/方案胶囊整体缩小（桌面顶栏约 57px，390px 约 132px），≤1120px 隐藏次要的 `48 kHz` 读数以保证四个标签在 961–1200px 宽度下完整可见。
 
-### 🔒 Security
+### 🔒 安全
 
-* **Reverse proxy trust is opt-in**: `TRUST_PROXY` now defaults to `false` (config, `server.mjs`, `.env.example`, compose files). Forwarded headers are ignored on directly exposed instances, and when enabled only the last `X-Forwarded-For` entry appended by the proxy (fallback `X-Real-IP`) is used for rate limiting and logs, so clients can no longer spoof their IP to bypass login/registration limits. Same-origin checks prefer `SITE_URL` and only read `X-Forwarded-Host` / `X-Forwarded-Proto` when `TRUST_PROXY=true`.
-* **Bounded JSON request bodies**: request bodies are now read as a stream with a hard 64 KB cap; chunked uploads without `Content-Length` are cancelled as soon as the limit is crossed and receive `413 PAYLOAD_TOO_LARGE` instead of being buffered in memory.
-* **Atomic login rate limiting**: each login attempt is reserved synchronously before bcrypt verification, closing the concurrent burst window that could exceed the per-IP / per-username quotas. Successful logins release their own IP reservation and reset the username failure window.
-* **Security headers**: `Permissions-Policy: camera=(), microphone=(), geolocation=()` is sent on every response and `Strict-Transport-Security: max-age=15552000` on HTTPS deployments (direct TLS, `SITE_URL=https://…`, `COOKIE_SECURE=true`, or a trusted proxy sending `X-Forwarded-Proto: https`). Baseline headers are also applied in `server.mjs`, so prerendered HTML pages and static assets are covered as well as API/SSR responses.
+* **反向代理信任改为显式开启**：`TRUST_PROXY` 默认 `false`（配置、`server.mjs`、`.env.example`、compose 同步）；直接暴露时忽略所有转发头，开启后仅采信代理追加的 `X-Forwarded-For` 最后一跳（回退 `X-Real-IP`）用于限流与日志，防止伪造 IP 绕过登录/注册限流；同源校验优先 `SITE_URL`，仅在 `TRUST_PROXY=true` 时读取 `X-Forwarded-Host` / `X-Forwarded-Proto`。
+* **限制 JSON 请求体**：请求体改为流式读取并硬限制 64 KB，缺少 `Content-Length` 的分块上传在超限时立即取消并返回 `413 PAYLOAD_TOO_LARGE`，不再在内存中无限缓冲。
+* **登录限流原子预占**：每次登录尝试在 bcrypt 校验前同步预占配额，关闭并发突发超限窗口；登录成功后释放本次 IP 预占并清空用户名失败窗口。
+* **安全响应头**：所有响应输出 `Permissions-Policy: camera=(), microphone=(), geolocation=()`；HTTPS 部署输出 `Strict-Transport-Security: max-age=15552000`（直连 TLS、`SITE_URL=https://…`、`COOKIE_SECURE=true` 或可信代理传入 `X-Forwarded-Proto: https`）。`server.mjs` 补齐预渲染 HTML 与静态资源的安全头。
 
-### 🐛 Bug Fixes
+### 🐛 修复
 
-* **Reverse proxy logout / delete**: replaced Astro's built-in origin check (`security.checkOrigin: false`) with the application's own `assertSameOrigin()` on every mutating API route. Behind an HTTPS reverse proxy Astro compared `Origin` against a `localhost` fallback URL (no `allowedDomains` is configured at build time) and rejected body-less same-origin requests such as `POST /api/auth/logout` and `DELETE /api/mixes/:id` with 403.
-* **Legacy database migration**: `scripts/migrate-wheesys-db.mjs` now records `PRAGMA user_version = 1` after creating a fresh target schema (without touching already newer databases), so the first application start applies migration v2 (`tool_layouts`) instead of re-running v1 and failing on existing tables.
+* **反向代理下的登出与删除**：关闭 Astro 内置同源检查（`security.checkOrigin: false`），由应用层 `assertSameOrigin()` 覆盖所有写接口，修复 HTTPS 反向代理下 `POST /api/auth/logout`、`DELETE /api/mixes/:id` 等无请求体同源请求被误判 403 的问题。
+* **旧数据库迁移**：`scripts/migrate-wheesys-db.mjs` 在创建新库结构后写入 `PRAGMA user_version = 1`（不动更高版本数据库），使应用首次启动执行 v2（`tool_layouts`）而非重复执行 v1 失败。
 
-### 🗑️ Removed
+### 🗑️ 移除
 
-* Mixer side widgets in all forms (two-slot `WidgetRail`, widget picker, breathing/notepad/timer/todo widgets and their store/icons/i18n/styles) — every tool now lives in the Tools tab, and the mixer keeps only tracks.
-* Tool categories / grouping in the Tools tab (`tools.categories` copy, card eyebrow labels, category-restricted keyboard sorting).
-* Flowmodoro / flow timer in all forms (menu item, modal toolbox, side widget, stores, i18n and styles).
-* Old crescent-drop icon resources (`brand/rainzen-icon.jpg`, legacy `public/brand/icon-*.png`, old favicon/logo assets, old PWA icon sizes).
+* 混音台侧栏小组件全部形式（双槽 `WidgetRail`、组件选择器及呼吸/记事本/定时/待办组件与对应 store、图标、文案、样式）——所有工具统一收归「工具」标签页，混音台只保留声轨。
+* 「工具」页的分类/分组（`tools.categories` 文案、卡片眉标、按分类限制的键盘排序）。
+* 心流计时（Flowmodoro）全部形式（菜单项、弹窗工具盒、侧栏组件、store、文案与样式）。
+* 旧月牙水滴图标资源（`brand/rainzen-icon.jpg`、旧 `public/brand/icon-*.png`、旧 favicon/logo 素材、旧 PWA 图标尺寸）。
 
-## [0.2.0](https://github.com/TTITion/RainZen/releases/tag/v0.2.0) (2026-12-18)
+## 0.2.0 (2026-12-18)
 
-### ✨ Features
+### ✨ 新增与改进
 
-* full UI redesign for v0.2.0: top tab navigation (Overview / Mixer / Library), dual-theme frosted glass system across topbar, cards, modals, menus and player dock
-* edgeless hero artwork with artwork-coloured ambient wash; new title copy “云舒雨落 / 静谧自成” in solid slate-blue, original display font, no seal or gradient text
-* golden hero CTA with embedded 31-bar live FFT spectrum capsule doubling as play/pause; logarithmic 55–6500 Hz bands with treble compensation so bars animate across the full width
-* live topbar pills (playback state / 48 kHz / dB and scheme name / layer count) replacing the old status pill and hero HUD; numerals in sky accent; responsive second-row layout on narrow screens
-* mixer rebuilt around 8 classic scenes, dynamic track rack (toggle, fader, remove, sorted by volume), 84-sound track palette, custom-scene detection and restore, 6 multi-element presets SC-01…SC-06
-* draggable/replaceable mixer side widgets (breathing, sleep timer, flow timer, notepad, todo) with keyboard reorder, reset icon and persisted two-slot layout
-* scene media & copy linkage foundation: `scene-images.ts` and `scene-content.ts` registries with `useSceneContent`, cross-fading hero stage, ambient wash, title/intro and alt text; defaults fall back to the veranda scene
-* darker obsidian-theme gold button, dedicated dark dock glass tokens, play triangle optically centred in the dock button; mute toggle with previous-volume memory
+* **v0.2.0 全面界面重设计**：顶部标签导航（概览 / 混音台 / 声景库）；双主题磨砂玻璃体系覆盖顶栏、卡片、弹窗、菜单与播放条。
+* **Hero 与氛围**：无边际主图搭配取自主图色彩的氛围光晕；新标题文案「云舒雨落 / 静谧自成」，实色石板蓝、原创展示字体，无印章与渐变文字。
+* **Hero 主 CTA**：金色 CTA 内嵌 31 柱实时 FFT 频谱胶囊，兼作播放/暂停；55–6500 Hz 对数频段并做高频补偿，使柱条铺满整个宽度。
+* **顶栏实时胶囊**：播放状态 / 48 kHz / dB 与方案名 / 层数取代旧状态胶囊与 Hero HUD；数字使用天空 accent；窄屏自动换到第二行。
+* **混音台重做**：8 个经典场景、动态声轨架（开关、音量、移除、按音量排序）、84 声轨面板、自定义场景识别与恢复、6 个多元素预设 SC-01…SC-06。
+* **侧栏小组件**：可拖拽/替换的混音台侧栏小组件（呼吸、睡眠定时、心流计时、记事本、待办），支持键盘重排、重置图标与双槽布局持久化。
+* **场景图文联动基础**：`scene-images.ts` 与 `scene-content.ts` 注册表配合 `useSceneContent`，支持 Hero 舞台交叉淡入、氛围光晕、标题/简介与 alt 文本；默认回退到阳台场景。
+* **细节**：暗色 Obsidian 主题金色按钮、独立暗色播放条玻璃 token、播放三角在圆形按钮中的视觉居中；静音切换并记忆上次音量。
 
-### 🐛 Bug Fixes
+### 🐛 修复
 
-* clear-mix button now updates state immutably and pauses when no audible sound remains; derived `useIsPlaying` / `useAudibleCount` unify all playback indicators
-* removed duplicate Pomodoro tool (identical to countdown); flow timer keeps focus/break conversion and is available as a widget
-* `brand:assets` now builds hero/og/banner from the text-free `assets/hero-rainzen-master.webp` instead of the old text artwork
+* 清空混音按钮改为不可变更新，并在没有可听声音时暂停播放；派生 `useIsPlaying` / `useAudibleCount` 统一所有播放指示器。
+* 移除重复的番茄钟工具（与倒计时完全相同）；心流计时保留专注/休息换算并作为小组件提供。
+* `brand:assets` 改为从无文字的 `assets/hero-rainzen-master.webp` 生成 hero/og/banner，不再使用旧版带文字主图。
 
-### ♻️ Code Refactoring
+### ♻️ 重构
 
-* removed 59 unreferenced legacy Moodist UI files (old app shell, buttons, categories, sounds, toolbar, scroll-to-top, starter mixes, locale toggle, about/footer/source) and orphaned helpers/hooks
-* dropped unused `react-wrap-balancer` dependency
-* reorganized hero into React islands with CSS Modules (intro, ambient, stage, actions, meter)
+* 移除 59 个未被引用的旧 Moodist 界面文件（旧应用外壳、按钮、分类、声音、工具栏、回到顶部、初始混音、语言切换、关于/页脚/来源等）及其孤立的辅助函数与 hook。
+* 移除未使用的 `react-wrap-balancer` 依赖。
+* Hero 重构为 React 岛屿 + CSS Modules（intro、ambient、stage、actions、meter）。
 
-### 📝 Documentation
+### 📝 文档
 
-* added `docs/PROJECT.md` with architecture, design tokens, scene media/copy integration guide, API/deployment notes and roadmap
-* refreshed `README.md` / `README.zh-CN.md` for v0.2.0
-
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
-
-### [3.1.1](https://github.com/remvze/moodist/compare/v3.1.0...v3.1.1) (2026-09-27)
-
-
-### 🐛 Bug Fixes
-
-* docker ([e0093ac](https://github.com/remvze/moodist/commit/e0093acbcb7330e8c8721b425c364a6cd799e87c))
-* remove extra margin from cmdk ([50be461](https://github.com/remvze/moodist/commit/50be461bd7cedad686a31cedded041091d9a7b07))
-
-## [3.1.0](https://github.com/remvze/moodist/compare/v3.0.0...v3.1.0) (2026-09-26)
-
-
-### 💄 Styling
-
-* better icon alignment ([78218f5](https://github.com/remvze/moodist/commit/78218f5a4851b937e4b37708bfa7dc4e092923b8))
-* decrease font size ([0e88ddd](https://github.com/remvze/moodist/commit/0e88ddd2ae09b386d7a1a36fd89e7b17a76a399c))
-
-
-### ✨ Features
-
-* add fade to the category icons ([cd0a21d](https://github.com/remvze/moodist/commit/cd0a21d18c017b33438f18527acba91d19aa9f94))
-* add labels to countdown timer ([06bde61](https://github.com/remvze/moodist/commit/06bde61d35f53cb957ef974d561a1514212b7d8d))
-* add oscillation ([c48f39a](https://github.com/remvze/moodist/commit/c48f39aef70e1e77c1b0d43f6c701845f5acd768))
-* add premade sets and save button ([dc06e0a](https://github.com/remvze/moodist/commit/dc06e0a3d2955a8c398e47be8bf4c53238ee3430))
-* add shortcut to toggle themes ([c413679](https://github.com/remvze/moodist/commit/c413679571a3d38a8e09f0b9413f658ebd2d0125))
-* add sound search ([fe20661](https://github.com/remvze/moodist/commit/fe20661c28f7aa2c1b0eb880f3520151381c247d))
-* improve the settings modal ([6284b4f](https://github.com/remvze/moodist/commit/6284b4f4c9b690a25aa3fdfd109654a1949a5eae))
-* remove the jump for favorites ([ee488c3](https://github.com/remvze/moodist/commit/ee488c3658cbaa86b249d5b9d22e1895dfffb47b))
-
-
-### 🐛 Bug Fixes
-
-* better spacing for sound cards ([9d24de3](https://github.com/remvze/moodist/commit/9d24de3e846cbbeedbf2e3f67a3283b222efa45b))
-* duplicates on reload ([f65e66b](https://github.com/remvze/moodist/commit/f65e66b5a7471c20df366bd354850b0b57814dd0))
-* lock the body on pomodoro settings ([c0c9820](https://github.com/remvze/moodist/commit/c0c9820f0696a3b0ab6f93c2f508a6084457df1e))
-* prevent default on shift+space ([6f0a503](https://github.com/remvze/moodist/commit/6f0a503fce5c9968aacd925cdf8d986bfa8acb1c))
-
-## [3.0.0](https://github.com/remvze/moodist/compare/v2.6.1...v3.0.0) (2026-09-06)
-
-
-### 🐛 Bug Fixes
-
-* **docker:** set OCI image labels ([0ba8092](https://github.com/remvze/moodist/commit/0ba8092c164c9da8f8636012baeb55586931db37))
-* update outdated YouTube lofi embeds ([60a978b](https://github.com/remvze/moodist/commit/60a978bd7f3d1a086224ebbbb4dff8b889d42b08)), closes [#98](https://github.com/remvze/moodist/issues/98)
-
-
-### ✨ Features
-
-* redesign ([8032710](https://github.com/remvze/moodist/commit/80327105b6573059873236d35dea36aeb7e8218b))
-
-### [2.6.1](https://github.com/remvze/moodist/compare/v2.6.0...v2.6.1) (2026-07-12)
-
-
-### 🚚 Chores
-
-* add features to the README ([5e89b0a](https://github.com/remvze/moodist/commit/5e89b0a46c16fc1c826d28429602fbecdd578a8b))
-* **deps:** migrate [@radix-ui](https://github.com/radix-ui) components to the new radix-ui namespace ([de81328](https://github.com/remvze/moodist/commit/de81328251d42eb068f1da66ab749a43d248e355))
-* **deps:** migrate husky to v9 ([71658ed](https://github.com/remvze/moodist/commit/71658ed9358c5d693b8ddd037ed23e00e55c7e3c))
-* **deps:** remove unused dependencies ([89a3908](https://github.com/remvze/moodist/commit/89a39084c3158b360e616d84075b0b209b1657de))
-* **deps:** upgrade astro 6 ([c5601eb](https://github.com/remvze/moodist/commit/c5601ebfd201a078051c921912d2ac9b068afba0))
-* **deps:** upgrade commit lint and commitizen ([497652c](https://github.com/remvze/moodist/commit/497652c160144e471d089eca8bcfd36a01d11cb8))
-* **deps:** upgrade postcss ([021e5de](https://github.com/remvze/moodist/commit/021e5de152fc8d2fbd809425732335cecdfcf650))
-* **deps:** upgrade react to v19 ([5432f8d](https://github.com/remvze/moodist/commit/5432f8ddadf3ec8fd6de040a188ff5ab7cd68d12))
-* **deps:** upgrade uuid to v14 ([fd22710](https://github.com/remvze/moodist/commit/fd22710e1f4699517382db4a571ed4e9150bd268))
-* migrate away from npm configuration ([dedf338](https://github.com/remvze/moodist/commit/dedf3388cd0beefa1c70d3cfad9d8f91fb768e7a))
-* **ts:** remove redudant types ([e0d9c87](https://github.com/remvze/moodist/commit/e0d9c8725b53e6d1b6f7c38ffef3d33aa0025b80))
-
-
-### ♻️ Code Refactoring
-
-* fix linter problems ([315ef76](https://github.com/remvze/moodist/commit/315ef768d6e3e4344c8b441b450daf9ed9a4e870))
-* fix sleep-timer type issue ([63e464c](https://github.com/remvze/moodist/commit/63e464cc2b864f5176b91ee1257246fc6b4b2b48))
-* remove extra component ([60af5d9](https://github.com/remvze/moodist/commit/60af5d9c2d9b9377bc5dee166e57e781296aa6d5))
-
-
-### 🐛 Bug Fixes
-
-* reinstall ([0fb4b28](https://github.com/remvze/moodist/commit/0fb4b28fa3fba88222c50267ca75ecf5219969b1))
-
-
-### ✨ Features
-
-* add settings modal ([1c3a0dc](https://github.com/remvze/moodist/commit/1c3a0dceed2ac93a94e5cd96882366eb02a9e185))
-* add standard modal elements ([e0d5fb9](https://github.com/remvze/moodist/commit/e0d5fb9d18629ef7179b50e70a233591187bfbe4))
-* animate the binary text ([8b7c2b3](https://github.com/remvze/moodist/commit/8b7c2b300531b2951e4bfee51edcf978ac8b73e4))
-* migrate to Biome ([5916088](https://github.com/remvze/moodist/commit/5916088a4a0945aae1cfc881dc0b4044fcc43be3))
-* smoother animation ([ffc1f0b](https://github.com/remvze/moodist/commit/ffc1f0b10e9f3a842796873322437e1fb58206fa))
-
-## [2.6.0](https://github.com/remvze/moodist/compare/v2.5.2...v2.6.0) (2026-05-02)
-
-
-### 🚚 Chores
-
-* update the readme ([be27a08](https://github.com/remvze/moodist/commit/be27a08092575131d93a0898a71dc1094151c573))
-
-
-### ✨ Features
-
-* add fading effect ([ad32975](https://github.com/remvze/moodist/commit/ad3297547d5781e8c281820e3d3ca6307eee325c))
-
-
-### ♻️ Code Refactoring
-
-* flatten and inline stores ([0e49a2c](https://github.com/remvze/moodist/commit/0e49a2c80fe11bfd938cf93aeceea440e19f6668))
-
-### [2.5.2](https://github.com/remvze/moodist/compare/v2.5.1...v2.5.2) (2026-04-27)
-
-
-### 🚚 Chores
-
-* add workbox-window to the devdeps ([4070f6c](https://github.com/remvze/moodist/commit/4070f6c1555e90acb76a0ba566e3b5a44d4c7217))
-
-### [2.5.1](https://github.com/remvze/moodist/compare/v2.5.0...v2.5.1) (2026-04-27)
-
-
-### 🐛 Bug Fixes
-
-* pnpm installation ([6af5d8c](https://github.com/remvze/moodist/commit/6af5d8c3b728d20a9815781ff27fe4bd9f66890d))
-
-## [2.5.0](https://github.com/remvze/moodist/compare/v2.4.1...v2.5.0) (2026-04-27)
-
-
-### 🐛 Bug Fixes
-
-* minor ([0f7a1c7](https://github.com/remvze/moodist/commit/0f7a1c771cc097bf340c8a7969b2f4dc65fedc00))
-
-### [2.4.1](https://github.com/remvze/moodist/compare/v2.4.0...v2.4.1) (2026-04-27)
-
-
-### 🚚 Chores
-
-* change npm to pnpm ([8fb0bb9](https://github.com/remvze/moodist/commit/8fb0bb9f20fd0f7e6b8b59871304592b39fe7927))
-* remove Storybook ([cc97dc3](https://github.com/remvze/moodist/commit/cc97dc301e745ef70b68b6ce853f452ad4686589))
-* remove Vitest ([874819a](https://github.com/remvze/moodist/commit/874819a638ed6cb98b3bd20c0ae301dba811de54))
-* replace nginx with Caddy ([6a8448a](https://github.com/remvze/moodist/commit/6a8448a64b2dbd45140e10bd19ac5a754c578000))
-* switch to pnpm ([8785215](https://github.com/remvze/moodist/commit/8785215350443eea1763329740a9cc04bc6a4386))
-
-## [2.4.0](https://github.com/remvze/moodist/compare/v2.3.0...v2.4.0) (2025-11-25)
-
-
-### ✨ Features
-
-* add audio session type ([3a96d38](https://github.com/remvze/moodist/commit/3a96d38a774c7675811d5a3ea323a49d9d129bbc))
-
-## [2.3.0](https://github.com/remvze/moodist/compare/v2.2.0...v2.3.0) (2025-11-24)
-
-
-### 🚚 Chores
-
-* change silence ([b921629](https://github.com/remvze/moodist/commit/b921629ee33c4a18a86258ba204921f732f404ff))
-
-
-### ✨ Features
-
-* turn links into buttons ([d016076](https://github.com/remvze/moodist/commit/d0160763eeb66ba47dd06098b1f2a84e234fca36))
-
-## [2.2.0](https://github.com/remvze/moodist/compare/v2.1.0...v2.2.0) (2025-11-24)
-
-
-### ✨ Features
-
-* add category icons ([642a551](https://github.com/remvze/moodist/commit/642a5512267ce66492cf86f222fa01714960162a))
-* add shine effect ([d9df0d4](https://github.com/remvze/moodist/commit/d9df0d4b2c5071c12cecc6452acc0f160c57deb5))
-* change lofi icon ([066af9e](https://github.com/remvze/moodist/commit/066af9e2f31bc9201d349d888c6dc19cd5ad7750))
-* extract the provider for the tooltip ([95b641a](https://github.com/remvze/moodist/commit/95b641a88f2eee264b59b5bd62206bb84119da57))
-* make sound file addresses relative ([81d9d7c](https://github.com/remvze/moodist/commit/81d9d7ca03f6c7410ca750e069c9c8b935114950))
-* migrate to motion and fix some animations ([b191e60](https://github.com/remvze/moodist/commit/b191e6067ddc3233689a34946c602db36d6133ba))
-* replace the silence file ([e160d26](https://github.com/remvze/moodist/commit/e160d2667737b47c18b08887735be26f21bf52ae))
-
-
-### 💄 Styling
-
-* add animation on active ([50687c9](https://github.com/remvze/moodist/commit/50687c97ca483f4de3ee7633d333dfcb4def0c4d))
-* change cursor ([6ac65c1](https://github.com/remvze/moodist/commit/6ac65c1948ad93fed012a8203fc8c6c2b2898b5b))
-* change snackbar styles ([1e5bda7](https://github.com/remvze/moodist/commit/1e5bda707cc202407b179e2d1b95dec34bfe9420))
-* decrease background opacity ([a071ba0](https://github.com/remvze/moodist/commit/a071ba04c7e86b3056049492386516b58c4210c0))
-* increase border radius ([e2bb4dd](https://github.com/remvze/moodist/commit/e2bb4dd55fbf17e777ddbb6825e400bd023da328))
-* increase line height ([a179c09](https://github.com/remvze/moodist/commit/a179c09d0c637d33d310960dbf3e92af4b5c526b))
-* increase text color ([d11a6ab](https://github.com/remvze/moodist/commit/d11a6ab062061da5809ebddd6eb39b17c2cd3862))
-* minor changes ([04c5296](https://github.com/remvze/moodist/commit/04c52962c3b65ebb7875ebadf20132846a5c020b))
-* remove cipher animation ([3feb9c1](https://github.com/remvze/moodist/commit/3feb9c1a09b52a35d79cebb7ece54989e9faf481))
-
-## [2.1.0](https://github.com/remvze/moodist/compare/v2.0.1...v2.1.0) (2025-07-19)
-
-
-### 🚚 Chores
-
-* add banner ([fb82117](https://github.com/remvze/moodist/commit/fb82117742c2a0beb8937a76fcd5f313230cd418))
-* refine logo ([755c442](https://github.com/remvze/moodist/commit/755c4422635e475b8d3b0f26e3cf493a59ff3065))
-* update banner ([a0a7f94](https://github.com/remvze/moodist/commit/a0a7f94c3328c65d4fc756ca52455461a05657ab))
-* update banner ([2f994c6](https://github.com/remvze/moodist/commit/2f994c6094ad1948c14346badbc4462ae7782904))
-* update the logo ([348fc1e](https://github.com/remvze/moodist/commit/348fc1e8c4561481e5ad1d4528e8ee480d0e2fb4))
-
-
-### 🐛 Bug Fixes
-
-* **component:** update oscillators frequency on preset change ([dcc91e0](https://github.com/remvze/moodist/commit/dcc91e038d806994382baa19b3d238da4a8ecaae))
-* fixate the binary pattern ([4996cc8](https://github.com/remvze/moodist/commit/4996cc893c480ab77cf27a27801dba96771eadc5))
-* replace generator with static silent audio ([af09607](https://github.com/remvze/moodist/commit/af096077aed6c42d4ff77303e6f3c1d39cd87209))
-
-
-### ✨ Features
-
-* add lofi music play ([fcbe50c](https://github.com/remvze/moodist/commit/fcbe50c78c30e4422aea2ed698fff777fcaea1c4))
-
-### [2.0.1](https://github.com/remvze/moodist/compare/v2.0.0...v2.0.1) (2025-03-25)
-
-
-### 🐛 Bug Fixes
-
-* add delay to cipher text ([4895a72](https://github.com/remvze/moodist/commit/4895a7266d1b7458bc09a77dd6922058a247ea98))
-
-## [2.0.0](https://github.com/remvze/moodist/compare/v1.5.1...v2.0.0) (2025-03-25)
-
-
-### ✅ Testing
-
-* add Vitest and some tests ([def9a57](https://github.com/remvze/moodist/commit/def9a57e0c6454f0e3ffd74b29153a01b33866be))
-* write more tests ([9cc0ccd](https://github.com/remvze/moodist/commit/9cc0ccd325cf769d64779f133bd2d59e6ba7ca58))
-* write tests for motion lib ([d356d77](https://github.com/remvze/moodist/commit/d356d77aa951b84a6ccbd0b1c6590286c042957b))
-* write tests for random helper ([cad85c7](https://github.com/remvze/moodist/commit/cad85c76676cff7fe8c47ccb8d332809f7276e28))
-
-
-### ⚡️ Performance Improvements
-
-* improve the breathing cricle ([3d83a14](https://github.com/remvze/moodist/commit/3d83a1427feaec1e858953899870da06d35b4631))
-
-
-### ♻️ Code Refactoring
-
-* add description for events ([2c8135d](https://github.com/remvze/moodist/commit/2c8135db43b1a1dad789277926af0d1be3e987fc))
-* add JSDoc for custom hooks ([0f50e6a](https://github.com/remvze/moodist/commit/0f50e6ae8b3d1615ed52fb168a48bbb2149090ac))
-* add JSDoc for helper functions ([4ae0504](https://github.com/remvze/moodist/commit/4ae05049377506f79f5ef9f68fa7cf396d7d0528))
-* change stores structure ([096251e](https://github.com/remvze/moodist/commit/096251ec0a459efbbe08d88cabab75c4ad775976))
-* refactor the breathing tool ([d56f8be](https://github.com/remvze/moodist/commit/d56f8be448aa746874c38ba0cc7e00e38d339f59))
-* relocate folders ([f3cea66](https://github.com/remvze/moodist/commit/f3cea668470ca06b2114a03b54660475cc560d44))
-* remove extra hook ([a4a31dd](https://github.com/remvze/moodist/commit/a4a31dd43eef5c3e1d2b62cf4bb6e491e382f988))
-* remove the timer store ([5ffb06b](https://github.com/remvze/moodist/commit/5ffb06be036acb1fe5d8fa4b91e4cbede39ebcc0))
-* rename components ([d73b2bc](https://github.com/remvze/moodist/commit/d73b2bc1ff7689ff85c6453710b2d89927973066))
-* rename stores folder ([2a86a88](https://github.com/remvze/moodist/commit/2a86a88ed6a232c4a8c2a10bbb06f586361f732d))
-* separate the migration ([c35409c](https://github.com/remvze/moodist/commit/c35409ce0a95d8376f0d84c96ed0975c9f3a1301))
-* use the ID instead of index ([7658842](https://github.com/remvze/moodist/commit/7658842324a92210a6a612c70c5479c6bb7f3c05))
-* write JSDoc for libs ([fddf75c](https://github.com/remvze/moodist/commit/fddf75cdca1f121160f9054c82a7a1ddedd6f2fa))
-
-
-### ✨ Features
-
-* add active indicator for sleep timer ([82d8240](https://github.com/remvze/moodist/commit/82d8240b9708a9d522f67ae305dc44e004ced6de))
-* add animation for labels ([48a85b2](https://github.com/remvze/moodist/commit/48a85b26016a8f3cc934e1b2298b0d897ffd9b43))
-* add basic form ([c272914](https://github.com/remvze/moodist/commit/c27291441625eb6528b28f55af3f88e1debd8a55))
-* add binary animation ([699f49b](https://github.com/remvze/moodist/commit/699f49bfa33420698962b56db23b49c8e14bb354))
-* add binaural beat generator without styles ([f40e820](https://github.com/remvze/moodist/commit/f40e8206f8126f1988e0e39ca522ac3c5eb8139f))
-* add breathing exercise ([1f2b6b9](https://github.com/remvze/moodist/commit/1f2b6b952c65c04828f19506134d783a7491df23))
-* add breathing exercise shortcut ([a3b794d](https://github.com/remvze/moodist/commit/a3b794d9748d4a9877e5727269178f207fbc03d5))
-* add breathing exercises and other tools ([eee7553](https://github.com/remvze/moodist/commit/eee755378a14d93d1363e8c265a908d50b9cc332))
-* add breathing exercises tool ([27f2578](https://github.com/remvze/moodist/commit/27f25785e1cfc0482d7ddd625ac1219fd5bb6863))
-* add cipher animation ([29bebb3](https://github.com/remvze/moodist/commit/29bebb3ec74d969fb42968696e470db00a07766e))
-* add confetti ([ace0d6e](https://github.com/remvze/moodist/commit/ace0d6eeccc65c96275a24c8a96e63988cf76134))
-* add countdown timer ([edd53d8](https://github.com/remvze/moodist/commit/edd53d8102871d53b0a11eaa9bae7323f874d988))
-* add countdown timer structure ([c5657d0](https://github.com/remvze/moodist/commit/c5657d06425aea84a4ba9a4b2f48e312be8b0271))
-* add custom checkbox ([cb340c5](https://github.com/remvze/moodist/commit/cb340c53a39917722137a8ee05b779af04a1203d))
-* add custom slider ([3b77c12](https://github.com/remvze/moodist/commit/3b77c12114e5e37c0a3a17c945a0e69e034a35a4))
-* add desktop notice ([07f37ef](https://github.com/remvze/moodist/commit/07f37ef17f8be893d3ceba8fbe4427a9ecda5c15))
-* add done counter ([aa8161a](https://github.com/remvze/moodist/commit/aa8161aac5eb238048c713500a091e9af1c98e6a))
-* add global volume ([3b829fc](https://github.com/remvze/moodist/commit/3b829fce07ed7adf11ca9993c33e33caab285763))
-* add header to todos ([c6cc61a](https://github.com/remvze/moodist/commit/c6cc61a17fcb8542ece3caccc0de536d8003b106))
-* add ID to presets ([78222be](https://github.com/remvze/moodist/commit/78222be011cf93998faed0b7926a5b49dcdeb470))
-* add isochronic tone generator without styles ([d759064](https://github.com/remvze/moodist/commit/d759064373fe791f641db39549e05341068ae8a2))
-* add lofi radios ([bb39b4b](https://github.com/remvze/moodist/commit/bb39b4ba98f20da13e1e7a440441f5474a823f32))
-* add Moodist description to tools ([5b3972b](https://github.com/remvze/moodist/commit/5b3972b3470f3c43903d9a20925ed49321f07440))
-* add more sounds ([d2e289e](https://github.com/remvze/moodist/commit/d2e289e5d5cccd050ca94860f05f00740b3cf139))
-* add more sounds ([554309e](https://github.com/remvze/moodist/commit/554309ebd87da2bce4555f09e5c9f34735d0b794))
-* add more sounds ([be38b92](https://github.com/remvze/moodist/commit/be38b92647209ce17032987b3d6f5d1800322db5))
-* add more sounds ([b497d16](https://github.com/remvze/moodist/commit/b497d16fd8b7d6ccf34c0c91b596fca75dff2f34))
-* add move up and down functionality ([3e11fb6](https://github.com/remvze/moodist/commit/3e11fb6123e4c6b6be9668ef4c274390a5acd16a))
-* add new logo ([c1ece58](https://github.com/remvze/moodist/commit/c1ece582f445906308a0d856181ebaca464ec25a))
-* add notepad tool ([a80289d](https://github.com/remvze/moodist/commit/a80289db57c1b002edd586b323444d3a474587ad))
-* add notepad tool page ([1fd02f9](https://github.com/remvze/moodist/commit/1fd02f927c55155ecd8d1af6325995c4635e0a29))
-* add persist mode to the modal ([4c0f417](https://github.com/remvze/moodist/commit/4c0f417469fb15adbe33cab9bb66459225653e68))
-* add pomodoro timer ([d2edeb4](https://github.com/remvze/moodist/commit/d2edeb48becef62f1002359a41ebe8ebfa1f34bb))
-* add pomodoro timer tool ([bee391a](https://github.com/remvze/moodist/commit/bee391acfecdaf36488c48ef1022b16a83059d58))
-* add PWA ([761c730](https://github.com/remvze/moodist/commit/761c7301295a3e5645326be804225431f823f808))
-* add reverse timer ([105f53e](https://github.com/remvze/moodist/commit/105f53ea028fadae4bd2ff7d8a1856e94f070b1a))
-* add shortcut for breathing exercise ([60cb453](https://github.com/remvze/moodist/commit/60cb453847f0968a4d1abc0fbb66773a54ebdfd9))
-* add simple breathing exercise tool ([fc4f521](https://github.com/remvze/moodist/commit/fc4f52146e2142a0c711b6d6a334c0107b1e1daa))
-* add store to the notepad ([47a63a7](https://github.com/remvze/moodist/commit/47a63a774ebede5db65f17a29a36f0b76d9ed85a))
-* add timer for breathing exercises ([5865fc8](https://github.com/remvze/moodist/commit/5865fc867dc97e03d0f0c79ea8c465e0c0f27411))
-* better heading ([10259d0](https://github.com/remvze/moodist/commit/10259d013f7cb1ae41808f7a78e836ddee3b07f1))
-* bring back all tools ([6a4dc1e](https://github.com/remvze/moodist/commit/6a4dc1ed95072c402cb553fa5b1becb646062c45))
-* bring back all tools ([e1de5c4](https://github.com/remvze/moodist/commit/e1de5c48b299e815f071f15c00424ba1b0189419))
-* change and add shortcuts ([a59db41](https://github.com/remvze/moodist/commit/a59db41dc5eaa7be5ab86c5cc407274eb7b57dfe))
-* change logos ([3d1d45c](https://github.com/remvze/moodist/commit/3d1d45cd4933335cfbe20381c0e758969a3bdcb9))
-* change shortcuts ([4f45279](https://github.com/remvze/moodist/commit/4f45279938f60ee6934c3e6047898b9833c2b9c6))
-* change shortcuts ([251f309](https://github.com/remvze/moodist/commit/251f30930c72a50120412c6b2182fdf4183b9d62))
-* fix modal and scrollbar layout shift ([e399673](https://github.com/remvze/moodist/commit/e3996734621b33c0598db29e82371f1258396147))
-* implement countdown timer functionality ([2bfb9b1](https://github.com/remvze/moodist/commit/2bfb9b181c490c9836e2410199e6a1cf8687e7aa))
-* media session support ([18ed2e6](https://github.com/remvze/moodist/commit/18ed2e6f055d7e32b4a9df33cdb724eaf1f930aa))
-* remove all extra tools ([973e0df](https://github.com/remvze/moodist/commit/973e0df6fb3a6749fd4b0f8d1cd976c67a7e8c43))
-* remove all tools ([2bbdc7e](https://github.com/remvze/moodist/commit/2bbdc7e09e053bd6e8bb052abb7aff723cb14eaa))
-* remove all tools ([b32d8b2](https://github.com/remvze/moodist/commit/b32d8b28034e018eeaf1c544e4128b91f4a95172))
-* remove lofi modal ([13d26b3](https://github.com/remvze/moodist/commit/13d26b3337b2e79d52c774807795b5924a4dcb76))
-* remove pre-made binaurals ([b8ed79f](https://github.com/remvze/moodist/commit/b8ed79f48ad2a315b93aedf1f932b6c5f075b157))
-* remove the breathing exercises ([76fdc74](https://github.com/remvze/moodist/commit/76fdc747100bc15ced92b77b1fefc8cba519d37f))
-* remove the countdown timer ([d6ed3fd](https://github.com/remvze/moodist/commit/d6ed3fd251df029100caba5df304996e723acd78))
-* replace reverse timer ([a6c7ac4](https://github.com/remvze/moodist/commit/a6c7ac41ad5210b9a98e0fe62f5cb387fe9c4e9a))
-* scroll into view after marking favorite ([74f6b58](https://github.com/remvze/moodist/commit/74f6b5851d3a0fac5f97d97cd24f12507c2c3b35))
-* scroll the new timer into view ([f4c66e3](https://github.com/remvze/moodist/commit/f4c66e309277414951b191e627b1f52aab79af6f))
-* update the menu items ([1768ba1](https://github.com/remvze/moodist/commit/1768ba1548a444c57dbfd5e351d77838238aed0d))
-* use custom slider in binaural and isochronic ([e61307a](https://github.com/remvze/moodist/commit/e61307a30263dca8cc016ec5136d52c4b18e5c3c))
-
-
-### 💄 Styling
-
-* add animation to presets ([787a9b6](https://github.com/remvze/moodist/commit/787a9b60b51334ec2a7423d489f71c305661039e))
-* add binary pattern ([ba3cd5c](https://github.com/remvze/moodist/commit/ba3cd5ca5be8435f32b93d5a499e37388340bff8))
-* add focus state ([af075b3](https://github.com/remvze/moodist/commit/af075b32e64a6ab923d60282558250b79cc12da3))
-* add min width ([18987cc](https://github.com/remvze/moodist/commit/18987cc33997c7b010aea2d4f1546ddcabe1a46b))
-* add pattern ([69eb883](https://github.com/remvze/moodist/commit/69eb8832dae026706f76ba21a74fcb248ba4309d))
-* add style to generators ([5c53678](https://github.com/remvze/moodist/commit/5c536786ea64e9722a67289ab2d7e56e7a259404))
-* add title to timer ([a3c384d](https://github.com/remvze/moodist/commit/a3c384d1054b81e056265eecd9344496c9b0b5ce))
-* center icons ([1cf9a85](https://github.com/remvze/moodist/commit/1cf9a85e13d50d3c5335dfb78fa57543ce6fda44))
-* change border radius ([5c9a2aa](https://github.com/remvze/moodist/commit/5c9a2aa23aa04f9386e7d7ac9a20759a2ed87acc))
-* change button style ([8a79ccf](https://github.com/remvze/moodist/commit/8a79ccf018cd7ee86b27b8bd187975376abea953))
-* change description ([9208663](https://github.com/remvze/moodist/commit/9208663050c340fdecf486b4835d30353852fd22))
-* change gradient ([9e38a8f](https://github.com/remvze/moodist/commit/9e38a8fd7da2d68c8c04c4c21cbda6444e9e247b))
-* change icons ([2e1fce4](https://github.com/remvze/moodist/commit/2e1fce46695b693c4b6aa11f18506e2f2cd9bb59))
-* change item order ([9198315](https://github.com/remvze/moodist/commit/919831538fea639eb60c8fb84fa93a79ec2cd9c5))
-* change logo ([4a92d2f](https://github.com/remvze/moodist/commit/4a92d2f1c12c12b4166500149937be51e6442f71))
-* change logo color ([4b01501](https://github.com/remvze/moodist/commit/4b015016e7c531afc3f3b1f51d62bf96232e3ea8))
-* change notice ([9d1d8f8](https://github.com/remvze/moodist/commit/9d1d8f80359097b9122673564d3d57c0827ff3db))
-* change other assets ([11e0ba2](https://github.com/remvze/moodist/commit/11e0ba2f938fc08984e4acba1ba6b4ac3239cacf))
-* fix pointer event ([12d3255](https://github.com/remvze/moodist/commit/12d3255d57083ff72ae919b6161922620dc1d6e2))
-* increase menu width ([96ca376](https://github.com/remvze/moodist/commit/96ca3768856806bbe761e773d5ef626dcd12c968))
-* minor change ([302a71c](https://github.com/remvze/moodist/commit/302a71cdc6472dd29d75372ddc6a3ef214dd68c4))
-* minor change ([b73fd0b](https://github.com/remvze/moodist/commit/b73fd0b16e57140350d0743aa98ec6933bdc5c64))
-* minor changes ([536db4c](https://github.com/remvze/moodist/commit/536db4cd156cb391a0b1ef9bf3e4fbbac06ccc11))
-* minor changes ([7f3ac26](https://github.com/remvze/moodist/commit/7f3ac26b982e629eef891f706004eca5f14e11c4))
-* minor changes ([4cc8597](https://github.com/remvze/moodist/commit/4cc85975e54cfd8195596e017c351a227184806b))
-* minor changes ([b27f24d](https://github.com/remvze/moodist/commit/b27f24d37484a04495a043170ccaf4b4923b31ac))
-* minor changes ([a29e2c2](https://github.com/remvze/moodist/commit/a29e2c20e4bac276495b409b20a6ffaa079122e2))
-* remove animation on change ([41845ff](https://github.com/remvze/moodist/commit/41845ffe5e282c07b3c4cdea56607f1668c636bd))
-* remove animations ([28abc16](https://github.com/remvze/moodist/commit/28abc16b9cbbc3986f7fb3feb17e57e553cda5dd))
-* remove pointer event ([c12ef12](https://github.com/remvze/moodist/commit/c12ef12b79c6db93c457b77f4bfccb2848dc8067))
-* reorder menu items ([0052b91](https://github.com/remvze/moodist/commit/0052b917a817ca7f83fe23521077d99ae78e81cd))
-
-
-### 🚚 Chores
-
-* add animation to countdown timer ([73a5c21](https://github.com/remvze/moodist/commit/73a5c21be918e1e105214078eaef8d76b168333b))
-* add library sound ([309dd89](https://github.com/remvze/moodist/commit/309dd89a8c13eb2647217c81d7fc0a82eb3ebaae))
-* add toolbox copy ([cfd2744](https://github.com/remvze/moodist/commit/cfd2744e92b7a2948597a750275bf9c900248d55))
-* comment out the banner ([c5adffb](https://github.com/remvze/moodist/commit/c5adffb4d777eda1e2a092e382c1cac616dd60f1))
-* update logos ([7a47282](https://github.com/remvze/moodist/commit/7a472821652d1359126568836b3040ce1fa454c5))
-* update logos ([2b85b27](https://github.com/remvze/moodist/commit/2b85b276eb11d862bf1abd1e6f099740d9b85c10))
-
-
-### 🐛 Bug Fixes
-
-* add default value ([14c331a](https://github.com/remvze/moodist/commit/14c331ab6e692ea3fcdaa056e32728f0a1cd2772))
-* better implement shortcuts ([e77c67b](https://github.com/remvze/moodist/commit/e77c67bc24f1831bb6de80a4335c51e5b84009ed))
-* change icon path ([09c0a6c](https://github.com/remvze/moodist/commit/09c0a6ce93f8b0f62149928218532201e0de16c5))
-* change shortcuts ([edd15f4](https://github.com/remvze/moodist/commit/edd15f4b9a0291b9794102fbb41048de10b0fd69))
-* correct link ([496c831](https://github.com/remvze/moodist/commit/496c831552442047d5556376a212698c8931b698))
-* disable the sleep timer when no sound is selected ([d42eb25](https://github.com/remvze/moodist/commit/d42eb25f7be64b5e77cd0bacd1538949d331aff7))
-* icons path ([1a1359c](https://github.com/remvze/moodist/commit/1a1359c989268a22cfdba20f198af192726ac2ce))
-* remove dropdown menu item from slider ([99e6941](https://github.com/remvze/moodist/commit/99e694161f16a3be03cbda0854687a244df42f21))
-* remove extra hook ([3ef4a07](https://github.com/remvze/moodist/commit/3ef4a076a2b48911d37f75067dc60ea15dd28405))
-
-### [1.5.1](https://github.com/remvze/moodist/compare/v1.5.0...v1.5.1) (2024-06-14)
-
-
-### ♻️ Code Refactoring
-
-* migrate to Astro components ([ffe260f](https://github.com/remvze/moodist/commit/ffe260f4a02238cb83cf92ed06c4f9c75ba189a4))
-* rename some functions ([0533460](https://github.com/remvze/moodist/commit/05334606673a6268ca35083ea31e28cdb11f1b86))
-* use nullish operator ([9d633a9](https://github.com/remvze/moodist/commit/9d633a963772c3444b6e9effc7920fe190b0614d))
-
-
-### 🚚 Chores
-
-* add more sounds ([095e3c7](https://github.com/remvze/moodist/commit/095e3c795ef699e9e99c5eb364badaadce8a884b))
-* add washing machine sound ([7e65bb7](https://github.com/remvze/moodist/commit/7e65bb75f9871603c30ecfc578ad109a969a2a58))
-* update README file ([a9fe7f7](https://github.com/remvze/moodist/commit/a9fe7f7b4f9ca91704d76a314e3c3368fbc4f1cf))
-
-## [1.5.0](https://github.com/remvze/moodist/compare/v1.4.3...v1.5.0) (2024-05-19)
-
-
-### 💄 Styling
-
-* add hover state to button ([ebb35de](https://github.com/remvze/moodist/commit/ebb35deaf982348ccea49e3830af77521fbed207))
-* add outline for better accessibility ([e7d7a37](https://github.com/remvze/moodist/commit/e7d7a37a12dd79f12933b3ffa91fe6e0557c4f9e))
-* add outlines to toolbar buttons ([a3cfbb9](https://github.com/remvze/moodist/commit/a3cfbb98db8a70d8055e86071a4dab4d2b7ab952))
-* better outlines for accessibility ([3c8d75b](https://github.com/remvze/moodist/commit/3c8d75b018e657b2c2e13d967b90b635360225fe))
-* change button styles ([e674738](https://github.com/remvze/moodist/commit/e674738ce70d1c240c57433824a0b509f24deb88))
-* change input styles ([8fe90da](https://github.com/remvze/moodist/commit/8fe90daf1e96def534c62f3241438cf62ea00b18))
-* change outline color ([6f9c941](https://github.com/remvze/moodist/commit/6f9c941a8749f2b006c3f352e0a047c5dc1d3d21))
-
-
-### ♻️ Code Refactoring
-
-* add constants ([81678ea](https://github.com/remvze/moodist/commit/81678ea384bfdc00925e674c988fad85710d705a))
-* add Radix ([ddae0b6](https://github.com/remvze/moodist/commit/ddae0b660ff2bb0bc33400ad59159f4525d80429))
-* better name ([2192335](https://github.com/remvze/moodist/commit/219233523827ed47a8ebea88a4ce73bb3c027e0c))
-* better shortcut handling ([f81ea9e](https://github.com/remvze/moodist/commit/f81ea9e7bdf7c7253587da9312e6fb6caaf14590))
-* reduce dependency ([c893e2a](https://github.com/remvze/moodist/commit/c893e2a6adc68bdd40f8e5dd1e2b3ab6642a0145))
-* relocate generic components ([4adfb3d](https://github.com/remvze/moodist/commit/4adfb3ddc938a2720c26b9107c8cccdf66c0b913))
-* remove extra types ([e490a1d](https://github.com/remvze/moodist/commit/e490a1da84d948c9db2e689414f432aaf53bc0b2))
-* remove hide delay for tooltips ([48291a6](https://github.com/remvze/moodist/commit/48291a645776b235918485b737b9272113f838a0))
-* rename hook file ([2f84268](https://github.com/remvze/moodist/commit/2f84268017aa4592684c8e3ac47399d0f100669d))
-* reorder menu items ([ae0cbf1](https://github.com/remvze/moodist/commit/ae0cbf1aa3392ae775bfee9404c21ed7c145166e))
-* rewrite timer logic ([7c57fb6](https://github.com/remvze/moodist/commit/7c57fb686b50fa106ad0663a44f4831295d235c3))
-
-
-### ✨ Features
-
-* add autofocus for note ([24a53c8](https://github.com/remvze/moodist/commit/24a53c81dffc1a4ba0b46244a87fb49bf562e755))
-* add basic fading effect ([6ce766a](https://github.com/remvze/moodist/commit/6ce766af47389e9e3e57226b956b8593a4af06d4))
-* add better aria labels ([98e5021](https://github.com/remvze/moodist/commit/98e5021f561458465a544e2b86194e7f52a62169))
-* add better aria labels ([9774532](https://github.com/remvze/moodist/commit/977453230847790de86aa7721c059d4fe3ec7eeb))
-* add close event for modals ([af92b1e](https://github.com/remvze/moodist/commit/af92b1ed902b4bf221e53315ba431f834915d7c2))
-* add countdown timer button ([5f066a4](https://github.com/remvze/moodist/commit/5f066a4eff91996b165de3b86549fffe93800d38))
-* add description for sleep timer ([77e2ec5](https://github.com/remvze/moodist/commit/77e2ec5e798771b7719b36882bc68c10265c06f6))
-* add form to sleep timer ([9d458fb](https://github.com/remvze/moodist/commit/9d458fb60e8b84210f492541bab2c5dc94adcc8b))
-* add keyboard shortcut for play button ([d3a2a12](https://github.com/remvze/moodist/commit/d3a2a12e1fdcca502c0d3d6dc60d3e4c577165f2))
-* add keyboard shortcut for unselect button ([99f3a41](https://github.com/remvze/moodist/commit/99f3a41598ea237d2f509825d0b3c0ee27e789d7))
-* add keyboard shortcuts ([669df1f](https://github.com/remvze/moodist/commit/669df1f08264e63c0892e7d4fdd2ee7dbcb96b2e))
-* add lock while fading ([d9246b6](https://github.com/remvze/moodist/commit/d9246b692bcb75018653cb6f437b1f46af1f925d))
-* add media session (wip) ([34d3f07](https://github.com/remvze/moodist/commit/34d3f075816eb821979f1d51a1177ecfa03920f3))
-* add media session (wip) ([cf4870b](https://github.com/remvze/moodist/commit/cf4870b0d6b172bd4e6b79ff517af06b2aeac7a5))
-* add media session (wip) ([9f0a28d](https://github.com/remvze/moodist/commit/9f0a28d9305954486d4f609f85811982df9710f3))
-* add media session (wip) ([56b0e9b](https://github.com/remvze/moodist/commit/56b0e9bf1a16d4e7e2c8d7a552b652f8d30dd800))
-* add media session (wip) ([4f752bb](https://github.com/remvze/moodist/commit/4f752bb6d048c0260ff6b2aada59c227624b2d17))
-* add media session (wip) ([1547b0a](https://github.com/remvze/moodist/commit/1547b0a436bd9a77c19fc5d37be3cb3e123e6117))
-* add media session (wip) ([f311ec1](https://github.com/remvze/moodist/commit/f311ec114e3a8ca61954819334e43195d0980219))
-* add media session (wip) ([df1b05f](https://github.com/remvze/moodist/commit/df1b05f7ce3e26128d0bc4a9a022b5300ea88f85))
-* add media session (wip) ([ea0dfff](https://github.com/remvze/moodist/commit/ea0dfff9c1e7d8e6e03bccdc0ab15d098b31a10d))
-* add media session (wip) ([fc1bd07](https://github.com/remvze/moodist/commit/fc1bd07b7de9532383c66d7e59cc13bbe41f415a))
-* add media session (wip) ([f79e941](https://github.com/remvze/moodist/commit/f79e941527e09e96b5eba6ca8c4e2e3df583c071))
-* add media session (wip) ([11a4514](https://github.com/remvze/moodist/commit/11a4514a0f63f09954361fdef8145869d369fd29))
-* add shortcuts list ([60f167c](https://github.com/remvze/moodist/commit/60f167c4d734bc6238f7c2bb7b39c89ed45ed9eb))
-* add shortcuts to items ([42f82ab](https://github.com/remvze/moodist/commit/42f82ab95d684163826e76231fb1dd554f773d68))
-* add sleep timer ([71b62ed](https://github.com/remvze/moodist/commit/71b62ed3dd365744435dc4499b9c53684f72849c))
-* add story for modal ([9b7d3c6](https://github.com/remvze/moodist/commit/9b7d3c645b8c3469231641e6ec8bbdef88732bbc))
-* add story for snackbar ([43f6245](https://github.com/remvze/moodist/commit/43f62452275573f948449190dcfcef89faa4ec51))
-* allow using spacebar or enter to trigger buttons ([60cc2e9](https://github.com/remvze/moodist/commit/60cc2e9369aff3a374458cf1c3234eec8cd0530e))
-* change shortcuts to shift ([837826f](https://github.com/remvze/moodist/commit/837826fbc13599e51bb7b65cf8b7bdcb1f1fc503))
-* close notepad on escape ([583578b](https://github.com/remvze/moodist/commit/583578b31592b3c0e7f5ae6ad3f83e99e64fb6ff))
-* make the modal more accessible ([0252fa9](https://github.com/remvze/moodist/commit/0252fa96abed18de71472ffc671b13c263754ed9))
-
-
-### 🐛 Bug Fixes
-
-* allow empty inputs ([601ba6d](https://github.com/remvze/moodist/commit/601ba6def7954ca8f961c461abacfb076863ae18))
-* change default values ([34d3c72](https://github.com/remvze/moodist/commit/34d3c72f3512664ac8f26a637b0d0be86b5499df))
-* close all modals ([f025213](https://github.com/remvze/moodist/commit/f025213ef2e8ddbc5e6603d045c8bd4d08ad8b7b))
-* fix button disabled and reset to 0 ([58bf28b](https://github.com/remvze/moodist/commit/58bf28bb24fd12bc28f4f5e3e79058df60095fd4))
-* focus on the first new sound ([54c7772](https://github.com/remvze/moodist/commit/54c777276deccfda20bb7f027cef40d141a445b1))
-* make inputs full width ([cc77f9e](https://github.com/remvze/moodist/commit/cc77f9e9c0b0a0d7734353486c93b4ca1509bf36))
-* make share hotkey conditional ([9ad49d0](https://github.com/remvze/moodist/commit/9ad49d021a34d47160575ae1349f866ecb26c077))
-* play sounds when starting timer if not already playing ([2e375ad](https://github.com/remvze/moodist/commit/2e375ad40a8001ee00c9553ba46d70f3bbe6636c))
-* refocus on show more button ([b955fc9](https://github.com/remvze/moodist/commit/b955fc93f42c1bd71d5fb5ff46f9e3a039c7fe83))
-* relocate focus trap ([8596a00](https://github.com/remvze/moodist/commit/8596a0014cbbac25ec93b1bb9136219a096cb21f))
-* remove auto focus on load ([3b0c229](https://github.com/remvze/moodist/commit/3b0c22968e4209fa5a37a88b69f55492615ec389))
-* remove console log ([7c6f068](https://github.com/remvze/moodist/commit/7c6f068d158cda0f8b0fe6bd6352a65002db0e25))
-* remove media session ([9338b1d](https://github.com/remvze/moodist/commit/9338b1d30a4ae4602b339bc5c5a391a462a03de2))
-* remove media session ([8d01d74](https://github.com/remvze/moodist/commit/8d01d74bd356adce782b95065fadad332ed99e48))
-* replace the animation on button ([8307657](https://github.com/remvze/moodist/commit/8307657628c0afc7ef11c3a829344a64777dc1d3))
-* reset values on cancel ([89a8308](https://github.com/remvze/moodist/commit/89a83089c568c619fd76a28c268ad9af9913babc))
-* take remvze comments into account ([0517c31](https://github.com/remvze/moodist/commit/0517c31fc13e0b82391e18a7d16341421488f1c2))
-* turn off spell check ([c66cddc](https://github.com/remvze/moodist/commit/c66cddc4c98c19a8c0ef46ed0ee7555a30fd5059))
-* typo in README file ([06d0dfb](https://github.com/remvze/moodist/commit/06d0dfbe7eb0660a97c84627b1751b9a43d2e033))
-
-
-### 🚚 Chores
-
-* add accessibility addon ([0300df3](https://github.com/remvze/moodist/commit/0300df3852838135245882a8aa1c59dd1a3f8af7))
-* add autodocs for button ([3f3bcdd](https://github.com/remvze/moodist/commit/3f3bcdda21b631683028ea1c65e674973c78291d))
-* add contributing guide ([5899d1b](https://github.com/remvze/moodist/commit/5899d1bbbb8eb621882e2cbacc1bc1dc9ae2ee06))
-* add contribution section to README file ([b990778](https://github.com/remvze/moodist/commit/b9907781424ccd43babd31dd1d939d2e78ba4a11))
-* add divider ([3e44516](https://github.com/remvze/moodist/commit/3e445165090472859573e69fad0fdeec87ca858f))
-* add emojis ([d09e598](https://github.com/remvze/moodist/commit/d09e598297fb29f005873eb5e1cfad62774fc7f0))
-* add emojis ([781adcf](https://github.com/remvze/moodist/commit/781adcf17eecea61bc03b832d8c81f3aac304848))
-* add features to README file ([c614e3d](https://github.com/remvze/moodist/commit/c614e3d4f54f814fe3813bc8788a23ecba5e38c8))
-* add licenses to README file ([dcef777](https://github.com/remvze/moodist/commit/dcef77729579391706047ad68afd73a07acf5122))
-* add link to issue ([6fe9ce8](https://github.com/remvze/moodist/commit/6fe9ce8915600e5ec0140b5bb635ac1a2b092339))
-* add link to story ([f8fb1ed](https://github.com/remvze/moodist/commit/f8fb1ed61e071baeba7981773e4dbd1e345c29b1))
-* add npm commands to README file ([8d90344](https://github.com/remvze/moodist/commit/8d90344b26d3d52d1649074486d10c7b0bc68b66))
-* add story for snackbar provider ([f19d151](https://github.com/remvze/moodist/commit/f19d151f4a5292668e87abb04111e142482baf1e))
-* add support section ([672988c](https://github.com/remvze/moodist/commit/672988c36e8630fe775fdf0707bfa3e1a8956231))
-* add tech stack to README file ([8e6e690](https://github.com/remvze/moodist/commit/8e6e6900069775df5c29c53b2d2b9a00457ad8f8))
-* complete tech stack ([aeccf2d](https://github.com/remvze/moodist/commit/aeccf2dabd7528ff7984b50b7e7c7b8f46d4cef7))
-* install Storybook ([65ca7e1](https://github.com/remvze/moodist/commit/65ca7e1c942455a41f8af794861a1875bd6190be))
-* remove extra sound ([9ad1630](https://github.com/remvze/moodist/commit/9ad16306cf534ff27e99a537589c0d3c2c483d81))
-* update README file ([629f0a5](https://github.com/remvze/moodist/commit/629f0a514ec1ac96f1874b8d6a466bf05577cd4d))
-* update README file ([de49d37](https://github.com/remvze/moodist/commit/de49d37f08a90523e9b9b298189b10103e833e15))
-* update README file ([7cb0f1c](https://github.com/remvze/moodist/commit/7cb0f1c7521775578bb6d794f43d04aa0da2fcba))
-* update README file ([dc139e4](https://github.com/remvze/moodist/commit/dc139e41e628a75756cea99bdca0252267541014))
-* update README file ([954a1b1](https://github.com/remvze/moodist/commit/954a1b1ce2c9f334d349fcd140ec18a5c78b7dd7))
-* update README file ([383f898](https://github.com/remvze/moodist/commit/383f8981250d2fe646b4f642b36b28b3dbdd178f))
-* write story for button ([603d318](https://github.com/remvze/moodist/commit/603d318e68ec786cfbeaad57835a812ca8918fb9))
-
-### [1.4.3](https://github.com/remvze/moodist/compare/v1.4.2...v1.4.3) (2024-04-11)
-
-### 🚚 Chores
-
-- remove arm/v7 ([fa9711a](https://github.com/remvze/moodist/commit/fa9711a1e09e6e979b420556160c3cd69a8c3775))
-
-### [1.4.2](https://github.com/remvze/moodist/compare/v1.4.1...v1.4.2) (2024-04-11)
-
-### 💄 Styling
-
-- change font path ([43ba975](https://github.com/remvze/moodist/commit/43ba9754085d7a710d3d629e70f873b16f267507))
-
-### 🚚 Chores
-
-- remove arm/v6 ([017c27f](https://github.com/remvze/moodist/commit/017c27fb2b20402553011db8f417717dcca6d447))
-
-### [1.4.1](https://github.com/remvze/moodist/compare/v1.4.0...v1.4.1) (2024-04-11)
-
-### ✨ Features
-
-- add toolbar and portal ([ede4801](https://github.com/remvze/moodist/commit/ede480186c4b3f187c82e1d64e4d521ee59da31a))
-
-### 💄 Styling
-
-- widen the container ([7ec7ea7](https://github.com/remvze/moodist/commit/7ec7ea74d53db85cffa3af646c03270793453009))
-
-### 🚚 Chores
-
-- change GitHub workflow ([faf7f78](https://github.com/remvze/moodist/commit/faf7f78b8c10cd7b3688ed5bba3d0c077c020ad2))
-
-## [1.4.0](https://github.com/remvze/moodist/compare/v1.3.1...v1.4.0) (2024-02-29)
-
-### ♻️ Code Refactoring
-
-- add variant to container ([831a9c8](https://github.com/remvze/moodist/commit/831a9c8ea019a3d86e994ff0e060dd4337a84d1f))
-- move donation to React ([c505c57](https://github.com/remvze/moodist/commit/c505c574a885004e071da63d8255062befc29921))
-- move footer to React ([52176bc](https://github.com/remvze/moodist/commit/52176bc3f9eac43d701de0e7f0ca103eeca46858))
-- remove sections ([3f45be3](https://github.com/remvze/moodist/commit/3f45be3942bfeff74f3f0126de5e61037a749e61))
-
-### 💄 Styling
-
-- add effect to about ([1a499be](https://github.com/remvze/moodist/commit/1a499be2446730d5333dd0d0d6a06bbd47564979))
-- add margin to donate section ([6d30a01](https://github.com/remvze/moodist/commit/6d30a0123e0feb509b6c560f405b98d20a89467a))
-- add polka dot pattern ([dc22b51](https://github.com/remvze/moodist/commit/dc22b51548f0d6830fcee79eebd75650f3f19dc1))
-- add scroll lock in modals ([def69de](https://github.com/remvze/moodist/commit/def69de6e4e11e373280c90f93af0b0369b85ac8))
-- add shine to donation button ([ac24da2](https://github.com/remvze/moodist/commit/ac24da294008a34c49dc3502374f1fcf55db5be8))
-- change description ([8930e7b](https://github.com/remvze/moodist/commit/8930e7b76abffafd0ace5926de6c1d3f7629febd))
-- change dividers ([8471a3c](https://github.com/remvze/moodist/commit/8471a3ca493b0c738ed7de900e82403f0b1ce2b7))
-- change pattern ([f3e7224](https://github.com/remvze/moodist/commit/f3e72242670317d938cc8d9619729be95df0f4f0))
-- change position for toolbar ([e7fd84b](https://github.com/remvze/moodist/commit/e7fd84bd4e8637e34eb0a59e97fd9c49875f8776))
-- change sound counter ([e1b9a17](https://github.com/remvze/moodist/commit/e1b9a1736c1d11827faf900838769194364afbd3))
-- change the about style ([4515aa8](https://github.com/remvze/moodist/commit/4515aa8e7a7f6d0fbc839625f74f0583e1a20d18))
-- change the pattern slightly ([5fc3e7e](https://github.com/remvze/moodist/commit/5fc3e7e5d048cb4aa189683d147b181fdf2a94b6))
-- change unselected style ([586e502](https://github.com/remvze/moodist/commit/586e502c3cc81314bc1e83f4e088a0d9289390fc))
-- decorate paragraphs ([1a6ecd8](https://github.com/remvze/moodist/commit/1a6ecd82abe89e1686538c42b31826ccc8a43b2d))
-- decrease dots ([182a8c7](https://github.com/remvze/moodist/commit/182a8c7aadc9a253261c56ae7faf8ac5c3c82707))
-- decrease dots ([0ad4bb7](https://github.com/remvze/moodist/commit/0ad4bb72e15e8f7d52e7d4b036b71fdb837e3554))
-- decrease dots ([2b84374](https://github.com/remvze/moodist/commit/2b843747b41111908bbe5fb8f5abc407114e4f15))
-- decrease font size ([69cb45b](https://github.com/remvze/moodist/commit/69cb45bff74d36f654d521e9e7f6b2149b01d630))
-- decrease opacity ([56802b6](https://github.com/remvze/moodist/commit/56802b67f2db751dbede9aa58b2158dd250a1420))
-- decrease opacity ([2078648](https://github.com/remvze/moodist/commit/2078648c6687aab79a725490335b8ae751f3d4ee))
-- decrease opacity ([82e4ea7](https://github.com/remvze/moodist/commit/82e4ea72f4ddb8658824813a64e14970400b1820))
-- decrease padding ([98d2f76](https://github.com/remvze/moodist/commit/98d2f764383eaba0dd6163b93826459b614b67d2))
-- decrease shine ([0f32de3](https://github.com/remvze/moodist/commit/0f32de3c0ca9f553c8917b786ddcdfb6feccf0c8))
-- hide about and features ([400ea0a](https://github.com/remvze/moodist/commit/400ea0aeafe48587fe8596d1b5fe90755995d1c3))
-- hide features ([9028675](https://github.com/remvze/moodist/commit/902867505743dd1dcd3f1e2afef010a186586615))
-- increase dots ([405fccc](https://github.com/remvze/moodist/commit/405fcccd95d9ce720f0731e8040006bd1d9b8bd2))
-- increase opacity ([882d440](https://github.com/remvze/moodist/commit/882d44079cfba8c7536c3713f0abeaa075ecb069))
-- increase padding ([8e50013](https://github.com/remvze/moodist/commit/8e500136cec6ba5580146306f25a5956aa3a2a4b))
-- increase pattern opacity ([5b83710](https://github.com/remvze/moodist/commit/5b83710c75515352b88c7bd361694d3067cb08fb))
-- lower opacity ([d4cc24e](https://github.com/remvze/moodist/commit/d4cc24e468230df51e5676abbd828b2f2edd97f3))
-- remove hero pattern ([8f36c86](https://github.com/remvze/moodist/commit/8f36c863d7f7489979691475947dbc8f29f26b39))
-- revert changes ([341a896](https://github.com/remvze/moodist/commit/341a896924a6ace70114ad2ae3349f8934a329ba))
-- revert pattern ([5916e86](https://github.com/remvze/moodist/commit/5916e86d3c6de9912b2c9bd490fa04cd9a0958dd))
-- show about and features ([37505a6](https://github.com/remvze/moodist/commit/37505a6b3f86919ac04b69519e56ddbaf5234843))
-
-### ✨ Features
-
-- add about section ([d725d59](https://github.com/remvze/moodist/commit/d725d597034ead0bb63c5f0667b64ce459477662))
-- add active indicators ([240fd9c](https://github.com/remvze/moodist/commit/240fd9c6e05c7385c0de92b8b57776988b902fae))
-- add alarm for pomodoro timer ([0eb47ba](https://github.com/remvze/moodist/commit/0eb47ba2e1accaee7dd7d6114ca9a69cbc0656c4))
-- add basic pomodoro structure ([9f7de33](https://github.com/remvze/moodist/commit/9f7de336e5add254b40c5694fc4c619ee00602ba))
-- add controls to pomodoro ([7ed016d](https://github.com/remvze/moodist/commit/7ed016d8558a73d8d2bf05823cf80633882c1d69))
-- add copy for productivity toolbox ([3205145](https://github.com/remvze/moodist/commit/3205145d5425c7a7a8660b46aa9de0b273a04ff0))
-- add counter to notepad ([2424523](https://github.com/remvze/moodist/commit/24245235b14f9d59f86d2e988657a45a8a6d1eb7))
-- add CTA button ([0e12a52](https://github.com/remvze/moodist/commit/0e12a5203ef836bd262b3d4cc02aaeb9048f461e))
-- add custom presets ([2484e01](https://github.com/remvze/moodist/commit/2484e01273cf5e7ef5b44395cab26095891118fd))
-- add dividers to menu items ([408734d](https://github.com/remvze/moodist/commit/408734d49fd89fbd47d29527c03927e49c834f30))
-- add fade in/out ([663cb92](https://github.com/remvze/moodist/commit/663cb921350c083f1991665d147a3820bcdd9321))
-- add features section ([e4e332a](https://github.com/remvze/moodist/commit/e4e332ad75aad1a58fd97acb71660b8dec9dfa09))
-- add open-source section ([f7302de](https://github.com/remvze/moodist/commit/f7302dec5b7e182ad465bc30b63457a6e629a5b3))
-- add scroll for lower heights ([758f2f4](https://github.com/remvze/moodist/commit/758f2f48dc6a4e520b7a1e937f96eed28c8e8c20))
-- add simple notepad ([e923559](https://github.com/remvze/moodist/commit/e923559709796698257772cced4e20de584c6c80))
-- add source code item ([d055e66](https://github.com/remvze/moodist/commit/d055e66dd9dd5789c88d1a002686457ea89db073))
-- add special button ([a514a36](https://github.com/remvze/moodist/commit/a514a364ec5b6e2e34e7901ad51219d7be2aee86))
-- add titles ([5f40435](https://github.com/remvze/moodist/commit/5f40435c0ccfec0cb87d9ac0c14723fb8265fa8d))
-- add toolbar to notepad ([7463334](https://github.com/remvze/moodist/commit/7463334053ecd35a53cae535674169f5b50c81c2))
-- change alignments ([1a01a00](https://github.com/remvze/moodist/commit/1a01a0086648c7564ecab30b79df0d67e93eb392))
-- change the copy for features ([38da02a](https://github.com/remvze/moodist/commit/38da02a0d3b08e8f8802d6cf76a04ae656e10b76))
-- change tooltip content ([941e1f0](https://github.com/remvze/moodist/commit/941e1f024189143340d663a0c117c08a0b315599))
-- implement time setting ([f3cb2a1](https://github.com/remvze/moodist/commit/f3cb2a1b63e40f4f742ee2591b9353aa373f9783))
-- persist pomodoro setting ([665e217](https://github.com/remvze/moodist/commit/665e2173f4083128687a6302a6f2fd82674f07c1))
-- persist presets ([38a9a23](https://github.com/remvze/moodist/commit/38a9a23790248d5af522fc0d3cf6e99970e59637))
-
-### 🐛 Bug Fixes
-
-- add correct count to description ([81e6666](https://github.com/remvze/moodist/commit/81e66667765879da624544c5d915c1562f2ab34c))
-- add key to categories ([38c11f1](https://github.com/remvze/moodist/commit/38c11f124e2235bc32de1e469b00ccaa22467a7e))
-- add min-width to inputs ([dfd6c1f](https://github.com/remvze/moodist/commit/dfd6c1fc4a41845e686fc6ee96f71b696213fe69))
-- change completion condition ([1ac5286](https://github.com/remvze/moodist/commit/1ac52861d1de651f8245d1e343307c6cf7a13dde))
-- change default times ([158cffc](https://github.com/remvze/moodist/commit/158cffca8c4b138f33e2df03e046706d2b122478))
-- change initial value ([a7e5368](https://github.com/remvze/moodist/commit/a7e53685918187c47d4fc2935418786b772c189e))
-- change z-index values ([79afb8d](https://github.com/remvze/moodist/commit/79afb8d92f9cb8e551bf101267018af1ab58815d))
-- comment out toolbox section ([a8a8c36](https://github.com/remvze/moodist/commit/a8a8c3643478d3da531e1da6c3640eb327acad3b))
-- make sound count dynamic ([f66a6ff](https://github.com/remvze/moodist/commit/f66a6ffde770992353a5b21fe65c20fe50ab4328))
-- remove extra headings ([7390a9b](https://github.com/remvze/moodist/commit/7390a9b3de0c52163d63b42ad48a882087886b65))
-- remove fading ([653d309](https://github.com/remvze/moodist/commit/653d309e64b770c2b270d2435bcd02345b686fec))
-- remove time from tabs array ([110356b](https://github.com/remvze/moodist/commit/110356b2da82e0f1e971ee9dc486664027d886ff))
-- remove word counter dependency ([ae3ea8c](https://github.com/remvze/moodist/commit/ae3ea8c74f9a94ae56a0eb4b165bc36d990dea7b))
-
-### [1.3.1](https://github.com/remvze/moodist/compare/v1.3.0...v1.3.1) (2024-02-01)
-
-### ✨ Features
-
-- add donate item ([f12ca48](https://github.com/remvze/moodist/commit/f12ca4806c9279f69f298bef770f8cac69a0860a))
-- add donate section ([d449c29](https://github.com/remvze/moodist/commit/d449c29321024a43517e92cc59223b4b22fe2e82))
-- add donation header ([17b4f25](https://github.com/remvze/moodist/commit/17b4f25ff10e09a917203e67cf963cac8358de1a))
-
-### 🐛 Bug Fixes
-
-- coffee typo ([8e02910](https://github.com/remvze/moodist/commit/8e0291004a90e55b67a921b9ffb483b409109ae4))
-- complete donation links ([e6f768a](https://github.com/remvze/moodist/commit/e6f768a5e6dc983ae04b70f6c434fd4c13aeb506))
-
-### 🚚 Chores
-
-- add donation link to README file ([1f806c4](https://github.com/remvze/moodist/commit/1f806c4e561d79a00850130eda09376299d85ed2))
-
-## [1.3.0](https://github.com/remvze/moodist/compare/v1.2.0...v1.3.0) (2024-02-01)
-
-### ♻️ Code Refactoring
-
-- remove media session ([1f63534](https://github.com/remvze/moodist/commit/1f635348e3e5cf73ee76e1c5fac7b5f5b7f7ea6a))
-- remove unmute and media session ([b77c817](https://github.com/remvze/moodist/commit/b77c817db25e1a738b6770b1ae86d792e0d42240))
-
-### ✨ Features
-
-- add fading to intro and outro ([5467bbb](https://github.com/remvze/moodist/commit/5467bbbc2437a5504e157122a995ad7a565ff0b8))
-- add loader for favorites ([f682a91](https://github.com/remvze/moodist/commit/f682a910da97eb53cfb90ce955e953f05088e686))
-- add media session ([5e0a842](https://github.com/remvze/moodist/commit/5e0a84259ff5586700c4e10087485d905be7ccee))
-
-### 🐛 Bug Fixes
-
-- add audio element ([889962b](https://github.com/remvze/moodist/commit/889962babe6e940ff283a41b145620d2a0477c70))
-- add media session ([81f33d9](https://github.com/remvze/moodist/commit/81f33d9d375f63b4dd0bf58ad28a72354d85706e))
-- add media session ([216b913](https://github.com/remvze/moodist/commit/216b913ccd0a7dfe0d03575f842aac9711ef0216))
-- add unmute for iOS ([e422b52](https://github.com/remvze/moodist/commit/e422b52436c7dfc0b6cf866afa2b74dc219dcf2f))
-- connect audio context to audio element ([463667c](https://github.com/remvze/moodist/commit/463667c868371540c46c9007e686961f9a4be7e5))
-- increase decimal ([a33ae45](https://github.com/remvze/moodist/commit/a33ae450cf2c883228c76d04df8df75839c12753))
-- remove fading ([d96461d](https://github.com/remvze/moodist/commit/d96461d1ea83c72bfe651d84cf34fabc029c200e))
-- resume audio ([8e4d053](https://github.com/remvze/moodist/commit/8e4d0531e0e9aaf4e52b3b3a8666b74ff0c0222e))
-- undo changes ([32da26c](https://github.com/remvze/moodist/commit/32da26ccfc0c5bdbe031e26ea48363ea0d8a7b23))
-
-### 🚚 Chores
-
-- add binaural beats ([f1d212a](https://github.com/remvze/moodist/commit/f1d212abc8b69a614bbdc4a23876e2eab7cbb574))
-- add more sounds ([38f6f7d](https://github.com/remvze/moodist/commit/38f6f7dbe6898ed78e51eb3f0c7936f003ddca08))
-- add more sounds ([937bf29](https://github.com/remvze/moodist/commit/937bf29d09cbce20ea0b6b0c87879f3a7dd1d497))
-- add more sounds ([e2172fd](https://github.com/remvze/moodist/commit/e2172fd2bbd0e12a705c9efc98c72ad99d86d006))
-- add more sounds ([1f12afa](https://github.com/remvze/moodist/commit/1f12afa3943154d70145ef6adc6aeee79f7a7af3))
-- add more sounds ([cd05704](https://github.com/remvze/moodist/commit/cd05704a73ffb33aa0ccf5d789328a4cefc320f1))
-- add more sounds ([01b4bdb](https://github.com/remvze/moodist/commit/01b4bdbb572285984bcdc9bb94c1a1b6dd2630c5))
-
-## [1.2.0](https://github.com/remvze/moodist/compare/v1.1.0...v1.2.0) (2024-01-04)
-
-### ♻️ Code Refactoring
-
-- better item structure for menu ([26bf016](https://github.com/remvze/moodist/commit/26bf01690cfcc105b661951bcb2347394a67fb68))
-- rewrite menu with floating ui ([8beb42c](https://github.com/remvze/moodist/commit/8beb42cb1b92c99aa9656b35cd7d82094e5baf72))
-
-### 🐛 Bug Fixes
-
-- stringify dependency ([1a23e00](https://github.com/remvze/moodist/commit/1a23e004a65960ce169990211f150db25762fead))
-
-### ✨ Features
-
-- add animation to menu box ([17027e2](https://github.com/remvze/moodist/commit/17027e299bb9bf958aebaf735c40e7664ad71e8b))
-- add disabled state ([ff26597](https://github.com/remvze/moodist/commit/ff26597d22d444d18d2874a5c278eccc288972de))
-- add menu button ([184bb09](https://github.com/remvze/moodist/commit/184bb09f5ab09fcf877e6a904023d9de72be9a89))
-- add share modal ([35e3215](https://github.com/remvze/moodist/commit/35e32152b153f4dfaf9e071f526f6d7602ea97fc))
-- add share placeholder ([fe2357c](https://github.com/remvze/moodist/commit/fe2357c995713cd0fb8335b325266859dc47a769))
-- basic structure for share link ([ef81f19](https://github.com/remvze/moodist/commit/ef81f198baeb927e3b1768570f75e6638a7bd0b6))
-- **docker:** add dockerfile ([a234bc1](https://github.com/remvze/moodist/commit/a234bc17a66331acbbc1d980cd1f53d58646f534))
-- implement override feature ([0f62f07](https://github.com/remvze/moodist/commit/0f62f0795c5a9e06fa4e62b6b7b1e6c0774dfe0f))
-- implement sharing URL ([93ff72a](https://github.com/remvze/moodist/commit/93ff72a052484b36c9ac821b94b632865b4a3550))
-
-### 💄 Styling
-
-- add animation to modal ([7823dc7](https://github.com/remvze/moodist/commit/7823dc7ff473278ef8ee401e69796c17b33da794))
-- add icon to menu items ([131ab29](https://github.com/remvze/moodist/commit/131ab296215812e45a0c60486d75683f3de25d16))
-- change border color ([85b627e](https://github.com/remvze/moodist/commit/85b627ecb96a4f52ecacdb53ed4484c050adba5e))
-- change copy ([c51acd6](https://github.com/remvze/moodist/commit/c51acd62618cc705902dc01f0574a2c9124264c5))
-- change to primary color ([c8e5122](https://github.com/remvze/moodist/commit/c8e51226e57bfa72ad91318de25fc5f9b5751634))
-- widen the menu ([37a0736](https://github.com/remvze/moodist/commit/37a0736a0e7edd09c33940099c884e5b48afbbf1))
-
-### 🚚 Chores
-
-- change docker workflow ([cb4bfea](https://github.com/remvze/moodist/commit/cb4bfea5ab4326dee17c78554f12a08ffcb9dd0e))
-- change docker-compose file ([660ee07](https://github.com/remvze/moodist/commit/660ee07a2359ec77c9d56bbe552541246e0f79c5))
-- update GitHub action ([ee60613](https://github.com/remvze/moodist/commit/ee606139a80121fd6ee1b8233f82af994c4e1178))
-
-## [1.1.0](https://github.com/remvze/moodist/compare/v1.0.0...v1.1.0) (2023-12-29)
-
-### ♻️ Code Refactoring
-
-- change ordering config ([a43c679](https://github.com/remvze/moodist/commit/a43c679e214b24c7f547e182aea6e2fbf826228f))
-
-### 🐛 Bug Fixes
-
-- change icon path ([28c3c40](https://github.com/remvze/moodist/commit/28c3c404ad790869b13731e4c3622abe33f1dda2))
-
-### 🚚 Chores
-
-- add more sounds ([e3864be](https://github.com/remvze/moodist/commit/e3864bede129c102ef5b7258b4688d9177dd284c))
-- add more sounds ([55e7f05](https://github.com/remvze/moodist/commit/55e7f05892f6d3200b56a7e06b371bed4b4c4554))
-- add more sounds ([318e87c](https://github.com/remvze/moodist/commit/318e87c9f1f3e2509c2b8eeb3a7f6875dd1c02fd))
-- add places category ([5970012](https://github.com/remvze/moodist/commit/5970012fa6cbd8222c2be8ce426065f928d81b2b))
-- add transport category ([c1c3945](https://github.com/remvze/moodist/commit/c1c3945d43e84e3011de52bffa5116d58283c473))
-- change heartbeat audio ([f43a378](https://github.com/remvze/moodist/commit/f43a378697437f671c0c33122b1c9ec5a1e173ff))
-- relocate underwater audio ([37bad81](https://github.com/remvze/moodist/commit/37bad8149e1f5170426dc745322c0e65cb9a41ff))
-- remove heartbeat audio ([121a8f2](https://github.com/remvze/moodist/commit/121a8f204c6b61490a7ab0e732779031278e6e8c))
-
-### 💄 Styling
-
-- add hover states ([2c74dd0](https://github.com/remvze/moodist/commit/2c74dd0d604af86f99edcba2eb573641ac2010fd))
-- change button style ([8efb1ce](https://github.com/remvze/moodist/commit/8efb1cee00ec0e0dcd9677729d9136ca8d69073f))
-- change sound counter ([00fc5f3](https://github.com/remvze/moodist/commit/00fc5f3a872be51eb875744e254c75ea58e93281))
-- change theme ([bd517f8](https://github.com/remvze/moodist/commit/bd517f88c01202eb7e7e5acf70bf4af2e6f91d75))
-
-## [1.0.0](https://github.com/remvze/moodist/compare/v0.0.1...v1.0.0) (2023-12-09)
-
-### ✨ Features
-
-- add about section ([4e84419](https://github.com/remvze/moodist/commit/4e84419ab19f4f0c129a76a91be194bbab7f6b11))
-- add aria-disabled to play button ([f390f38](https://github.com/remvze/moodist/commit/f390f3801604c49799078298637ea63a06eb9721))
-- add auto pause to play button ([7c901b2](https://github.com/remvze/moodist/commit/7c901b2bdc525d02b80a0c42eb2f81f766947ca3))
-- add auto play on select ([17d1b23](https://github.com/remvze/moodist/commit/17d1b23c8f1a6c717d846c12d38945e7d3b47be1))
-- add basic animations with Framer Motion ([fa7b90e](https://github.com/remvze/moodist/commit/fa7b90eeec5b697446fa5871f8b499a85d0d150f))
-- add basic audio player ([5a7a58e](https://github.com/remvze/moodist/commit/5a7a58e883fbb0122d8d6e2c777049a8fc0d9609))
-- add basic categories ([8d7e4d2](https://github.com/remvze/moodist/commit/8d7e4d26fd7b53a16f7ce39551b31484eefbe461))
-- add basic sound components ([4adb8bf](https://github.com/remvze/moodist/commit/4adb8bfdbc86a475d59e1d636927539592ec4b6c))
-- add basic sounds for prototyping ([5791346](https://github.com/remvze/moodist/commit/5791346a881a9f451b967f782257317d8fb04d63))
-- add color noise ([7363e8d](https://github.com/remvze/moodist/commit/7363e8d51a347adf3c53cbef9ec3e181912ecc6b))
-- add deep merge to Zustand Persist ([01f4031](https://github.com/remvze/moodist/commit/01f40318124ad1e6e09b1f0572f623900192ba9d))
-- add footer component ([262bb1a](https://github.com/remvze/moodist/commit/262bb1a9c6153a53e259e5bd9123b8035bd6b6d1))
-- add gradient line decoration ([5559152](https://github.com/remvze/moodist/commit/5559152a8492dac335f0e6620ca4ca2d9233c889))
-- add help text ([c3521a7](https://github.com/remvze/moodist/commit/c3521a798611aa0ad7297493aa5a790a27bbc991))
-- add hero section ([dc33c2c](https://github.com/remvze/moodist/commit/dc33c2cf9cdcb251b7a0cc4dabdd7aafae154aa9))
-- add hidden selection indicator ([e2cd75a](https://github.com/remvze/moodist/commit/e2cd75a332fab318a529f4f6e04ecf1867be7fd1))
-- add Howler for sounds ([735d9eb](https://github.com/remvze/moodist/commit/735d9ebebfa36dd3e7596e70a0549b24b7b9fc4d))
-- add icon for sounds ([1994004](https://github.com/remvze/moodist/commit/199400446cc241fb66722c79e74f882a7ef6a26c))
-- add link to reasons ([e2b6eaf](https://github.com/remvze/moodist/commit/e2b6eaf8f3278768ce142ed58594958dcc7821ad))
-- add loading state for sounds ([aaccbee](https://github.com/remvze/moodist/commit/aaccbee3d7dd1d4469ee26cea14df7132e8e9e0d))
-- add local storage support ([856b3e6](https://github.com/remvze/moodist/commit/856b3e668ed6f24c8aefe532ac673af5e99141d1))
-- add more and less button for sounds ([13cd72a](https://github.com/remvze/moodist/commit/13cd72a0655d90f0a6b7658b3357d1e8902f8fb7))
-- add more sounds ([0888aaa](https://github.com/remvze/moodist/commit/0888aaa0f09ed549afdb21166ad6d2f048604275))
-- add more sounds ([63ed396](https://github.com/remvze/moodist/commit/63ed396a5a74ed2b6e25882a72511ee93935fe04))
-- add new sounds ([759e6b0](https://github.com/remvze/moodist/commit/759e6b0ce8f0acc3eb0eed508f7c587804097748))
-- add play button ([31c087e](https://github.com/remvze/moodist/commit/31c087ebc8e66220d488226029dcc1435667ce04))
-- add ready section ([e372d2f](https://github.com/remvze/moodist/commit/e372d2f398dbdcfad1069b50911ba840f0c9a1fe))
-- add scroll to top component ([3c1c27b](https://github.com/remvze/moodist/commit/3c1c27b2fd378eb0f7351a3f511375cbc62f2a7b))
-- add simple tooltip ([f2efe3c](https://github.com/remvze/moodist/commit/f2efe3c490ab5429824d10e97979694a4de11dd4))
-- add singing bowl sound ([0b49f66](https://github.com/remvze/moodist/commit/0b49f66e5879642da10054046700a160411448a3))
-- add sound count to hero ([42ccc7a](https://github.com/remvze/moodist/commit/42ccc7ada780fd5db5c038fa9210ec0e3e75be6e))
-- add tooltip to scroll button ([d4401fa](https://github.com/remvze/moodist/commit/d4401faaffcb4351be1a152b89f94c9db63ca213))
-- add why section ([3ed610b](https://github.com/remvze/moodist/commit/3ed610bb468293f6b08c2b2444bc47cd570383eb))
-- change sound count from round to exact ([8c49453](https://github.com/remvze/moodist/commit/8c49453011d127669774f46720ce6e98ca01aa13))
-- complete meta tags ([1cfbf0d](https://github.com/remvze/moodist/commit/1cfbf0dd092d35d2f098c29baf6d6adbc1107cc0))
-- create reusable tooltip ([c637e2d](https://github.com/remvze/moodist/commit/c637e2d63109e12886b6f688c643146707967c7a))
-- implement basic snackbar ([8090599](https://github.com/remvze/moodist/commit/8090599f2bc9ce58cdb36a6a04555afdb7af2bb2))
-- implement basic Zustand store ([22bb65d](https://github.com/remvze/moodist/commit/22bb65de0d4ea9f485e4923b9c8715233df3114e))
-- implement favorite sounds functionality ([cb34b59](https://github.com/remvze/moodist/commit/cb34b59d864fb80b930c0c9e1c1269bb7e9c2b18))
-- implement shuffle functionality ([26ba017](https://github.com/remvze/moodist/commit/26ba017815d7338f49d2017eda75f86f493bf050))
-- implement shuffling functionality ([3ac211e](https://github.com/remvze/moodist/commit/3ac211e3554d26c48fb8e0a588a67f1a4901e9b9))
-- implement unselect all functionality ([8966d59](https://github.com/remvze/moodist/commit/8966d59d758496cc94247364833788dcc555ce8b))
-- reorder sounds in favorites ([dc9da85](https://github.com/remvze/moodist/commit/dc9da85e6825b3cb70e2e6ad4f35c0db3aeb26c2))
-
-### 💄 Styling
-
-- add animation to more/less button ([b849b3a](https://github.com/remvze/moodist/commit/b849b3aecd6178114b3b27a2daa014b0795ddf42))
-- add base and global styles ([05d68e4](https://github.com/remvze/moodist/commit/05d68e4de6f55ebbc08817ed553f7760f570208b))
-- add gradient background ([77fed03](https://github.com/remvze/moodist/commit/77fed0308ad55ca32f07b4f30e7a7936063d842a))
-- add gradient line ([ea722ea](https://github.com/remvze/moodist/commit/ea722eabd24cb966c65fa45d41f55e1e1a049939))
-- add line to titles ([ec1def0](https://github.com/remvze/moodist/commit/ec1def041934d8a9f98084299a0606c5690ef23d))
-- add more icons ([41c5ae5](https://github.com/remvze/moodist/commit/41c5ae5db8e72f15f5cc1b7501f397239ba9368a))
-- add new font weight for links ([287d7b3](https://github.com/remvze/moodist/commit/287d7b33fb107e81034a17a60e1cd6cd5d40d935))
-- add smooth transition ([3b33e09](https://github.com/remvze/moodist/commit/3b33e095479340496a7a11b057daef029f40b70a))
-- add smooth transition ([e7fc951](https://github.com/remvze/moodist/commit/e7fc9513109ae48ce407745549085c9449cf3324))
-- add text animation ([7810d21](https://github.com/remvze/moodist/commit/7810d212259cfe19befafab33d51110126089a83))
-- add theme color ([6de1394](https://github.com/remvze/moodist/commit/6de1394628ccb6b58aec02bcd164e56e9ca0f30a))
-- add wrap balancer to desc ([276639b](https://github.com/remvze/moodist/commit/276639b0d3a70ead87dc61e2c8cb7cd621261c3e))
-- better line alignment ([1f24812](https://github.com/remvze/moodist/commit/1f24812efa3b64fdbfc794bcb546226cc2ef07d4))
-- change border to shadow ([a53800c](https://github.com/remvze/moodist/commit/a53800c6b194e7520d2e7ee13c5e00f77db9f5f7))
-- change button animation ([6983559](https://github.com/remvze/moodist/commit/6983559032d731ad6264ad56f0786b1a84f7cf4e))
-- change button animation ([c44a863](https://github.com/remvze/moodist/commit/c44a86361ebf3a77d68148564a2983e60b522c29))
-- change copy ([6242308](https://github.com/remvze/moodist/commit/624230843c3328fdfb42e0e2f23084cef4dec614))
-- change favicon ([a82dc3f](https://github.com/remvze/moodist/commit/a82dc3f36af098071b6be09491e9e25bda190b74))
-- change icon backgrounds ([ef825ca](https://github.com/remvze/moodist/commit/ef825cae68f3cd4ef58016212a45820d3b272f96))
-- change icon color on selection ([e6abca6](https://github.com/remvze/moodist/commit/e6abca61fe9eb36ca6968339a4cb67beeb5f8fdc))
-- change label cursor ([15953ef](https://github.com/remvze/moodist/commit/15953ef8565a27da2b41330753fbc40931987aa7))
-- change like color ([d8c9806](https://github.com/remvze/moodist/commit/d8c9806a1964042b787baabf43e2852bab23dcfa))
-- change logo ([9f702db](https://github.com/remvze/moodist/commit/9f702dbfa74b524b4553bd1686532bc7d35d9985))
-- change primary color ([ed9a027](https://github.com/remvze/moodist/commit/ed9a0271f7c49b499ab07487072cfd7bab5277db))
-- change reason copy ([69c4ec1](https://github.com/remvze/moodist/commit/69c4ec150849a15e2aa222ac4b6f2982cc9536df))
-- change spacing ([cc26f68](https://github.com/remvze/moodist/commit/cc26f68097bd137bea1f62a9eba566844b1cb069))
-- change tagline ([f3603e8](https://github.com/remvze/moodist/commit/f3603e84318a9b69145ae69d3aa02447ed1235e6))
-- decrease gradient shine ([8f58794](https://github.com/remvze/moodist/commit/8f587944fd1ad5e11bb6bc3afc7e9380afa43a6c))
-- decrease margin ([d700195](https://github.com/remvze/moodist/commit/d7001952f9ce323d746118583e0b34e001a8a517))
-- decrease scale animation ([7e668e5](https://github.com/remvze/moodist/commit/7e668e5b393c7df71bec8bf11696acbae22d70e4))
-- fix margins ([99775b7](https://github.com/remvze/moodist/commit/99775b7c6487b009bbf87fbd834ed8730508d1ce))
-- fix snackbar pointer ([14c9e88](https://github.com/remvze/moodist/commit/14c9e88bfbef4b68dce0a1a8e570c1a9d9894dfd))
-- fix tooltip z-index ([fb061c3](https://github.com/remvze/moodist/commit/fb061c3d66d3fa7c3fce63bae1e04e502fcbb891))
-- fix z-index ([fa71709](https://github.com/remvze/moodist/commit/fa71709f897cc2b7a5ba03dbc1cb60a3198bf9f4))
-- increase padding ([eedbf53](https://github.com/remvze/moodist/commit/eedbf53e0e07ba75161e9f397dc0554204bc004a))
-- increase sounds per row ([cd8ec5e](https://github.com/remvze/moodist/commit/cd8ec5e8649f8808d0a89a74c1426b92628efbc7))
-- relocate the play button ([403a755](https://github.com/remvze/moodist/commit/403a755ca7a9d93ef6940d1954fcde058505c1b8))
-- remove extra colors ([38f05a3](https://github.com/remvze/moodist/commit/38f05a3e757ab0c8d91b1f84938bfb8443450769))
-- remove gradient line ([de03cac](https://github.com/remvze/moodist/commit/de03cac6b374e836da65d00b7fe732bf17600554))
-- remove gradient line ([6720e86](https://github.com/remvze/moodist/commit/6720e86a0af14c8c05d73f305ee12664f3b264b7))
-- remove layout animation ([ef952d0](https://github.com/remvze/moodist/commit/ef952d0a03b2cc3490b65535f1c5707b6578836d))
-- remove layout animation ([efd6f99](https://github.com/remvze/moodist/commit/efd6f9941d1483e6a6df8db861ba221084a1f298))
-- remove opacity effect on disabled ([4266557](https://github.com/remvze/moodist/commit/4266557366977534a4fba24922904ac51aaae74d))
-- reverse gradient line ([87f3a2b](https://github.com/remvze/moodist/commit/87f3a2b51104d635dcaf6e48281b99193a7d931a))
-- widen the container ([e7c786f](https://github.com/remvze/moodist/commit/e7c786f25986436606fa723441338588a84b00b3))
-
-### 🐛 Bug Fixes
-
-- add aria label to shuffle button ([6d02cfb](https://github.com/remvze/moodist/commit/6d02cfb134bc925b9824040307b1b40626312fd1))
-- add aria labels ([85768d8](https://github.com/remvze/moodist/commit/85768d8bca10f2732e98d138a3d83ec3116816d4))
-- add keys to filler elements ([b7c7d40](https://github.com/remvze/moodist/commit/b7c7d40bf9c47c4a2793335e406ac4173d98a1e0))
-- change icon path ([8cceb6e](https://github.com/remvze/moodist/commit/8cceb6ecd1d0183e0d5f0aeb7af4d80b2dc41b34))
-- change icon path ([dc6a9e1](https://github.com/remvze/moodist/commit/dc6a9e120a0617761c9a36a3f1268c50d4a1b7c5))
-- change icon path ([c184246](https://github.com/remvze/moodist/commit/c184246a1280e9e8cf85c77d1de8d32bf1d7592b))
-- change link address ([1b4d216](https://github.com/remvze/moodist/commit/1b4d216b0813f8d336fba93c2e3bb794a988f834))
-- change page title ([3bebb3e](https://github.com/remvze/moodist/commit/3bebb3e9d259dd7f87d17f29ea85df67c5e2ada5))
-- fix icon imports ([a3eb479](https://github.com/remvze/moodist/commit/a3eb47914024eb7b9493adae95f916be591bb748))
-- fix some animation issues ([eccba87](https://github.com/remvze/moodist/commit/eccba87557e0f444adb740e8d6488adad8a2ce42))
-- fix some types ([04061e2](https://github.com/remvze/moodist/commit/04061e23c3063279afa493a1e120817f80447840))
-- make sound count dynamic ([79458bb](https://github.com/remvze/moodist/commit/79458bba54189147af8b8e3f38b34c756d4bd58e))
-- rehydrate store only on mount ([2c443d3](https://github.com/remvze/moodist/commit/2c443d3f33d9d9f4d00ed1e99a8b092597abce97))
-- remove extra play calls ([e0164c3](https://github.com/remvze/moodist/commit/e0164c362d72fea7587f67470e4d295007e5ad5e))
-- remove history on favorite toggle ([190f06a](https://github.com/remvze/moodist/commit/190f06aa78b1aff931348a65da864404b2d0f4d5))
-- remove history on select ([5bd1dd3](https://github.com/remvze/moodist/commit/5bd1dd3016cf97ad397b4371015605473c55dee8))
-- remove tooltip ([b634d6f](https://github.com/remvze/moodist/commit/b634d6f3c354a51e4403374b2e3505e4f2c09351))
-- rotate the spinner when unselected ([cf7600e](https://github.com/remvze/moodist/commit/cf7600e6c72d9d9638c3a9ad0513675d353422cd))
-- set aria label to ID ([7e0a9af](https://github.com/remvze/moodist/commit/7e0a9afb179d228301effe00575c2f67b426e3da))
-- typo ([5cfb9a8](https://github.com/remvze/moodist/commit/5cfb9a8293a215b83a826c403d996d00108d49b5))
-
-### 🚚 Chores
-
-- add more sounds ([eed5a13](https://github.com/remvze/moodist/commit/eed5a1329d6fc36d1e6375feaeaf2bba26167bf5))
-- add more sounds ([5a7936f](https://github.com/remvze/moodist/commit/5a7936f11c4510886d14400e088ac0d8977a4806))
-- add more sounds ([8c75f87](https://github.com/remvze/moodist/commit/8c75f875f0e39d392f8394d67b64d3d6d4e6f4a0))
-- add robots.txt file ([6bdf28a](https://github.com/remvze/moodist/commit/6bdf28afdcf218c02f3bddc2a55fc1b6b88ebcff))
-- change README banner ([c450028](https://github.com/remvze/moodist/commit/c450028ac7e58e961204de4789231d357d129ca1))
-- change README file ([85e42f3](https://github.com/remvze/moodist/commit/85e42f3606f9fba281f2177d0dbffc86851603f9))
-- upgrade Astro ([72fa516](https://github.com/remvze/moodist/commit/72fa516316cf1077cf5ab09bc59b76de147c6d38))
-
-### ♻️ Code Refactoring
-
-- better tooltip ([5fecd38](https://github.com/remvze/moodist/commit/5fecd383aaf757dbb563a1abd7eee0e64905902c))
-- change data file structure ([c9e8bd4](https://github.com/remvze/moodist/commit/c9e8bd41fd79f6c73c11e6fcdbe8b24c6c0bbeb4))
-- relocate sections ([d672bf6](https://github.com/remvze/moodist/commit/d672bf6f85fe7b3a5c20fc53668705ab3d7827c5))
-- remove seperate favorite store ([d7fd17e](https://github.com/remvze/moodist/commit/d7fd17ea8bb79ab44220bedfd62c98f9abf1d9f6))
-- remove seperate playing context ([daee746](https://github.com/remvze/moodist/commit/daee7465bc4460a11b6aa5885cbd0eb7191c0026))
-- rename component ([f5cdb8c](https://github.com/remvze/moodist/commit/f5cdb8c06b44f9cdde27e6e7c7e3d4d156c21dca))
-- separate sounds ([a1ea9a1](https://github.com/remvze/moodist/commit/a1ea9a19e64f062c1d63ecef7fb200fbba063fe4))
-- seperate buttons ([b117a4b](https://github.com/remvze/moodist/commit/b117a4b495bed8d7b034c42a70e080bc062ad672))
-- seperate common types ([bad2d31](https://github.com/remvze/moodist/commit/bad2d31b2dfa6a1f01c1c9cd767209c2c6f58f5c))
-- seperate favorite button ([4124beb](https://github.com/remvze/moodist/commit/4124beb5b4818f1eee322fa6a4777f2e422d04ba))
-- seperate irrelevant logic ([f1688cb](https://github.com/remvze/moodist/commit/f1688cb53ccf7199759b8a60f1d05787edd05790))
-- seperate motion variants ([7fce9e1](https://github.com/remvze/moodist/commit/7fce9e1dff3dfe2b17a92872125bb29f61fee23f))
-- seperate range input ([89149dc](https://github.com/remvze/moodist/commit/89149dca78069affadb5633ba1354dd50fb616ae))
-- sort interface keys ([c5240ff](https://github.com/remvze/moodist/commit/c5240ff507fba8d979ef842ceba05b712b76220d))
-- turn footer into Astro component ([a67083c](https://github.com/remvze/moodist/commit/a67083c0e9812acc1dd71fade41a81f307669116))
-- turn hero into Astro component ([77f9fcc](https://github.com/remvze/moodist/commit/77f9fcc50e54cecb31877eaccb3a578c291f99fe))
-- turn sections into Astro components ([9398ae0](https://github.com/remvze/moodist/commit/9398ae0eddb4fac9695569a97a829bd518500363))
-- use scrollIntoView instead of link ([4d2645f](https://github.com/remvze/moodist/commit/4d2645f06c846eea791f182224be0bc6e3db76dc))
-
-### 0.0.1 (2023-10-05)
-
-### 🚚 Chores
-
-- add Commitizen 9d7cdde
-- add Commitlint 50341d1
-- add Editor Config a7d3495
-- add ESLint be2a66e
-- add Husky 3bed00a
-- add Lint Staged 6cad460
-- add npm config 297f7a7
-- add path alias 123839d
-- add PostCSS 332bd49
-- add Prettier 110359b
-- add Standard Version afc330e
-- add Stylelint 0e5948f
+* 新增 `docs/PROJECT.md`，记录架构、设计 token、场景图文接入指南、API/部署说明与路线图。
+* 更新 README 以适配 v0.2.0。

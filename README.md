@@ -77,28 +77,28 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-打开 `http://localhost:8080`（或你配置的 `SITE_URL`）。可以通过 Compose 同目录下的 `.env` 或导出的环境变量传入配置。`RAINZEN_VERSION`（默认 `0.3.2`，覆盖镜像标签）与 `RAINZEN_PORT`（默认 `8080`，映射到容器 `8080` 的宿主机端口）是 Compose 侧的变量；下表中的所有运行时变量都可以写进 `.env`。停止服务使用 `docker compose -f docker-compose.example.yml down`（只有同时想删除 SQLite 数据卷与日志卷时才加 `-v`）。
+打开 `http://localhost:8080`（或你配置的 `SITE_URL`）。可以通过 Compose 同目录下的 `.env` 或导出的环境变量传入配置。`RAINZEN_VERSION`（默认 `0.3.5`，覆盖镜像标签）与 `RAINZEN_PORT`（默认 `8080`，映射到容器 `8080` 的宿主机端口）是 Compose 侧的变量；下表中的所有运行时变量都可以写进 `.env`。停止服务使用 `docker compose -f docker-compose.example.yml down`（只有同时想删除 SQLite 数据卷与日志卷时才加 `-v`）。
 
 ### 预构建镜像（GitHub Container Registry）
 
-镜像按版本标签（tag）发布，当前版本为 **0.3.2**：
+镜像按版本标签（tag）发布，当前版本为 **0.3.5**：
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.3.2
+docker pull ghcr.io/ttition/rainzen:0.3.5
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
   -v rainzen-logs:/app/logs \
-  ghcr.io/ttition/rainzen:0.3.2
+  ghcr.io/ttition/rainzen:0.3.5
 ```
 
-每个版本都是面向 **`linux/amd64` 与 `linux/arm64`** 的多架构镜像，`docker pull` 会自动选择与当前主机匹配的架构（适用于 x86_64 服务器、64 位 ARM 服务器、64 位树莓派以及 Apple Silicon 上的 Docker Desktop）。推送 `v*` 标签（例如 `v0.3.2`）后，会在两种架构上运行 CI、构建并冒烟测试镜像，推送为 `ghcr.io/ttition/rainzen:<版本号>`（去掉前缀 `v`，同时更新 `latest`），并创建带自动生成说明与源码归档的 GitHub Release。已发布的标签见[容器包页面](https://github.com/TTITion/RainZen/pkgs/container/rainzen)。
+每个版本都是面向 **`linux/amd64` 与 `linux/arm64`** 的多架构镜像，`docker pull` 会自动选择与当前主机匹配的架构（适用于 x86_64 服务器、64 位 ARM 服务器、64 位树莓派以及 Apple Silicon 上的 Docker Desktop）。推送 `v*` 标签（例如 `v0.3.5`）后，会在两种架构上运行 CI、构建并冒烟测试镜像，推送为 `ghcr.io/ttition/rainzen:<版本号>`（去掉前缀 `v`，同时更新 `latest`），并创建带自动生成说明与源码归档的 GitHub Release。已发布的标签见[容器包页面](https://github.com/TTITion/RainZen/pkgs/container/rainzen)。
 
 发布新版本时，先更新 `package.json` 中的 `version` 并提交，然后打标签推送：
 
 ```bash
-git tag -a v0.3.2 -m "RainZen 0.3.2"
-git push origin v0.3.2
+git tag -a v0.3.5 -m "RainZen 0.3.5"
+git push origin v0.3.5
 ```
 
 ### 从源码构建并启动（Docker Compose）
@@ -118,7 +118,7 @@ curl http://localhost:8080/api/health
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| 镜像 | `ghcr.io/ttition/rainzen:<版本号>` | 按版本标签发布的多架构镜像，例如 `0.3.2` 与 `latest`，支持 `linux/amd64` 和 `linux/arm64`。 |
+| 镜像 | `ghcr.io/ttition/rainzen:<版本号>` | 按版本标签发布的多架构镜像，例如 `0.3.5` 与 `latest`，支持 `linux/amd64` 和 `linux/arm64`。 |
 | 暴露端口 | `8080`（`PORT`） | 容器内 HTTP 端口，可用 `-p 8080:8080` 或 `RAINZEN_PORT` 映射到宿主机。 |
 | 数据卷 | `/app/data`（`DATA_DIR`） | 保存 `rainzen.db` 以及 SQLite 的 WAL/SHM 文件；请持久化此路径，并且只运行单个副本（SQLite 为本地文件）。 |
 | 日志卷 | `/app/logs`（`LOG_DIR`） | 保存当前日志 `rainzen.log` 与轮转归档 `rainzen-<UTC 时间戳>.log`；compose 示例已挂载 `rainzen-logs` 卷，按 `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE` 自动轮转。 |
