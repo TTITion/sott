@@ -47,6 +47,8 @@ export function ShareLinkModal({ onClose, show }: ShareLinkModalProps) {
       <div className={styles.inputWrapper}>
         <input
           aria-label={t('share.copyAria')}
+          id="share-url"
+          name="shareUrl"
           readOnly
           type="text"
           value={url}

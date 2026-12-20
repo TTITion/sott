@@ -36,7 +36,9 @@ export function List({ close }: ListProps) {
           <div className={styles.preset} key={preset.id}>
             <input
               aria-label={t('presets.renameAria', { name: displayName })}
+              id={`preset-name-${preset.id}`}
               maxLength={60}
+              name="presetName"
               placeholder={t('presets.renamePlaceholder')}
               type="text"
               value={preset.label}

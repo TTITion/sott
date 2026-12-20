@@ -177,6 +177,8 @@ function SoundLibraryInner() {
               aria-label={t('library.searchAria')}
               autoComplete="off"
               className={styles.input}
+              id="library-search"
+              name="libraryQuery"
               placeholder={t('library.searchPlaceholder', { count: total })}
               type="search"
               value={query}

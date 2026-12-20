@@ -36,6 +36,14 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
+    <meta content="yes" name="mobile-web-app-capable" />
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta content="RainZen" name="apple-mobile-web-app-title" />
+    <!-- iOS standalone status bar: black-translucent lets the dark topbar
+         extend under the status bar (white icons); light theme switches this
+         to "default" (dark icons over the light surface) in the pre-paint
+         script below and in applyTheme(). -->
+    <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style" />
     <meta content={Astro.generator} name="generator" />
     <!-- Chrome color hint: matches the topbar's top edge per app theme so an
          installed PWA's status bar (Android/iOS) reads as part of the page.
@@ -63,6 +71,12 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
           ?.setAttribute(
             'content',
             theme === 'dark' ? '#0b1017' : '#fcfcfd',
+          );
+        document
+          .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+          ?.setAttribute(
+            'content',
+            theme === 'dark' ? 'black-translucent' : 'default',
           );
 
         // Hero artwork skin: resolved before first paint so the target skin

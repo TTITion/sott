@@ -42,6 +42,14 @@ export function applyTheme(theme: Theme) {
     'meta[name="theme-color"]',
   );
   themeColor?.setAttribute('content', THEME_COLORS[resolvedTheme]);
+  document
+    .querySelector<HTMLMetaElement>(
+      'meta[name="apple-mobile-web-app-status-bar-style"]',
+    )
+    ?.setAttribute(
+      'content',
+      resolvedTheme === 'dark' ? 'black-translucent' : 'default',
+    );
 
   window.dispatchEvent(new CustomEvent('themechange'));
 }

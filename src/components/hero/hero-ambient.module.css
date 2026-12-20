@@ -90,7 +90,23 @@
 @media (width <= 960px) {
   .ambient {
     display: block;
-    inset: -10px 0;
+    /* Never extend below the hero: the blurred artwork wash used to bleed
+       10px into the next section and clip into a hard band over the
+       quick-scenes heading (most visible in light theme). Fade the wash out
+       inside the hero's bottom padding instead. */
+    inset: -10px 0 0;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 44px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 calc(100% - 44px),
+      transparent 100%
+    );
   }
 
   .layer {

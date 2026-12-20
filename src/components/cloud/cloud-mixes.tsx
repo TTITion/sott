@@ -248,7 +248,9 @@ export function CloudMixes({ close }: { close?: () => void }) {
             <input
               aria-label={t('presets.namePlaceholder')}
               disabled={busy}
+              id="cloud-mix-name"
               maxLength={60}
+              name="mixName"
               placeholder={t('presets.namePlaceholder')}
               type="text"
               value={name}
@@ -312,7 +314,9 @@ export function CloudMixes({ close }: { close?: () => void }) {
                         aria-label={t('cloud.rename', { name: mix.name })}
                         // biome-ignore lint/a11y/noAutofocus: the rename field is revealed by an explicit user action
                         autoFocus
+                        id={`cloud-mix-rename-${mix.id}`}
                         maxLength={60}
+                        name="mixName"
                         type="text"
                         value={editValue}
                         onChange={event => setEditValue(event.target.value)}

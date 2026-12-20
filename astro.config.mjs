@@ -154,6 +154,10 @@ export default defineConfig({
         description: 'Natural rain sounds for sleep, meditation and calm.',
         lang: 'zh-CN',
         display: 'standalone',
+        // Android picks fullscreen from display_override (hides the status
+        // bar for a true edge-to-edge PWA); iOS ignores display_override and
+        // keeps `display: standalone` with the black-translucent status bar.
+        display_override: ['fullscreen', 'standalone'],
         icons: [
           ...[128, 192, 256, 512].map(size => ({
             sizes: `${size}x${size}`,

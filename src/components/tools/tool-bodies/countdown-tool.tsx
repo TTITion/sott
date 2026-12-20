@@ -73,8 +73,10 @@ export function CountdownTool() {
             <span>{t('common.hours')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="countdown-hours"
               inputMode="numeric"
               min={0}
+              name="hours"
               type="number"
               value={hours}
               onChange={event =>
@@ -88,9 +90,11 @@ export function CountdownTool() {
             <span>{t('common.minutes')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="countdown-minutes"
               inputMode="numeric"
               max={59}
               min={0}
+              name="minutes"
               type="number"
               value={minutes}
               onChange={event =>
@@ -107,9 +111,11 @@ export function CountdownTool() {
             <span>{t('common.seconds')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="countdown-seconds"
               inputMode="numeric"
               max={59}
               min={0}
+              name="seconds"
               type="number"
               value={seconds}
               onChange={event =>

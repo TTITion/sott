@@ -31,6 +31,8 @@ export function TodoTool() {
         <input
           aria-label={t('todo.placeholder')}
           className={styles.todoInput}
+          id="todo-input"
+          name="todo"
           placeholder={t('todo.placeholder')}
           type="text"
           value={value}
@@ -65,6 +67,8 @@ export function TodoTool() {
               <input
                 aria-label={t('todo.editAria', { name: todo.todo })}
                 className={cn(styles.todoText, todo.done && styles.todoDone)}
+                id={`todo-edit-${todo.id}`}
+                name={`todo-${todo.id}`}
                 type="text"
                 value={todo.todo}
                 onChange={event => editTodo(todo.id, event.target.value)}

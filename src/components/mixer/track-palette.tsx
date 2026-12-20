@@ -150,6 +150,8 @@ export function TrackPalette({
               aria-label={t('mixer.palette.searchAria')}
               autoComplete="off"
               className={styles.input}
+              id="palette-search"
+              name="paletteQuery"
               placeholder={t('mixer.palette.searchPlaceholder', {
                 count: total,
               })}

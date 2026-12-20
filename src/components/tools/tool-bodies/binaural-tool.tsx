@@ -142,6 +142,8 @@ export function BinauralTool() {
         <span>{t('binaural.presetsLabel')}</span>
         <select
           className={styles.select}
+          id="binaural-preset"
+          name="binauralPreset"
           value={selectedPreset}
           onChange={handlePresetChange}
         >
@@ -159,8 +161,10 @@ export function BinauralTool() {
             <span>{t('binaural.baseFrequency')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="binaural-base"
               max="1500"
               min="20"
+              name="baseFrequency"
               step="0.1"
               type="number"
               value={baseFrequency}
@@ -173,8 +177,10 @@ export function BinauralTool() {
             <span>{t('binaural.beatFrequency')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="binaural-beat"
               max="40"
               min="0.1"
+              name="beatFrequency"
               step="0.1"
               type="number"
               value={beatFrequency}

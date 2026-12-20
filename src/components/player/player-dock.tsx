@@ -153,8 +153,10 @@ function DockInner() {
               aria-label={t('dock.volumeAria')}
               autoComplete="off"
               className={styles.fader}
+              id="dock-volume"
               max={100}
               min={0}
+              name="volume"
               style={{ '--value': `${volume}%` } as CSSProperties}
               type="range"
               value={volume}

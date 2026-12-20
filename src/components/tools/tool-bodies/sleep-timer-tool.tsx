@@ -67,8 +67,10 @@ export function SleepTimerTool() {
           <span>{t('common.hours')}</span>
           <input
             className={`${styles.input} ${styles.numberInput}`}
+            id="sleep-timer-hours"
             max={23}
             min={0}
+            name="hours"
             type="number"
             value={hours}
             onChange={event => setHours(event.target.value)}
@@ -78,8 +80,10 @@ export function SleepTimerTool() {
           <span>{t('common.minutes')}</span>
           <input
             className={`${styles.input} ${styles.numberInput}`}
+            id="sleep-timer-minutes"
             max={59}
             min={0}
+            name="minutes"
             type="number"
             value={mins}
             onChange={event => setMins(event.target.value)}

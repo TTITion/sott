@@ -108,7 +108,7 @@ export function AccountButton() {
     <>
       <button
         aria-label={triggerLabel}
-        className={styles.trigger}
+        className={cn(styles.trigger, user && styles.signedIn)}
         title={
           user ? `${t('account.accountAria')}: ${user.username}` : triggerLabel
         }
@@ -116,7 +116,6 @@ export function AccountButton() {
         onClick={() => setShow(true)}
       >
         <FaUser aria-hidden="true" />
-        {user && <span aria-hidden="true" className={styles.dot} />}
       </button>
 
       <Modal show={show} onClose={close}>

@@ -2,6 +2,24 @@
 
 本文件只记录 RainZen（听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
 
+## 0.3.6 (2026-12-20)
+
+### ✨ 新增与改进
+
+* **账号入口已登录态**：未登录保持玻璃圆钮；已登录时账号按钮整体改为琥珀色（`--color-amber` / `--color-amber-soft` / `--color-amber-border`，带柔光外圈），并移除右上角状态圆点。
+* **PWA 全屏与状态栏**：manifest 增加 `display_override: ['fullscreen', 'standalone']`，Android 安装后进入全屏隐藏状态栏（iOS 保持 `standalone`）；补充 `mobile-web-app-capable`、`apple-mobile-web-app-capable`、`apple-mobile-web-app-title` 与 `apple-mobile-web-app-status-bar-style` meta，暗色使用 `black-translucent` 让顶栏背景延伸到状态栏下方、亮色通过首帧脚本与 `applyTheme()` 切为 `default`。
+* **移动端 Hero 背景收束**：`HeroAmbient` 在 `≤960px` 下由 `inset: -10px 0` 改为 `inset: -10px 0 0`（不再向下溢出 Hero 10px），并在底部增加 44px 渐隐遮罩；修复模糊画作背景在「快捷声景 + 6 组预设」标题行顶部裁出硬边灰带的问题（亮色主题更明显）。
+
+### 🐛 修复
+
+* **首屏音频池告警**：`useSoundEffect` 改为首次调用 `play()` 时才创建 `Howl({ html5: true })`，避免 Howler 解锁池尚未填充时构造 HTML5 音频对象而输出 `HTML5 Audio pool exhausted`。
+* **表单字段无障碍警告**：为全部原生 `input` / `select` / `textarea` 与搜索框补齐 `id` / `name` 属性，消除浏览器 “A form field element should have an id or name attribute”。
+* **控制台 preload 告警说明**：`preload ... request credentials mode does not match` 来自 Cloudflare Rocket Loader 对 ES module 脚本的改写，已在 Cloudflare 后台关闭 Rocket Loader，代码侧不保留绕过钩子。
+
+### ✅ 测试与验证
+
+* `biome check .`、`astro check` 通过；Vitest 116/116（12 文件）通过；`astro build` 成功；`scripts/smoke-api.mjs` 38/38 通过。
+
 ## 0.3.5 (2026-12-20)
 
 ### ✨ 新增与改进

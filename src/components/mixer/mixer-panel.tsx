@@ -135,8 +135,10 @@ function ChannelCard({
         <input
           aria-label={t('mixer.faderAria', { name: channel.name })}
           className={styles.fader}
+          id={`mixer-fader-${channel.soundId}`}
           max={100}
           min={0}
+          name={`fader-${channel.soundId}`}
           style={{ '--fill': `${level}%` } as CSSProperties}
           type="range"
           value={level}

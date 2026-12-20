@@ -26,6 +26,8 @@ export function NotepadTool() {
       <textarea
         className={styles.noteArea}
         dir="auto"
+        id="notepad-note"
+        name="note"
         placeholder={t('notepad.placeholder')}
         spellCheck={false}
         value={note}

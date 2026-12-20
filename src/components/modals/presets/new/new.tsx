@@ -44,7 +44,9 @@ export function New({ onSaved }: { onSaved?: () => void }) {
         <input
           aria-label={t('presets.namePlaceholder')}
           disabled={noSelected}
+          id="new-preset-name"
           maxLength={60}
+          name="presetName"
           placeholder={t('presets.namePlaceholder')}
           required
           type="text"

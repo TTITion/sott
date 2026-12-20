@@ -104,6 +104,8 @@ export function SoundSearch() {
         <BiSearch aria-hidden="true" />
         <Command.Input
           aria-label={t('search.title')}
+          id="sound-search-input"
+          name="q"
           placeholder={t('search.placeholder')}
           value={query}
           onValueChange={setQuery}

@@ -139,6 +139,8 @@ export function IsochronicTool() {
         <span>{t('isochronic.presetsLabel')}</span>
         <select
           className={styles.select}
+          id="isochronic-preset"
+          name="isochronicPreset"
           value={selectedPreset}
           onChange={handlePresetChange}
         >
@@ -156,8 +158,10 @@ export function IsochronicTool() {
             <span>{t('isochronic.baseFrequency')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="isochronic-base"
               max="2000"
               min="20"
+              name="baseFrequency"
               step="0.1"
               type="number"
               value={baseFrequency}
@@ -170,8 +174,10 @@ export function IsochronicTool() {
             <span>{t('isochronic.toneFrequency')}</span>
             <input
               className={`${styles.input} ${styles.numberInput}`}
+              id="isochronic-tone"
               max="40"
               min="0.1"
+              name="toneFrequency"
               step="0.1"
               type="number"
               value={beatFrequency}
