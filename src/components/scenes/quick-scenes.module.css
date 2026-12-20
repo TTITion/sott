@@ -1,4 +1,8 @@
 .section {
+  /* Paint above the hero's ambient wash, which extends ~160px below the hero
+     band over the quick-scenes heading on mobile. */
+  position: relative;
+  z-index: 1;
   padding: 6px 0 30px;
 }
 

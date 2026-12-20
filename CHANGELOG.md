@@ -2,6 +2,19 @@
 
 本文件只记录 RainZen（听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
 
+## 0.3.8 (2026-12-20)
+
+### ✨ 新增与改进
+
+* **移动端 Hero 全幅画报 + Ambilight 色彩外溢**：≤960px 取消圆角卡片，画报 100% 完整锐利（无 mask）全幅铺开——`≤640px` 保持 `aspect-ratio: 16/9`（390px 下 390×219.4），641–960px 高 `clamp(250px, 36vw, 340px)`，顶部不留白紧贴顶栏。`<HeroAmbient />` 仅 ≤960px 显示并作为纯色彩外溢层：`inset: -140px 0 -220px` 向上钻到毛玻璃顶栏背后、向下漫过「开始聆听」至「快捷声景」顶部，双向 `mask-image` 羽化（`transparent 0% → 55% 18% → #000 32%–58% → 35% 80% → transparent 100%`）；`.layer` 暗色 `opacity: .85; filter: blur(36px) saturate(1.35); transform: translateZ(0) scale(1.12)`、亮色 `opacity: .4; filter: blur(36px) saturate(1.15) brightness(1.12)`，`.image` `background-position: 62% 50%` 且 `≤640px` 复用 `--art-*-960` 960w 图。`.hero` 设 `overflow-x: clip; overflow-y: visible` 防横向溢出并保留纵向外溢；快捷声景 `.section` 提升为 `position: relative; z-index: 1`；`--topbar-bg` 调透（暗 `76%/62% → 55%/42%`、亮 `72%/56% → 62%/46%`，全局 token）让外溢色彩透过毛玻璃顶栏。桌面 >960px 布局与画报不变。
+* **PWA 图标改用亮色版 LOGO**：`scripts/generate-brand-assets.mjs` 改为从源包亮色图生成 PWA 图标——`public/assets/pwa/192.png` ← `icon-192x192-light.png`、`512.png` ← `icon-512x512-light.png`，`128/256.png` 由 512 light 缩放出图；`public/apple-touch-icon.png` 改为 `icon-512x512-light.png` + `#f3f5f8` 浅色底 180px。manifest 图标路径不变（`/assets/pwa/{128,192,256,512}.png`），亮色版内部为深海军蓝笔画，便于浏览器/启动器在浅色底板生成对比完整的图标；浏览器 favicon 与 `public/brand/icon-512.png` 媒体封面仍为暗色白芯版，网页默认主题仍为暗色，manifest `background_color #080b10` / `theme_color #0b1017` / `display: standalone` 不变。已安装的旧 PWA 需卸载重装或等 WebAPK 刷新清单才会换新图标。
+
+### ✅ 测试与验证
+
+* `biome check .` 0 issue、`astro check` 0 errors / 0 warnings、Vitest 116/116（12 文件）、`astro build` 成功（PWA 预缓存 68 项 / 1386.23 KiB）、`scripts/smoke-api.mjs` 38/38 通过。
+* 无头 Edge 实测移动端 320–1440（移动/桌面上下文）、明暗、中英、clay、6 个快捷场景共 25 用例 0 问题：主图 `mask=none` 且 16:9 几何正确、ambient 范围 `hero ±(-140/+220)` 与 mask/opacity/filter/scale 正确、顶栏/快捷声景/CTA 命中测试通过、CTA 切换正常、无横向溢出、>960px 桌面不变。
+* PWA 图标 dev/prod 双端 HTTP 校验字节一致、像素抽样为亮色版深海军蓝内芯、favicon 仍为白色内芯；全新浏览器上下文默认 `data-theme=dark`、`theme-color=#0b1017`。
+
 ## 0.3.7 (2026-12-20)
 
 ### 🐛 修复

@@ -26,7 +26,7 @@ The RainZen visual system uses the following brand palette:
 | Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
 | Moon White | `#FFF5E6` | Primary text and light edges |
 
-Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes, while the topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon, and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`. The UI also offers an artwork style switch (manga / 3D clay diorama, default `manga`); browsers and installed PWAs keep the address/status bar tint in sync with the topbar via the theme-aware `theme-color`.
+Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes. The PWA manifest icons (`/assets/pwa/*.png`) and the Apple Touch icon use the light-theme mark (navy inner strokes; Apple Touch on the `#f3f5f8` light canvas) so browsers and launchers render them with full contrast on their light tiles, while the site itself still defaults to dark. The topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon (light variant), and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`. The UI also offers an artwork style switch (manga / 3D clay diorama, default `manga`); browsers and installed PWAs keep the address/status bar tint in sync with the topbar via the theme-aware `theme-color`.
 
 ## Features
 
@@ -77,28 +77,28 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.7`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.8`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.3.7**:
+Releases are driven by version tags. The current version is **0.3.8**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.3.7
+docker pull ghcr.io/ttition/rainzen:0.3.8
 docker run -d --name rainzen -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v rainzen-data:/app/data \
   -v rainzen-logs:/app/logs \
-  ghcr.io/ttition/rainzen:0.3.7
+  ghcr.io/ttition/rainzen:0.3.8
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.7` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.8` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.3.7 -m "RainZen 0.3.7"
-git push origin v0.3.7
+git tag -a v0.3.8 -m "RainZen 0.3.8"
+git push origin v0.3.8
 ```
 
 ### Build from source with Docker Compose
@@ -118,7 +118,7 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.7` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.8` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
 | Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `rainzen.log` and rotated archives `rainzen-<UTC timestamp>.log`; the example compose file mounts the `rainzen-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |

@@ -161,6 +161,9 @@ export default defineConfig({
         // standalone the status bar stays visible and follows the per-page
         // `theme-color` meta (see THEME_COLORS in src/lib/theme.ts).
         display: 'standalone',
+        // PWA icons intentionally use the light-theme mark (navy inner
+        // strokes) so the browser/launcher renders them on its light tile
+        // with full contrast; the web app itself still defaults to dark.
         icons: [
           ...[128, 192, 256, 512].map(size => ({
             sizes: `${size}x${size}`,

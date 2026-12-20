@@ -1,6 +1,6 @@
 .ambient {
-  /* Desktop paints the full-bleed artwork itself, so the blurred wash is only
-     used behind the ≤960px poster card. */
+  /* Desktop paints the full-bleed poster itself, so the blurred wash is only
+     used on ≤960px as a feathered extension above and below the poster band. */
   display: none;
   position: absolute;
   inset: -80px 0 -20px;
@@ -90,44 +90,65 @@
 @media (width <= 960px) {
   .ambient {
     display: block;
-    /* Never extend below the hero: the blurred artwork wash used to bleed
-       10px into the next section and clip into a hard band over the
-       quick-scenes heading (most visible in light theme). Fade the wash out
-       inside the hero's bottom padding instead. */
-    inset: -10px 0 0;
+    /* Reach up through the sticky topbar (z-index 40) and down past the CTA
+       into the top of the quick-scenes section. The ambient sits inside
+       .hero's stacking context at z-index 0: the 90% content column (.inner)
+       and the quick-scenes section paint above it, while the translucent
+       topbar blurs it through its backdrop filter. */
+    inset: -140px 0 -220px;
     -webkit-mask-image: linear-gradient(
       to bottom,
-      #000 0,
-      #000 calc(100% - 44px),
+      transparent 0%,
+      rgb(0 0 0 / 55%) 18%,
+      #000 32%,
+      #000 58%,
+      rgb(0 0 0 / 35%) 80%,
       transparent 100%
     );
     mask-image: linear-gradient(
       to bottom,
-      #000 0,
-      #000 calc(100% - 44px),
+      transparent 0%,
+      rgb(0 0 0 / 55%) 18%,
+      #000 32%,
+      #000 58%,
+      rgb(0 0 0 / 35%) 80%,
       transparent 100%
     );
   }
 
+  /* Ambilight wash: the poster itself stays pixel-sharp; this layer only
+     spills its colour outward. Strong blur + saturation keeps the glow a
+     clean hue instead of a muddy smear, and the slight scale lets the colour
+     hug the band's top/bottom edges. */
   .layer {
-    opacity: calc(var(--hero-ambient-opacity) * 0.8);
-    -webkit-mask-image: radial-gradient(
-      ellipse 92% 64% at 62% 72%,
-      #000 0%,
-      rgb(0 0 0 / 80%) 34%,
-      rgb(0 0 0 / 26%) 68%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      ellipse 92% 64% at 62% 72%,
-      #000 0%,
-      rgb(0 0 0 / 80%) 34%,
-      rgb(0 0 0 / 26%) 68%,
-      transparent 100%
-    );
+    opacity: 0.85;
+    filter: blur(36px) saturate(1.35);
+    transform: translateZ(0) scale(1.12);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .image {
-    background-position: center 70%;
+    background-position: 62% 50%;
+    background-size: cover;
+  }
+
+  /* Light theme: dial the spill back so the dark rain scene tints the light
+     topbar and quick-scenes text without muddying them. */
+  :global(html[data-theme='light']) .layer {
+    opacity: 0.4;
+    filter: blur(36px) saturate(1.15) brightness(1.12);
+  }
+}
+
+@media (width <= 640px) {
+  /* Reuse the 960w artwork the poster already loads instead of fetching the
+     1440w file just for the blurred wash. */
+  .image {
+    background-image: var(--art-manga-960);
+  }
+
+  :global(html[data-art-style='clay']) .image {
+    background-image: var(--art-clay-960);
   }
 }

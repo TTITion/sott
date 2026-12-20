@@ -93,16 +93,23 @@ const { locale } = Astro.props;
     }
   }
 
-  /* ≤960px: film-poster card — the full artwork spans the card, a deep scrim
-     keeps the copy column legible, and the card stays a night-slate colour in
-     both themes (light theme no longer fades the left half to white). */
+  /* ≤960px: full-bleed poster band — the artwork spans the viewport edge to
+     edge (like desktop) at full sharpness, a deep scrim keeps the copy column
+     legible, and the band stays a night-slate colour in both themes. The
+     ambient layer behind spills the same artwork's colour above and below it. */
   @media (width <= 960px) {
     .hero {
       display: block;
       min-height: 0;
-      padding: 14px 0 20px;
+      /* No top padding: the artwork sits flush under the sticky topbar. */
+      padding: 0 0 20px;
       margin-bottom: 0;
-      overflow: visible;
+      /* Trim the 100vw bleed when a classic vertical scrollbar makes 100vw
+         wider than the layout viewport (clip avoids creating a scroll
+         container). Keep the vertical axis visible so the ambient wash can
+         extend above the band (behind the topbar) and below the hero. */
+      overflow-x: clip;
+      overflow-y: visible;
       color: var(--color-foreground);
       background: transparent;
 
@@ -120,6 +127,9 @@ const { locale } = Astro.props;
         display: contents;
       }
 
+      /* Break the poster out of the 90% column so it spans the full viewport
+         width; the copy still overlays the left column and the CTA stays in
+         the 90% column on the row below. */
       & .art {
         position: relative;
         inset: auto;
@@ -127,14 +137,15 @@ const { locale } = Astro.props;
         grid-row: 1;
         grid-column: 1;
         justify-self: center;
-        width: 100%;
-        max-width: 760px;
+        width: 100vw;
+        max-width: none;
         height: clamp(250px, 36vw, 340px);
+        margin-inline: calc(50% - 50vw);
         overflow: hidden;
         background: var(--hero-card-bg);
-        border: 1px solid var(--hero-card-border);
-        border-radius: 20px;
-        box-shadow: var(--hero-card-shadow);
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
 
         &::after {
           background:
@@ -158,13 +169,12 @@ const { locale } = Astro.props;
 
   @media (width <= 640px) {
     .hero {
-      padding: 10px 0 14px;
+      padding: 0 0 14px;
 
       & .art {
-        max-width: none;
         height: auto;
         aspect-ratio: 16 / 9;
-        border-radius: 16px;
+        border-radius: 0;
       }
     }
   }
