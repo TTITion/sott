@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import YouTube from 'react-youtube';
+import { Suspense, lazy, useState } from 'react';
 
 import { useT } from '@/contexts/locale';
 import { padNumber } from '@/helpers/number';
 
 import styles from '../tools.module.css';
+
+const YouTube = lazy(() => import('react-youtube'));
 
 const videos = [
   { channel: 'Lofi Girl', id: 'X4VbdwhkE10', title: 'lofi hip hop radio' },
@@ -17,6 +18,7 @@ const videos = [
 export function LofiTool() {
   const { t } = useT();
   const [isAccepted, setIsAccepted] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
 
   if (!isAccepted) {
     return (
@@ -37,21 +39,46 @@ export function LofiTool() {
 
   return (
     <div className={styles.lofiVideos}>
-      {videos.map((video, index) => (
-        <div className={styles.lofiVideo} key={video.id}>
-          <h3>
-            <span className="mono">{padNumber(index + 1, 2)}</span>{' '}
-            <strong>{video.channel}</strong> / {video.title}
-          </h3>
-          <div className={styles.lofiFrame}>
-            <YouTube
-              className={styles.lofiIframe}
-              iframeClassName={styles.lofiIframe}
-              videoId={video.id}
-            />
+      {videos.map((video, index) => {
+        const active = activeId === video.id;
+        return (
+          <div className={styles.lofiVideo} key={video.id}>
+            <h3>
+              <span className="mono">{padNumber(index + 1, 2)}</span>{' '}
+              <strong>{video.channel}</strong> / {video.title}
+            </h3>
+            <div className={styles.lofiFrame}>
+              {active ? (
+                <Suspense fallback={null}>
+                  <YouTube
+                    className={styles.lofiIframe}
+                    iframeClassName={styles.lofiIframe}
+                    opts={{
+                      host: 'https://www.youtube-nocookie.com',
+                      playerVars: { autoplay: 1 },
+                    }}
+                    videoId={video.id}
+                  />
+                </Suspense>
+              ) : (
+                <button
+                  aria-label={`${t('common.play')} ${video.channel} / ${video.title}`}
+                  className={`${styles.btn} ${styles.btnPrimary}`}
+                  style={{
+                    height: '100%',
+                    width: '100%',
+                    borderRadius: '10px',
+                  }}
+                  type="button"
+                  onClick={() => setActiveId(video.id)}
+                >
+                  {t('common.play')} · {video.title}
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

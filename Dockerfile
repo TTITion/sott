@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 
 WORKDIR /app
 
@@ -21,7 +21,7 @@ RUN pnpm run build
 # The bundled server only imports bcryptjs and better-sqlite3 at runtime.
 # Install those production dependencies for the target platform in a separate
 # stage so the final image carries neither pnpm nor the Astro/Vite toolchain.
-FROM --platform=$TARGETPLATFORM node:24-alpine AS prod-deps
+FROM --platform=$TARGETPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS prod-deps
 
 WORKDIR /app
 
@@ -33,7 +33,7 @@ RUN npm install -g pnpm@10.18.0 \
   && find node_modules -type d \( -path '*better-sqlite3/deps' -o -path '*better-sqlite3/src' \) -prune -exec rm -rf {} + \
   && rm -rf /root/.local/share/pnpm /root/.cache
 
-FROM --platform=$TARGETPLATFORM node:24-alpine AS runtime
+FROM --platform=$TARGETPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runtime
 
 WORKDIR /app
 

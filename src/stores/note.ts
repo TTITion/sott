@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import merge from 'deepmerge';
 
 import { count } from '@/helpers/counter';
+
+const NOTE_MAX_LENGTH = 50000;
 
 interface NoteStore {
   characters: () => number;
@@ -12,6 +13,13 @@ interface NoteStore {
   restore: () => void;
   words: () => number;
   write: (note: string) => void;
+}
+
+export function sanitizeNoteText(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value.length > NOTE_MAX_LENGTH
+    ? value.slice(0, NOTE_MAX_LENGTH)
+    : value;
 }
 
 export const useNoteStore = create<NoteStore>()(
@@ -42,16 +50,21 @@ export const useNoteStore = create<NoteStore>()(
       },
 
       write(note) {
-        set({ history: null, note });
+        set({ history: null, note: sanitizeNoteText(note) });
       },
     }),
     {
-      merge: (persisted, current) =>
-        merge(
-          current,
-          // @ts-expect-error
-          persisted,
-        ),
+      merge: (persisted, current) => {
+        if (!persisted || typeof persisted !== 'object') return current;
+        const saved = persisted as Record<string, unknown>;
+        return {
+          ...current,
+          note:
+            typeof saved.note === 'string'
+              ? sanitizeNoteText(saved.note)
+              : current.note,
+        };
+      },
       name: 'moodist-note',
       partialize: state => ({ note: state.note }),
       skipHydration: true,

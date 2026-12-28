@@ -2,33 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Slider } from '@/components/slider';
 import { useT } from '@/contexts/locale';
-import type { MessageKey } from '@/i18n';
 
+import {
+  BRAINWAVE_PRESETS,
+  BRAINWAVE_PRESET_KEYS,
+  clampFrequency,
+} from './brainwave-presets';
 import styles from '../tools.module.css';
-
-interface Preset {
-  baseFrequency: number;
-  beatFrequency: number;
-  name: string;
-}
-
-const presets: Array<Preset> = [
-  { baseFrequency: 100, beatFrequency: 2, name: 'Delta (Deep Sleep) 2 Hz' },
-  { baseFrequency: 100, beatFrequency: 5, name: 'Theta (Meditation) 5 Hz' },
-  { baseFrequency: 100, beatFrequency: 10, name: 'Alpha (Relaxation) 10 Hz' },
-  { baseFrequency: 100, beatFrequency: 20, name: 'Beta (Focus) 20 Hz' },
-  { baseFrequency: 100, beatFrequency: 40, name: 'Gamma (Cognition) 40 Hz' },
-  { baseFrequency: 440, beatFrequency: 10, name: 'Custom' },
-];
-
-const PRESET_KEYS: Record<string, MessageKey> = {
-  'Delta (Deep Sleep) 2 Hz': 'brainwavePresets.delta',
-  'Theta (Meditation) 5 Hz': 'brainwavePresets.theta',
-  'Alpha (Relaxation) 10 Hz': 'brainwavePresets.alpha',
-  'Beta (Focus) 20 Hz': 'brainwavePresets.beta',
-  'Gamma (Cognition) 40 Hz': 'brainwavePresets.gamma',
-  Custom: 'brainwavePresets.custom',
-};
 
 export function IsochronicTool() {
   const { t } = useT();
@@ -43,35 +23,46 @@ export function IsochronicTool() {
   const gainNodeRef = useRef<GainNode | null>(null);
   const beatGainRef = useRef<GainNode | null>(null);
   const modulatorRef = useRef<OscillatorNode | null>(null);
+  const filterRef = useRef<BiquadFilterNode | null>(null);
 
   const startSound = () => {
-    if (isPlaying) return;
+    if (audioContextRef.current) return;
 
     const audioContext = new window.AudioContext();
     audioContextRef.current = audioContext;
 
     const gainNode = audioContext.createGain();
-    gainNode.gain.value = volume;
+    gainNode.gain.value = Math.min(1, Math.max(0, volume));
     gainNodeRef.current = gainNode;
 
     const oscillator = audioContext.createOscillator();
-    oscillator.frequency.value = baseFrequency;
+    oscillator.frequency.value = clampFrequency(baseFrequency, 20, 2000, 440);
     oscillator.type = 'sine';
     oscillatorRef.current = oscillator;
 
+    // 基准增益设为 0.5，配合 ±0.5 调制幅度使增益落在 [0, 1]，避免负增益相位反转。
     const beatGain = audioContext.createGain();
-    beatGain.gain.value = 0;
+    beatGain.gain.value = 0.5;
     beatGainRef.current = beatGain;
 
     const modulator = audioContext.createOscillator();
-    modulator.frequency.value = beatFrequency;
+    modulator.frequency.value = clampFrequency(beatFrequency, 0.1, 40, 10);
     modulator.type = 'square';
     modulatorRef.current = modulator;
+
+    // 轻微低通滤波平滑方波跳变沿，消除可闻爆音（clicks）。
+    const smoother = audioContext.createBiquadFilter();
+    smoother.type = 'lowpass';
+    smoother.frequency.value = Math.max(
+      40,
+      clampFrequency(beatFrequency, 0.1, 40, 10) * 6,
+    );
+    filterRef.current = smoother;
 
     const modulatorGain = audioContext.createGain();
     modulatorGain.gain.value = 0.5;
 
-    modulator.connect(modulatorGain).connect(beatGain.gain);
+    modulator.connect(smoother).connect(modulatorGain).connect(beatGain.gain);
     oscillator
       .connect(beatGain)
       .connect(gainNode)
@@ -83,45 +74,61 @@ export function IsochronicTool() {
   };
 
   const stopSound = useCallback(() => {
-    if (!isPlaying) return;
+    if (!audioContextRef.current) return;
 
     oscillatorRef.current?.stop();
     modulatorRef.current?.stop();
-    audioContextRef.current?.close();
+    void audioContextRef.current.close().catch(() => {});
     oscillatorRef.current = null;
     modulatorRef.current = null;
+    filterRef.current = null;
     beatGainRef.current = null;
     gainNodeRef.current = null;
     audioContextRef.current = null;
 
     setIsPlaying(false);
-  }, [isPlaying]);
+  }, []);
 
   useEffect(() => {
-    if (gainNodeRef.current) gainNodeRef.current.gain.value = volume;
+    if (gainNodeRef.current) {
+      gainNodeRef.current.gain.value = Math.min(1, Math.max(0, volume));
+    }
   }, [volume]);
 
   useEffect(() => {
-    if (oscillatorRef.current)
-      oscillatorRef.current.frequency.value = baseFrequency;
+    if (oscillatorRef.current) {
+      oscillatorRef.current.frequency.value = clampFrequency(
+        baseFrequency,
+        20,
+        2000,
+        440,
+      );
+    }
   }, [baseFrequency]);
 
   useEffect(() => {
-    if (modulatorRef.current)
-      modulatorRef.current.frequency.value = beatFrequency;
+    const safeBeat = clampFrequency(beatFrequency, 0.1, 40, 10);
+    if (modulatorRef.current) {
+      modulatorRef.current.frequency.value = safeBeat;
+    }
+    if (filterRef.current) {
+      filterRef.current.frequency.value = Math.max(40, safeBeat * 6);
+    }
   }, [beatFrequency]);
 
   useEffect(() => {
     return () => {
       oscillatorRef.current?.stop();
       modulatorRef.current?.stop();
-      audioContextRef.current?.close();
+      void audioContextRef.current?.close().catch(() => {});
     };
   }, []);
 
   useEffect(() => {
     if (selectedPreset !== 'Custom') {
-      const preset = presets.find(item => item.name === selectedPreset);
+      const preset = BRAINWAVE_PRESETS.find(
+        item => item.name === selectedPreset,
+      );
       if (preset) {
         setBaseFrequency(preset.baseFrequency);
         setBeatFrequency(preset.beatFrequency);
@@ -144,9 +151,9 @@ export function IsochronicTool() {
           value={selectedPreset}
           onChange={handlePresetChange}
         >
-          {presets.map(preset => (
+          {BRAINWAVE_PRESETS.map(preset => (
             <option key={preset.name} value={preset.name}>
-              {t(PRESET_KEYS[preset.name])}
+              {t(BRAINWAVE_PRESET_KEYS[preset.name])}
             </option>
           ))}
         </select>
@@ -166,7 +173,14 @@ export function IsochronicTool() {
               type="number"
               value={baseFrequency}
               onChange={event =>
-                setBaseFrequency(Number.parseFloat(event.target.value || '0'))
+                setBaseFrequency(
+                  clampFrequency(
+                    Number.parseFloat(event.target.value),
+                    20,
+                    2000,
+                    440,
+                  ),
+                )
               }
             />
           </label>
@@ -182,7 +196,14 @@ export function IsochronicTool() {
               type="number"
               value={beatFrequency}
               onChange={event =>
-                setBeatFrequency(Number.parseFloat(event.target.value || '0'))
+                setBeatFrequency(
+                  clampFrequency(
+                    Number.parseFloat(event.target.value),
+                    0.1,
+                    40,
+                    10,
+                  ),
+                )
               }
             />
           </label>

@@ -1,5 +1,6 @@
 import {
   type CSSProperties,
+  memo,
   type ReactNode,
   useCallback,
   useEffect,
@@ -73,7 +74,7 @@ interface ChannelCardProps {
   onToggle: (soundId: string) => void;
 }
 
-function ChannelCard({
+const ChannelCard = memo(function ChannelCard({
   channel,
   level,
   onRemove,
@@ -150,7 +151,7 @@ function ChannelCard({
       </div>
     </div>
   );
-}
+});
 
 function MixerPanelInner() {
   const { t, locale } = useT();

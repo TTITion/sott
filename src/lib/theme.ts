@@ -18,9 +18,12 @@ export const THEME_COLORS = {
 } as const;
 
 export function savedThemePreference(): Theme {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
-
-  return themes.includes(saved as Theme) ? (saved as Theme) : DEFAULT_THEME;
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return themes.includes(saved as Theme) ? (saved as Theme) : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
 }
 
 export function resolveTheme(theme: Theme): Exclude<Theme, 'system'> {
@@ -58,6 +61,10 @@ export function toggleTheme() {
   const nextTheme =
     document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
 
-  localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+  } catch {
+    // 存储被禁用时仅切换当前会话主题。
+  }
   applyTheme(nextTheme);
 }

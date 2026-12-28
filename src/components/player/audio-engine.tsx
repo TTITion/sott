@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Howler } from 'howler';
 
 import { FADE_OUT } from '@/constants/events';
@@ -52,37 +52,60 @@ export function AudioEngine() {
     () => (selectedKey ? selectedKey.split('|') : []),
     [selectedKey],
   );
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fadeTokenRef = useRef(0);
 
   useEffect(() => {
     const onChange = () => {
       const { ctx } = Howler;
 
       if (ctx && !document.hidden) {
-        setTimeout(() => {
-          ctx.resume();
+        if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = setTimeout(() => {
+          resumeTimerRef.current = null;
+          void ctx.resume().catch(() => {});
         }, 100);
       }
     };
 
     document.addEventListener('visibilitychange', onChange, false);
 
-    return () => document.removeEventListener('visibilitychange', onChange);
+    return () => {
+      document.removeEventListener('visibilitychange', onChange);
+      if (resumeTimerRef.current) {
+        clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = null;
+      }
+    };
   }, []);
 
   useEffect(() => {
     const unsubscribe = subscribe(FADE_OUT, (event: { duration: number }) => {
       const store = useSoundStore.getState();
+      const token = fadeTokenRef.current + 1;
+      fadeTokenRef.current = token;
 
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
       store.lock();
 
-      setTimeout(() => {
+      fadeTimerRef.current = setTimeout(() => {
+        fadeTimerRef.current = null;
+        if (fadeTokenRef.current !== token) return;
         const current = useSoundStore.getState();
         current.pause();
         current.unlock();
       }, event.duration);
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      fadeTokenRef.current += 1;
+      if (fadeTimerRef.current) {
+        clearTimeout(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+      }
+    };
   }, []);
 
   return (

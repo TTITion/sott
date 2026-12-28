@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type SubmitEvent,
+} from 'react';
 
 import { useT } from '@/contexts/locale';
 import { padNumber } from '@/helpers/number';
@@ -8,9 +14,10 @@ import { useSettingsStore } from '@/stores/settings';
 import styles from '../tools.module.css';
 
 function formatTime(time: number): string {
-  const hrs = Math.floor(time / 3600);
-  const mins = Math.floor((time % 3600) / 60);
-  const secs = time % 60;
+  const safe = Math.max(0, Math.ceil(time));
+  const hrs = Math.floor(safe / 3600);
+  const mins = Math.floor((safe % 3600) / 60);
+  const secs = safe % 60;
 
   return `${padNumber(hrs)}:${padNumber(mins)}:${padNumber(secs)}`;
 }
@@ -24,29 +31,53 @@ export function CountdownTool() {
   const [initialTime, setInitialTime] = useState(0);
   const [isActive, setIsActive] = useState(false);
   const [isFormVisible, setIsFormVisible] = useState(true);
+  const endAtRef = useRef<number | null>(null);
   const alarmVolume = useSettingsStore(state => state.alarmVolume);
   const alarm = useSoundEffect('/sounds/alarm.mp3', alarmVolume);
 
+  // 基于绝对时间戳 endAt 计算剩余秒数，避免后台标签页 setTimeout 节流导致计时漂移。
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    if (isActive && timeLeft > 0) {
-      timer = setTimeout(() => setTimeLeft(current => current - 1), 1000);
-    } else if (timeLeft === 0 && isActive) {
-      alarm.play();
-      setIsActive(false);
-      setIsFormVisible(true);
+    if (!isActive) {
+      endAtRef.current = null;
+      return;
     }
 
-    return () => clearTimeout(timer);
-  }, [isActive, timeLeft, alarm]);
+    if (endAtRef.current === null) {
+      setTimeLeft(current => {
+        endAtRef.current = Date.now() + current * 1000;
+        return current;
+      });
+    }
+
+    const tick = () => {
+      if (endAtRef.current === null) return;
+      const remaining = Math.max(
+        0,
+        Math.ceil((endAtRef.current - Date.now()) / 1000),
+      );
+      setTimeLeft(remaining);
+      if (remaining === 0) {
+        endAtRef.current = null;
+        alarm.play();
+        setIsActive(false);
+        setIsFormVisible(true);
+      }
+    };
+
+    const timer = setInterval(tick, 250);
+    return () => clearInterval(timer);
+  }, [isActive, alarm]);
 
   const handleStart = useCallback(
-    (event?: FormEvent<HTMLFormElement>) => {
+    (event?: SubmitEvent<HTMLFormElement>) => {
       event?.preventDefault();
-      const totalTime = hours * 3600 + minutes * 60 + seconds;
+      const safeHours = Math.min(99, Math.max(0, hours));
+      const safeMinutes = Math.min(59, Math.max(0, minutes));
+      const safeSeconds = Math.min(59, Math.max(0, seconds));
+      const totalTime = safeHours * 3600 + safeMinutes * 60 + safeSeconds;
       if (totalTime <= 0) return;
 
+      endAtRef.current = Date.now() + totalTime * 1000;
       setTimeLeft(totalTime);
       setInitialTime(totalTime);
       setIsActive(true);
@@ -56,6 +87,7 @@ export function CountdownTool() {
   );
 
   const handleBack = useCallback(() => {
+    endAtRef.current = null;
     setIsActive(false);
     setIsFormVisible(true);
     setTimeLeft(0);
@@ -75,13 +107,17 @@ export function CountdownTool() {
               className={`${styles.input} ${styles.numberInput}`}
               id="countdown-hours"
               inputMode="numeric"
+              max={99}
               min={0}
               name="hours"
               type="number"
               value={hours}
               onChange={event =>
                 setHours(
-                  Math.max(0, Number.parseInt(event.target.value, 10) || 0),
+                  Math.max(
+                    0,
+                    Math.min(99, Number.parseInt(event.target.value, 10) || 0),
+                  ),
                 )
               }
             />

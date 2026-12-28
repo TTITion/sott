@@ -66,6 +66,15 @@
         outline: 2px solid var(--color-focus);
         outline-offset: 2px;
       }
+
+      /* 触屏扩大点击热区至 ≥44×44px，保持视觉尺寸不变。 */
+      @media (pointer: coarse) {
+        &::after {
+          position: absolute;
+          inset: -8px;
+          content: '';
+        }
+      }
     }
   }
 }

@@ -263,6 +263,12 @@ for (const oldUser of migrateUsers) {
     continue;
   }
 
+  if (!/^\$2[aby]\$\d{2}\$/.test(String(oldUser.password_hash))) {
+    report.notes.push(
+      `Warning: user ${oldUser.username} has non-bcrypt password hash format`,
+    );
+  }
+
   const existingId = existingUserByName.get(username.toLowerCase());
   if (existingId) {
     userIdMap.set(oldUser.id, existingId);

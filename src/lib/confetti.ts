@@ -1,6 +1,5 @@
-import JSConfetti from 'js-confetti';
-
-export const addConfetti = () => {
+export const addConfetti = async () => {
+  const { default: JSConfetti } = await import('js-confetti');
   const jsConfetti = new JSConfetti();
 
   jsConfetti.addConfetti({

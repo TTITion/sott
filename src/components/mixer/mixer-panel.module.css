@@ -707,7 +707,7 @@
   border-color: var(--color-accent);
 
   &::after {
-    background: #fff;
+    background: var(--color-on-image);
     transform: translateX(16px);
   }
 }

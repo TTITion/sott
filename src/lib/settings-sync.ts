@@ -43,7 +43,14 @@ function unitVolume(value: unknown): number | null {
  * known key must be present).
  */
 export function sanitizeSyncedSettings(value: unknown): SyncedSettings | null {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    Object.getPrototypeOf(value) !== Object.prototype
+  ) {
+    return null;
+  }
 
   const input = value as Record<string, unknown>;
   const keys = Object.keys(input);

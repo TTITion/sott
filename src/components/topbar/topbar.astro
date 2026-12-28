@@ -20,32 +20,88 @@ const tabs = [
 <header class="topbar">
   <div class="topbar-inner">
     <button
-      aria-label={`${t(locale, 'brand.nameZh')} · ${t(locale, 'nav.overview')}`}
-      class="brand"
+      aria-label={`Sott - Tuned To Quiet · ${t(locale, 'nav.overview')}`}
+      class="brand brand-lockup"
       id="brandHome"
       type="button"
     >
-      <span aria-hidden="true" class="brand-mark">
-        <img
-          alt=""
-          class="brand-logo brand-logo-dark"
-          decoding="async"
-          height="36"
-          src="/brand/rainzen-logo-dark.svg"
-          width="36"
-        />
-        <img
-          alt=""
-          class="brand-logo brand-logo-light"
-          decoding="async"
-          height="36"
-          src="/brand/rainzen-logo-light.svg"
-          width="36"
-        />
-      </span>
+      <svg
+        aria-hidden="true"
+        class="brand-logo"
+        fill="none"
+        height="48"
+        viewBox="0 0 64 64"
+        width="48"
+      >
+        <rect
+          x="8.4"
+          y="25.5"
+          width="5.6"
+          height="13.0"
+          rx="2.8"
+          fill="var(--brand-cyan)"
+        ></rect>
+        <rect
+          x="18.8"
+          y="16.0"
+          width="5.6"
+          height="20.6"
+          rx="2.8"
+          fill="var(--brand-cyan)"
+        ></rect>
+        <rect
+          x="18.8"
+          y="40.4"
+          width="5.6"
+          height="7.6"
+          rx="2.8"
+          fill="var(--brand-cyan)"
+        ></rect>
+        <rect
+          x="29.2"
+          y="7.4"
+          width="5.6"
+          height="18.6"
+          rx="2.8"
+          fill="var(--brand-core)"
+        ></rect>
+        <rect
+          x="29.2"
+          y="38.0"
+          width="5.6"
+          height="18.6"
+          rx="2.8"
+          fill="var(--brand-core)"
+        ></rect>
+        <circle cx="32.0" cy="32.0" r="3.05" fill="var(--brand-amber)"></circle>
+        <rect
+          x="39.6"
+          y="16.0"
+          width="5.6"
+          height="7.6"
+          rx="2.8"
+          fill="var(--brand-cyan)"
+        ></rect>
+        <rect
+          x="39.6"
+          y="27.4"
+          width="5.6"
+          height="20.6"
+          rx="2.8"
+          fill="var(--brand-cyan)"
+        ></rect>
+        <rect
+          x="50.0"
+          y="25.5"
+          width="5.6"
+          height="13.0"
+          rx="2.8"
+          fill="var(--brand-cyan)"
+        ></rect>
+      </svg>
       <span class="brand-text">
-        <span class="brand-title">{t(locale, 'brand.nameZh')}</span>
-        <span class="brand-sub mono">{t(locale, 'brand.name')}</span>
+        <span class="brand-en">S<span class="o">o</span>tt</span>
+        <span class="brand-sub">Tuned To Quiet</span>
       </span>
     </button>
 
@@ -137,17 +193,17 @@ const tabs = [
     justify-content: space-between;
     width: 90%;
     max-width: 1180px;
-    padding: 10px 0;
+    padding: 8px 0;
     margin: 0 auto;
   }
 
   .brand {
-    display: flex;
+    display: inline-flex;
     flex: none;
-    gap: 3px;
+    gap: 8px;
     align-items: center;
     padding: 0;
-    color: var(--color-foreground);
+    color: var(--brand-cyan);
     cursor: pointer;
     background: none;
     border: none;
@@ -159,69 +215,49 @@ const tabs = [
     }
   }
 
-  .brand-mark {
-    display: grid;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    place-items: center;
-  }
-
   .brand-logo {
     display: block;
-    grid-area: 1 / 1;
-    width: 34px;
-    height: 34px;
-    object-fit: contain;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
     filter: drop-shadow(0 3px 8px rgb(0 0 0 / 18%));
   }
 
-  .brand-logo-light {
-    display: none;
+  :global(:root[data-theme='light']) .brand-logo {
+    filter: none;
   }
 
-  :global(:root[data-theme='light']) .brand-logo-dark {
-    display: none;
-  }
-
-  :global(:root[data-theme='light']) .brand-logo-light {
-    display: block;
-  }
-
-  /* The two lines form one signature the height of the logo: 听雨 stays bold
-     on top, RainZen is kept deliberately small and tucked underneath so it
-     reads as a quiet caption. The signature is nudged 2px below the logo's
-     midline so 听雨 reads closer to the mark's horizontal centre, while the
-     caption's base still sits just inside the mark's height. */
+  /* B1 组合方案：图标 48px + 8px 间距 + 居中双行 Oxanium 字标（Sott / Tuned To Quiet） */
   .brand-text {
     display: flex;
     flex-direction: column;
-    gap: 1.5px;
+    align-items: center;
     justify-content: center;
-    width: max-content;
-    height: 34px;
-    text-align: left;
-    transform: translateY(2px);
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .brand-title {
-    font-family: var(--font-heading);
-    font-size: 14px;
+  .brand-en {
+    font-family: var(--font-brand);
+    font-size: 25.5px;
     font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.04em;
+    line-height: 0.92;
+    color: var(--brand-cyan);
+    letter-spacing: 0.02em;
+  }
+
+  .brand-en .o {
+    color: var(--brand-amber);
   }
 
   .brand-sub {
-    /* Seven mono glyphs at half of 听雨's size are 0.16em wider than the two
-       CJK glyphs, so pull the caption left by half that difference: it sits
-       centred under 听雨 while the Chinese keeps its position under the logo. */
-    margin-left: -0.16em;
-    font-size: 7px;
+    margin-top: 4.5px;
+    font-family: var(--font-brand);
+    font-size: 9.5px;
+    font-weight: 500;
     line-height: 1;
-    letter-spacing: 0.04em;
-    color: var(--color-foreground-subtler);
-    text-transform: uppercase;
+    color: var(--brand-cyan);
+    letter-spacing: 0.055em;
   }
 
   .nav-tabs {
@@ -292,17 +328,39 @@ const tabs = [
       padding: 8px 0;
     }
 
-    .brand-title {
-      font-size: 13px;
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+    }
+
+    .brand-en {
+      font-size: 21.25px;
     }
 
     .brand-sub {
-      font-size: 6.5px;
+      margin-top: 3.75px;
+      font-size: 8.5px;
     }
 
     .nav-tab {
       padding: 5px 11px;
       font-size: 12.5px;
+    }
+  }
+
+  @media (width <= 360px) {
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+    }
+
+    .brand-en {
+      font-size: 19.5px;
+    }
+
+    .brand-sub {
+      margin-top: 3px;
+      font-size: 8px;
     }
   }
 

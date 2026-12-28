@@ -1,10 +1,16 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 
 import { useT } from '@/contexts/locale';
 import { padNumber } from '@/helpers/number';
 import { useSleepTimerStore } from '@/stores/sleep-timer';
 
 import styles from '../tools.module.css';
+
+function clampInt(raw: string, min: number, max: number): number {
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.min(max, Math.max(min, parsed));
+}
 
 function formatDuration(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -26,10 +32,11 @@ export function SleepTimerTool() {
   const [hours, setHours] = useState('0');
   const [mins, setMins] = useState('10');
 
-  const totalMinutes =
-    (Number.parseInt(hours, 10) || 0) * 60 + (Number.parseInt(mins, 10) || 0);
+  const safeHours = clampInt(hours, 0, 23);
+  const safeMins = clampInt(mins, 0, 59);
+  const totalMinutes = safeHours * 60 + safeMins;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (totalMinutes <= 0) return;
     start(totalMinutes);

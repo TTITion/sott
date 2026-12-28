@@ -38,7 +38,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
     <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport" />
     <meta content="yes" name="mobile-web-app-capable" />
     <meta content="yes" name="apple-mobile-web-app-capable" />
-    <meta content="RainZen" name="apple-mobile-web-app-title" />
+    <meta content="Sott" name="apple-mobile-web-app-title" />
     <!-- iOS standalone status bar: black-translucent lets the dark topbar
          extend under the status bar (white icons); light theme switches this
          to "default" (dark icons over the light surface) in the pre-paint
@@ -52,7 +52,12 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
     <meta content="#0b1017" name="theme-color" />
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('moodist-theme');
+        let saved = null;
+        try {
+          saved = localStorage.getItem('moodist-theme');
+        } catch {
+          // 存储被禁用时回退到默认暗色主题。
+        }
         const preference = ['system', 'light', 'dark'].includes(saved)
           ? saved
           : 'dark';
@@ -153,6 +158,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
     <Font cssVariable="--font-inter" preload={[{ weight: 400 }]} />
     <Font cssVariable="--font-inter-tight" />
     <Font cssVariable="--font-jetbrains-mono" />
+    <Font cssVariable="--font-oxanium" preload={[{ weight: 500 }, { weight: 600 }]} />
 
     <title>{title}</title>
     <meta content={title} name="title" />

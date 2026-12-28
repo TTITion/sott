@@ -35,22 +35,19 @@ for (const [from, to] of iconCopies) {
 }
 
 /**
- * PWA icons use the light-theme mark (navy inner strokes) even though the web
- * app still defaults to the dark theme: the browser / launcher composites the
- * transparent manifest icon onto a light tile, where the dark-theme mark's
- * white inner strokes would disappear. The pack ships light PNGs at 192 and
- * 512; 128 and 256 are downscaled from the 512 master.
+ * PWA 图标默认使用暗色系列（白色内芯），与暗色默认主题及启动底色 (#080b10)
+ * 保持一致。192 与 512 直接复用源包暗色图；128 与 256 由 512 暗色母图缩放。
  */
-const pwaLightSource = path.join(packDir, 'icon-512x512-light.png');
+const pwaDarkSource = path.join(packDir, 'icon-512x512.png');
 
 await copyFile(
-  path.join(packDir, 'icon-192x192-light.png'),
+  path.join(packDir, 'icon-192x192.png'),
   path.join(root, 'public/assets/pwa/192.png'),
 );
-await copyFile(pwaLightSource, path.join(root, 'public/assets/pwa/512.png'));
+await copyFile(pwaDarkSource, path.join(root, 'public/assets/pwa/512.png'));
 
 for (const size of [128, 256]) {
-  await sharp(pwaLightSource)
+  await sharp(pwaDarkSource)
     .resize(size, size, {
       fit: 'contain',
       background: { r: 0, g: 0, b: 0, alpha: 0 },
@@ -59,9 +56,8 @@ for (const size of [128, 256]) {
     .toFile(path.join(root, `public/assets/pwa/${size}.png`));
 }
 
-// Apple touch icons are opaque; place the light-theme mark on the light page
-// canvas (#f3f5f8) so the iOS home-screen PWA icon matches the launcher icon.
-const touchIcon = await sharp(pwaLightSource)
+// Apple Touch 图标需不透明底色，暗色系列置于默认暗色画布 (#080b10)。
+const touchIcon = await sharp(pwaDarkSource)
   .resize(148, 148, {
     fit: 'contain',
     background: { r: 0, g: 0, b: 0, alpha: 0 },
@@ -74,7 +70,7 @@ await sharp({
     width: 180,
     height: 180,
     channels: 4,
-    background: { r: 243, g: 245, b: 248, alpha: 1 },
+    background: { r: 8, g: 11, b: 16, alpha: 1 },
   },
 })
   .composite([{ input: touchIcon, left: 16, top: 16 }])

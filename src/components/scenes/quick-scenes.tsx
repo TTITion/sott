@@ -2,6 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { FaPlay, FaRegTrashAlt } from 'react-icons/fa';
 
 import { Container } from '@/components/container';
+import {
+  Modal,
+  ModalActions,
+  ModalButton,
+  ModalDescription,
+  ModalHeader,
+  ModalTitle,
+} from '@/components/modal';
 import { LocaleProvider, useT } from '@/contexts/locale';
 import { OPEN_ACCOUNT_EVENT, OPEN_PRESETS } from '@/constants/events';
 import { cn } from '@/helpers/styles';
@@ -249,22 +257,27 @@ function PresetShowcase() {
     store.play();
   }, []);
 
-  const handleRemoveCloud = useCallback(
-    async (mix: CloudMix) => {
-      if (!window.confirm(t('cloud.deleteConfirm', { name: mix.name }))) {
-        return;
-      }
-      setPendingId(mix.id);
-      try {
-        await removeCloud(mix.id);
-      } catch {
-        // Leave the item in place; a refresh can recover the latest list.
-      } finally {
-        setPendingId(null);
-      }
-    },
-    [removeCloud, t],
+  const [confirmDeleteMix, setConfirmDeleteMix] = useState<CloudMix | null>(
+    null,
   );
+
+  const handleRemoveCloud = useCallback((mix: CloudMix) => {
+    setConfirmDeleteMix(mix);
+  }, []);
+
+  const confirmRemoveCloud = useCallback(async () => {
+    if (!confirmDeleteMix) return;
+    const mix = confirmDeleteMix;
+    setConfirmDeleteMix(null);
+    setPendingId(mix.id);
+    try {
+      await removeCloud(mix.id);
+    } catch {
+      // Leave the item in place; a refresh can recover the latest list.
+    } finally {
+      setPendingId(null);
+    }
+  }, [confirmDeleteMix, removeCloud]);
 
   const renderCard = (options: {
     cloud?: CloudMix;
@@ -435,6 +448,34 @@ function PresetShowcase() {
           </div>
         )}
       </section>
+
+      <Modal
+        show={Boolean(confirmDeleteMix)}
+        onClose={() => setConfirmDeleteMix(null)}
+      >
+        <ModalHeader>
+          <div>
+            <ModalTitle>
+              {t('cloud.delete', { name: confirmDeleteMix?.name ?? '' })}
+            </ModalTitle>
+            <ModalDescription>
+              {t('cloud.deleteConfirm', { name: confirmDeleteMix?.name ?? '' })}
+            </ModalDescription>
+          </div>
+        </ModalHeader>
+        <ModalActions>
+          <ModalButton type="button" onClick={() => setConfirmDeleteMix(null)}>
+            {t('common.cancel')}
+          </ModalButton>
+          <ModalButton
+            type="button"
+            variant="primary"
+            onClick={() => void confirmRemoveCloud()}
+          >
+            {t('common.delete')}
+          </ModalButton>
+        </ModalActions>
+      </Modal>
     </div>
   );
 }

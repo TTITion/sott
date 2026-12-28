@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { BiTrash } from 'react-icons/bi';
 import { FaUndo } from 'react-icons/fa';
 import { FaCheck } from 'react-icons/fa6';
 import { LuCopy, LuDownload } from 'react-icons/lu';
 
 import { useT } from '@/contexts/locale';
+import { count } from '@/helpers/counter';
 import { download } from '@/helpers/download';
 import { useCopy } from '@/hooks/use-copy';
 import { useNoteStore } from '@/stores/note';
@@ -15,8 +17,7 @@ export function NotepadTool() {
   const note = useNoteStore(state => state.note);
   const history = useNoteStore(state => state.history);
   const write = useNoteStore(state => state.write);
-  const words = useNoteStore(state => state.words());
-  const characters = useNoteStore(state => state.characters());
+  const { characters, words } = useMemo(() => count(note), [note]);
   const clear = useNoteStore(state => state.clear);
   const restore = useNoteStore(state => state.restore);
   const { copy, copying } = useCopy();

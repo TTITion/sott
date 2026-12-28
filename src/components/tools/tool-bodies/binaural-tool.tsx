@@ -2,43 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Slider } from '@/components/slider';
 import { useT } from '@/contexts/locale';
-import type { MessageKey } from '@/i18n';
 
+import {
+  BRAINWAVE_PRESETS,
+  BRAINWAVE_PRESET_KEYS,
+  clampFrequency,
+  computeBinauralFrequencies,
+} from './brainwave-presets';
 import styles from '../tools.module.css';
-
-interface Preset {
-  baseFrequency: number;
-  beatFrequency: number;
-  name: string;
-}
-
-const presets: Array<Preset> = [
-  { baseFrequency: 100, beatFrequency: 2, name: 'Delta (Deep Sleep) 2 Hz' },
-  { baseFrequency: 100, beatFrequency: 5, name: 'Theta (Meditation) 5 Hz' },
-  { baseFrequency: 100, beatFrequency: 10, name: 'Alpha (Relaxation) 10 Hz' },
-  { baseFrequency: 100, beatFrequency: 20, name: 'Beta (Focus) 20 Hz' },
-  { baseFrequency: 100, beatFrequency: 40, name: 'Gamma (Cognition) 40 Hz' },
-  { baseFrequency: 440, beatFrequency: 10, name: 'Custom' },
-];
-
-const PRESET_KEYS: Record<string, MessageKey> = {
-  'Delta (Deep Sleep) 2 Hz': 'brainwavePresets.delta',
-  'Theta (Meditation) 5 Hz': 'brainwavePresets.theta',
-  'Alpha (Relaxation) 10 Hz': 'brainwavePresets.alpha',
-  'Beta (Focus) 20 Hz': 'brainwavePresets.beta',
-  'Gamma (Cognition) 40 Hz': 'brainwavePresets.gamma',
-  Custom: 'brainwavePresets.custom',
-};
-
-function computeBinauralBeatOscillatorFrequencies(
-  baseFrequency: number,
-  beatFrequency: number,
-) {
-  return {
-    leftFrequency: baseFrequency - beatFrequency / 2,
-    rightFrequency: baseFrequency + beatFrequency / 2,
-  };
-}
 
 export function BinauralTool() {
   const { t } = useT();
@@ -54,13 +25,14 @@ export function BinauralTool() {
   const gainNodeRef = useRef<GainNode | null>(null);
 
   const startSound = () => {
-    if (isPlaying) return;
+    // 使用 ref 防止快速双击在 React 状态提交前重复创建 AudioContext。
+    if (audioContextRef.current) return;
 
     const audioContext = new window.AudioContext();
     audioContextRef.current = audioContext;
 
     const gainNode = audioContext.createGain();
-    gainNode.gain.value = volume;
+    gainNode.gain.value = Math.min(1, Math.max(0, volume));
     gainNodeRef.current = gainNode;
 
     const leftOscillator = audioContext.createOscillator();
@@ -68,8 +40,10 @@ export function BinauralTool() {
     leftOscillatorRef.current = leftOscillator;
     rightOscillatorRef.current = rightOscillator;
 
-    const { leftFrequency, rightFrequency } =
-      computeBinauralBeatOscillatorFrequencies(baseFrequency, beatFrequency);
+    const { leftFrequency, rightFrequency } = computeBinauralFrequencies(
+      baseFrequency,
+      beatFrequency,
+    );
     leftOscillator.frequency.value = leftFrequency;
     rightOscillator.frequency.value = rightFrequency;
 
@@ -88,27 +62,31 @@ export function BinauralTool() {
   };
 
   const stopSound = useCallback(() => {
-    if (!isPlaying) return;
+    if (!audioContextRef.current) return;
 
     leftOscillatorRef.current?.stop();
     rightOscillatorRef.current?.stop();
-    audioContextRef.current?.close();
+    void audioContextRef.current.close().catch(() => {});
     leftOscillatorRef.current = null;
     rightOscillatorRef.current = null;
     gainNodeRef.current = null;
     audioContextRef.current = null;
 
     setIsPlaying(false);
-  }, [isPlaying]);
+  }, []);
 
   useEffect(() => {
-    if (gainNodeRef.current) gainNodeRef.current.gain.value = volume;
+    if (gainNodeRef.current) {
+      gainNodeRef.current.gain.value = Math.min(1, Math.max(0, volume));
+    }
   }, [volume]);
 
   useEffect(() => {
     if (leftOscillatorRef.current && rightOscillatorRef.current) {
-      const { leftFrequency, rightFrequency } =
-        computeBinauralBeatOscillatorFrequencies(baseFrequency, beatFrequency);
+      const { leftFrequency, rightFrequency } = computeBinauralFrequencies(
+        baseFrequency,
+        beatFrequency,
+      );
       leftOscillatorRef.current.frequency.value = leftFrequency;
       rightOscillatorRef.current.frequency.value = rightFrequency;
     }
@@ -118,13 +96,15 @@ export function BinauralTool() {
     return () => {
       leftOscillatorRef.current?.stop();
       rightOscillatorRef.current?.stop();
-      audioContextRef.current?.close();
+      void audioContextRef.current?.close().catch(() => {});
     };
   }, []);
 
   useEffect(() => {
     if (selectedPreset !== 'Custom') {
-      const preset = presets.find(item => item.name === selectedPreset);
+      const preset = BRAINWAVE_PRESETS.find(
+        item => item.name === selectedPreset,
+      );
       if (preset) {
         setBaseFrequency(preset.baseFrequency);
         setBeatFrequency(preset.beatFrequency);
@@ -147,9 +127,9 @@ export function BinauralTool() {
           value={selectedPreset}
           onChange={handlePresetChange}
         >
-          {presets.map(preset => (
+          {BRAINWAVE_PRESETS.map(preset => (
             <option key={preset.name} value={preset.name}>
-              {t(PRESET_KEYS[preset.name])}
+              {t(BRAINWAVE_PRESET_KEYS[preset.name])}
             </option>
           ))}
         </select>
@@ -169,7 +149,14 @@ export function BinauralTool() {
               type="number"
               value={baseFrequency}
               onChange={event =>
-                setBaseFrequency(Number.parseFloat(event.target.value || '0'))
+                setBaseFrequency(
+                  clampFrequency(
+                    Number.parseFloat(event.target.value),
+                    20,
+                    1500,
+                    440,
+                  ),
+                )
               }
             />
           </label>
@@ -185,7 +172,14 @@ export function BinauralTool() {
               type="number"
               value={beatFrequency}
               onChange={event =>
-                setBeatFrequency(Number.parseFloat(event.target.value || '0'))
+                setBeatFrequency(
+                  clampFrequency(
+                    Number.parseFloat(event.target.value),
+                    0.1,
+                    40,
+                    10,
+                  ),
+                )
               }
             />
           </label>

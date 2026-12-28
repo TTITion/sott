@@ -29,11 +29,24 @@ html {
   background-color: var(--color-background);
   scroll-behavior: smooth;
   scroll-padding-top: calc(84px + env(safe-area-inset-top));
-  scrollbar-gutter: stable;
+}
+
+@media (pointer: fine) and (width > 640px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
   min-height: 100vh;
+  padding-bottom: 108px;
+  overflow-x: hidden;
   font-family: var(--font-body);
   font-size: var(--font-base);
   color: var(--color-foreground);
@@ -48,31 +61,24 @@ body {
     auto,
     44px 44px,
     44px 44px;
-  overflow-x: hidden;
   text-rendering: optimizelegibility;
   -webkit-font-smoothing: antialiased;
-  -webkit-user-select: none;
-  user-select: none;
   transition:
     background-color 350ms ease,
     color 350ms ease;
 }
 
-/* Text entry stays editable/selectable even though page copy is locked. */
-input,
-textarea,
-[contenteditable='true'] {
-  -webkit-user-select: text;
-  user-select: text;
+/* Interactive controls keep tap/drag crisp without interfering with reading. */
+button,
+[role='tab'],
+[role='slider'] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-}
-
-body {
-  padding-bottom: 108px;
 }
 
 @media (width <= 640px) {
@@ -87,6 +93,6 @@ select option {
 }
 
 ::selection {
-  color: #111318;
-  background: #f5b041;
+  color: var(--color-inverted-foreground);
+  background: var(--color-amber);
 }

@@ -122,8 +122,8 @@
      hug the band's top/bottom edges. */
   .layer {
     opacity: 0.85;
-    filter: blur(36px) saturate(1.35);
-    transform: translateZ(0) scale(1.12);
+    filter: blur(24px) saturate(1.3);
+    transform: translateZ(0) scale(1.1);
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -137,7 +137,7 @@
      topbar and quick-scenes text without muddying them. */
   :global(html[data-theme='light']) .layer {
     opacity: 0.4;
-    filter: blur(36px) saturate(1.15) brightness(1.12);
+    filter: blur(24px) saturate(1.15) brightness(1.12);
   }
 }
 

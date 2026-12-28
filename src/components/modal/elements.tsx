@@ -1,6 +1,10 @@
+import { createContext, useContext } from 'react';
+
 import { cn } from '@/helpers/styles';
 
 import styles from './modal.module.css';
+
+export const ModalTitleIdContext = createContext<string | undefined>(undefined);
 
 export function ModalHeader({
   className,
@@ -11,9 +15,17 @@ export function ModalHeader({
 
 export function ModalTitle({
   className,
+  id,
   ...props
 }: React.ComponentPropsWithoutRef<'h2'>) {
-  return <h2 className={cn(styles.title, className)} {...props} />;
+  const contextId = useContext(ModalTitleIdContext);
+  return (
+    <h2
+      className={cn(styles.title, className)}
+      id={id ?? contextId}
+      {...props}
+    />
+  );
 }
 
 export function ModalDescription({

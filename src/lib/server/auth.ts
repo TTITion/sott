@@ -150,7 +150,10 @@ export function getSessionCookieName(): string {
   return SESSION_COOKIE_NAME;
 }
 
-export function getClientIp(request: Request): string {
+export function getClientIp(
+  request: Request,
+  fallbackAddress = 'local',
+): string {
   if (process.env.RAINZEN_TRUSTED_CLIENT_IP === '1') {
     const managedIp = request.headers.get('x-rainzen-client-ip')?.trim();
     if (managedIp) return managedIp.slice(0, 100);
@@ -159,7 +162,7 @@ export function getClientIp(request: Request): string {
   return resolveClientIp({
     forwardedFor: request.headers.get('x-forwarded-for') ?? undefined,
     realIp: request.headers.get('x-real-ip') ?? undefined,
-    remoteAddress: 'local',
+    remoteAddress: fallbackAddress,
     trustProxy: isTrustedProxyEnabled(),
   });
 }
@@ -218,6 +221,21 @@ export interface LoginResult {
   user: PublicUser;
 }
 
+// 惰性缓存同 cost 的伪哈希，用户不存在时仍执行 bcrypt 比较以消除耗时差枚举（SEC-006）。
+let dummyHashPromise: Promise<{ cost: number; hash: string }> | null = null;
+
+async function getDummyHash(): Promise<string> {
+  const cost = getBcryptCost();
+  if (dummyHashPromise) {
+    const cached = await dummyHashPromise;
+    if (cached.cost === cost) return cached.hash;
+  }
+  dummyHashPromise = bcrypt
+    .hash('sott-timing-equalization-placeholder', cost)
+    .then(hash => ({ cost, hash }));
+  return (await dummyHashPromise).hash;
+}
+
 export async function authenticate(
   usernameInput: unknown,
   passwordInput: unknown,
@@ -230,6 +248,7 @@ export async function authenticate(
 
   const record = getUserForLogin(username);
   if (!record) {
+    await verifyPassword(password, await getDummyHash());
     throw new AppError('INVALID_CREDENTIALS', 401);
   }
 

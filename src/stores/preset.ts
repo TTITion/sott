@@ -1,10 +1,15 @@
-import { v4 as uuid } from 'uuid';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { type MixSnapshot, parseSnapshot } from '@/lib/mix';
 import { type Preset, migratePresetState } from '@/lib/preset-migration';
 
 export type { Preset };
+
+function makePresetId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 interface PresetStore {
   addPreset: (label: string, snapshot: MixSnapshot) => void;
@@ -17,7 +22,9 @@ export const usePresetStore = create<PresetStore>()(
   persist(
     (set, get) => ({
       addPreset(label: string, snapshot: MixSnapshot) {
-        set({ presets: [{ id: uuid(), label, snapshot }, ...get().presets] });
+        set({
+          presets: [{ id: makePresetId(), label, snapshot }, ...get().presets],
+        });
       },
 
       changeName(id: string, newName: string) {

@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import merge from 'deepmerge';
 
 import { applyArtStyle, persistArtStyle } from '@/lib/art-style';
 import { type ArtStyle, DEFAULT_ART_STYLE } from '@/lib/scene-images';
@@ -18,6 +17,11 @@ interface SettingsStore {
   toggleMute: () => void;
 }
 
+function clampUnit(value: unknown, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(1, Math.max(0, value));
+}
+
 export const useSettingsStore = create<SettingsStore>()(
   persist(
     (set, get) => ({
@@ -27,17 +31,18 @@ export const useSettingsStore = create<SettingsStore>()(
       lastVolume: 1,
 
       setAlarmVolume(volume: number) {
-        set({ alarmVolume: volume });
+        set({ alarmVolume: clampUnit(volume, get().alarmVolume) });
       },
 
       setArtStyle(style: ArtStyle) {
-        persistArtStyle(style);
-        applyArtStyle(style);
-        set({ artStyle: style });
+        const next: ArtStyle = style === 'clay' ? 'clay' : 'manga';
+        persistArtStyle(next);
+        applyArtStyle(next);
+        set({ artStyle: next });
       },
 
       setGlobalVolume(volume: number) {
-        const clamped = Math.min(1, Math.max(0, volume));
+        const clamped = clampUnit(volume, get().globalVolume);
         set(state => ({
           globalVolume: clamped,
           lastVolume:
@@ -61,8 +66,20 @@ export const useSettingsStore = create<SettingsStore>()(
       },
     }),
     {
-      merge: (persisted, current) =>
-        merge(current, persisted as Partial<SettingsStore>),
+      merge: (persisted, current) => {
+        if (!persisted || typeof persisted !== 'object') return current;
+        const saved = persisted as Record<string, unknown>;
+        return {
+          ...current,
+          alarmVolume: clampUnit(saved.alarmVolume, current.alarmVolume),
+          artStyle:
+            saved.artStyle === 'clay' || saved.artStyle === 'manga'
+              ? saved.artStyle
+              : current.artStyle,
+          globalVolume: clampUnit(saved.globalVolume, current.globalVolume),
+          lastVolume: clampUnit(saved.lastVolume, current.lastVolume),
+        };
+      },
       name: 'moodist-settings',
       partialize: state => ({
         alarmVolume: state.alarmVolume,

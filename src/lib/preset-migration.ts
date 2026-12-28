@@ -1,5 +1,3 @@
-import { v4 as uuid } from 'uuid';
-
 import {
   type MixSnapshot,
   legacyVolumesToSnapshot,
@@ -10,6 +8,12 @@ export interface Preset {
   id: string;
   label: string;
   snapshot: MixSnapshot;
+}
+
+function makePresetId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 export function migratePresetState(
@@ -32,7 +36,7 @@ export function migratePresetState(
 
     const rawLabel = typeof raw.label === 'string' ? raw.label.trim() : '';
     const label = Array.from(rawLabel).slice(0, 60).join('') || 'Untitled';
-    const id = typeof raw.id === 'string' && raw.id ? raw.id : uuid();
+    const id = typeof raw.id === 'string' && raw.id ? raw.id : makePresetId();
 
     let snapshot: MixSnapshot | null = null;
 

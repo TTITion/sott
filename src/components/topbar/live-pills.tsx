@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react';
+import { Howler } from 'howler';
+
+import { useT } from '@/contexts/locale';
 import { cn } from '@/helpers/styles';
 import { useIsPlaying } from '@/hooks/use-is-playing';
 import { useMixIdentity } from '@/hooks/use-mix-identity';
@@ -26,12 +30,22 @@ function estimateDb(
   return `${db > 0 ? '+' : ''}${db.toFixed(1)}`;
 }
 
+function readSampleRateKhz(): string | null {
+  const rate = Howler.ctx?.sampleRate;
+  if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+    return null;
+  }
+  const khz = rate / 1000;
+  return Number.isInteger(khz) ? String(khz) : khz.toFixed(1);
+}
+
 /**
  * Topbar live readouts, styled to sit alongside the account / theme / menu
  * controls: playback state with sample rate and output level, then the active
  * scheme name with its audible layer count. Numerals use the page accent.
  */
 export function LivePills() {
+  const { t } = useT();
   const isPlaying = useIsPlaying();
   const sounds = useSoundStore(state => state.sounds);
   const volume = useSettingsStore(state => state.globalVolume);
@@ -50,6 +64,12 @@ export function LivePills() {
   const live = isPlaying && volume > 0.001;
   const dbValue = estimateDb(isPlaying, layers, totalVolume, volume);
   const isNegInfinity = dbValue === '−∞';
+  // 在客户端挂载后再读取 Howler.ctx.sampleRate，避免 SSR 与首帧水合不一致（React #418）。
+  const [sampleRateKhz, setSampleRateKhz] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSampleRateKhz(readSampleRateKhz());
+  }, [isPlaying]);
 
   return (
     <div className={styles.live} data-state={live ? 'playing' : 'idle'}>
@@ -58,15 +78,17 @@ export function LivePills() {
           aria-hidden="true"
           className={cn(styles.dot, live && styles.dotLive)}
         />
-        <span>{live ? 'LIVE' : 'STANDBY'}</span>
-        <span className={styles.khz}>
-          <span aria-hidden="true" className={styles.sep}>
-            ·
+        <span>{live ? t('livePills.live') : t('livePills.standby')}</span>
+        {sampleRateKhz && (
+          <span className={styles.khz}>
+            <span aria-hidden="true" className={styles.sep}>
+              ·
+            </span>
+            <span>
+              <span className={styles.num}>{sampleRateKhz}</span> kHz
+            </span>
           </span>
-          <span>
-            <span className={styles.num}>48</span> kHz
-          </span>
-        </span>
+        )}
         <span aria-hidden="true" className={styles.sep}>
           ·
         </span>
@@ -90,7 +112,7 @@ export function LivePills() {
           </span>
           <span className={styles.layerCount}>
             <span className={styles.num}>{layers}</span>{' '}
-            {layers === 1 ? 'LAYER' : 'LAYERS'}
+            {layers === 1 ? t('livePills.layer') : t('livePills.layers')}
           </span>
         </span>
       </span>

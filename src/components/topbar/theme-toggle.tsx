@@ -40,7 +40,11 @@ export default function ThemeToggle() {
   }, []);
 
   const choose = useCallback((next: ResolvedTheme) => {
-    localStorage.setItem(THEME_STORAGE_KEY, next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // 存储被禁用时仅更新内存与 DOM 主题。
+    }
     applyTheme(next);
     setTheme(next);
   }, []);

@@ -1,14 +1,14 @@
 export const en = {
   meta: {
-    title: 'RainZen 听雨 · 静谧自成',
+    title: 'Sott · Tuned To Quiet',
     description:
-      'RainZen (听雨) is a free, open-source rain sound sanctuary with {count} curated nature and ambient sounds. Listen to bamboo rain, courtyard water and eaves droplets to sleep deeply, meditate, or focus.',
+      'Sott (Tuned To Quiet) is a free, open-source soundscape sanctuary with {count} curated nature and ambient sounds. Listen to bamboo rain, courtyard water and eaves droplets to sleep deeply, meditate, or focus.',
   },
   brand: {
-    name: 'RainZen',
-    nameZh: '听雨',
-    subtitle: 'Stillness Within',
-    tagline: 'Natural Rain Sounds for Deep Sleep',
+    name: 'Sott',
+    nameZh: 'Sott',
+    subtitle: 'Tuned To Quiet',
+    tagline: 'Tuned To Quiet · Natural Soundscapes for Deep Sleep',
   },
   nav: {
     aria: 'Page sections',
@@ -283,10 +283,10 @@ export const en = {
     unselectToast: 'Removed “{name}”',
   },
   aboutModal: {
-    title: 'About RainZen',
-    tagline: 'Clouds drift, rain falls, stillness settles in.',
+    title: 'About Sott',
+    tagline: 'Tuned To Quiet · Stillness settles in.',
     intro:
-      'RainZen (听雨) is a self-hosted soundscape mixer for sleep, focus and quiet moments. Pick a few layers, dim the lights and let the rain settle you inward.',
+      'Sott is a self-hosted soundscape mixer for sleep, focus and quiet moments. Pick a few layers, dim the lights and let natural sound settle you inward.',
     versionLabel: 'Version',
     soundsLabel: 'Built-in sounds',
     statusLabel: 'License',
@@ -296,15 +296,15 @@ export const en = {
       '{name} is an independent fork built on Moodist. Accounts are optional and only used to sync across devices.',
   },
   about: {
-    eyebrow: 'The RainZen way',
+    eyebrow: 'The Sott way',
     heading: 'Where rain falls, the mind grows still.',
     intro:
-      'RainZen gathers the sounds of a rainy night — bamboo leaves, stone water basins, eaves and a soft breeze — into one quiet place. Choose a few layers, lower the lights, and let the rain carry you inward.',
+      'Sott gathers the sounds of a rainy night — bamboo leaves, stone water basins, eaves and a soft breeze — into one quiet place. Choose a few layers, lower the lights, and let the rain carry you inward.',
     cta: 'Begin your rain mix',
     items: {
       free: {
         title: 'Free by nature',
-        body: 'No subscriptions, no interruptions. Open RainZen and shape a quiet room that feels like yours. Accounts are optional — only for keeping mixes across devices.',
+        body: 'No subscriptions, no interruptions. Open Sott and shape a quiet room that feels like yours. Accounts are optional — only for keeping mixes across devices.',
       },
       curated: {
         title: 'Curated for stillness',
@@ -330,19 +330,20 @@ export const en = {
     favorites: 'Favorites',
   },
   footer: {
-    brandLine: '听雨 · RainZen — Natural Rain Sounds for Deep Sleep',
+    brandLine: 'Sott — Tuned To Quiet · Natural Soundscapes for Deep Sleep',
     credit: 'An independent fork of Moodist by Maze.',
   },
   source: {
     eyebrow: 'Open source',
     heading: 'Open source, open calm.',
-    body: 'RainZen is free and open-source, built on the ideas of Moodist. Explore the code, suggest an idea, or help make quiet moments more accessible to everyone.',
+    body: 'Sott is free and open-source, built on the ideas of Moodist. Explore the code, suggest an idea, or help make quiet moments more accessible to everyone.',
     cta: 'View source on GitHub',
   },
   common: {
     play: 'Play',
     pause: 'Pause',
     cancel: 'Cancel',
+    delete: 'Delete',
     save: 'Save',
     close: 'Close',
     start: 'Start',
@@ -432,8 +433,14 @@ export const en = {
     nightBreezeSounds: 'Heavy rain · Wind · Crickets',
   },
   media: {
-    artist: 'RainZen',
-    title: 'RainZen 听雨 · 静谧自成',
+    artist: 'Sott',
+    title: 'Sott · Tuned To Quiet',
+  },
+  livePills: {
+    live: 'LIVE',
+    standby: 'STANDBY',
+    layer: 'LAYER',
+    layers: 'LAYERS',
   },
   reload: {
     title: 'New Content',
@@ -444,7 +451,7 @@ export const en = {
     title: 'Your Note',
     copy: 'Copy Note',
     download: 'Download Note',
-    filename: 'RainZen Note.txt',
+    filename: 'Sott Note.txt',
     restore: 'Restore Note',
     clear: 'Clear Note',
     placeholder: 'What is on your mind?',
@@ -611,7 +618,7 @@ export const en = {
     logout: 'Sign out',
     username: 'Username',
     password: 'Password',
-    loginTitle: 'Sign in to RainZen',
+    loginTitle: 'Sign in to Sott',
     registerTitle: 'Create your account',
     loginDescription: 'Save your mixes and pick them up on any device.',
     registerDescription: 'Optional — everything else works without an account.',

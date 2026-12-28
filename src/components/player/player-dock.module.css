@@ -260,9 +260,18 @@
   }
 
   .play {
+    position: relative;
     width: 32px;
     height: 32px;
     font-size: 16px;
+
+    @media (pointer: coarse) {
+      &::after {
+        position: absolute;
+        inset: -6px;
+        content: '';
+      }
+    }
   }
 
   .title {
@@ -283,8 +292,17 @@
   }
 
   .mute {
+    position: relative;
     width: 24px;
     height: 24px;
+
+    @media (pointer: coarse) {
+      &::after {
+        position: absolute;
+        inset: -10px;
+        content: '';
+      }
+    }
   }
 
   .volume {

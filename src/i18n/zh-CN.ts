@@ -1,14 +1,14 @@
 export const zhCN = {
   meta: {
-    title: 'RainZen 听雨 · 静谧自成',
+    title: 'Sott · Tuned To Quiet',
     description:
-      'RainZen（听雨）是免费开源的自然雨声助眠与冥想应用，收录 {count} 个精心挑选的自然与环境声音。听竹林细雨、庭院水钵与屋檐落水，安然入眠、静心冥想或专注当下。',
+      'Sott（Tuned To Quiet）是免费开源的自然声景助眠与冥想应用，收录 {count} 个精心挑选的自然与环境声音。听竹林细雨、庭院水钵与屋檐落水，安然入眠、静心冥想或专注当下。',
   },
   brand: {
-    name: 'RainZen',
-    nameZh: '听雨',
-    subtitle: '静谧自成',
-    tagline: '自然雨声助眠 · 纯粹雨声睡眠系列',
+    name: 'Sott',
+    nameZh: 'Sott',
+    subtitle: 'Tuned To Quiet',
+    tagline: 'Tuned To Quiet · 自然声景助眠与专注',
   },
   nav: {
     aria: '页面导航',
@@ -258,10 +258,10 @@ export const zhCN = {
     unselectToast: '已移出「{name}」',
   },
   aboutModal: {
-    title: '关于 RainZen',
-    tagline: '云舒雨落，静谧自成',
+    title: '关于 Sott',
+    tagline: 'Tuned To Quiet · 静谧自成',
     intro:
-      'RainZen（听雨）是自托管的自然声景混音、助眠与专注 Web 应用。选几层声音，调暗灯光，让雨声带你慢慢向内。',
+      'Sott 是自托管的自然声景混音、助眠与专注 Web 应用。选几层声音，调暗灯光，让自然声景带你慢慢向内。',
     versionLabel: '当前版本',
     soundsLabel: '内置声音',
     statusLabel: '开源状态',
@@ -270,15 +270,15 @@ export const zhCN = {
     credit: '{name} 基于 Moodist 独立分支构建，账号可选，仅用于跨设备同步。',
   },
   about: {
-    eyebrow: '关于听雨',
+    eyebrow: '关于 Sott',
     heading: '雨落竹林，心自安宁。',
     intro:
-      '听雨把雨夜里的声音——竹叶细雨、庭院水钵、屋檐滴水与绕林微风——收进同一处安静空间。选几层声音，调暗灯光，让雨声带你慢慢向内。',
+      'Sott 把雨夜里的声音——竹叶细雨、庭院水钵、屋檐滴水与绕林微风——收进同一处安静空间。选几层声音，调暗灯光，让雨声带你慢慢向内。',
     cta: '开始组合雨声',
     items: {
       free: {
         title: '自然免费',
-        body: '没有订阅，也没有干扰。打开听雨，就能营造一方属于自己的安静角落。账号完全可选，只用于跨设备保存声音组合。',
+        body: '没有订阅，也没有干扰。打开 Sott，就能营造一方属于自己的安静角落。账号完全可选，只用于跨设备保存声音组合。',
       },
       curated: {
         title: '为静心而精选',
@@ -304,19 +304,20 @@ export const zhCN = {
     favorites: '收藏',
   },
   footer: {
-    brandLine: '听雨 · RainZen — 自然雨声，禅意静夜',
+    brandLine: 'Sott — Tuned To Quiet · 自然声景，禅意静夜',
     credit: '基于 Maze 的 Moodist 构建的独立分支。',
   },
   source: {
     eyebrow: '开源',
     heading: '开放源代码，安静共享。',
-    body: 'RainZen（听雨）免费且开源，灵感来自 Moodist。你可以查看代码、提出想法，或帮助我们把这份安静带给更多人。',
+    body: 'Sott 免费且开源，灵感来自 Moodist。你可以查看代码、提出想法，或帮助我们把这份安静带给更多人。',
     cta: '在 GitHub 查看源码',
   },
   common: {
     play: '播放',
     pause: '暂停',
     cancel: '取消',
+    delete: '删除',
     save: '保存',
     close: '关闭',
     start: '开始',
@@ -406,8 +407,14 @@ export const zhCN = {
     nightBreezeSounds: '大雨 · 风声 · 蟋蟀',
   },
   media: {
-    artist: 'RainZen',
-    title: 'RainZen 听雨 · 静谧自成',
+    artist: 'Sott',
+    title: 'Sott · Tuned To Quiet',
+  },
+  livePills: {
+    live: '播放中',
+    standby: '待机',
+    layer: '层',
+    layers: '层',
   },
   reload: {
     title: '有新内容',
@@ -418,7 +425,7 @@ export const zhCN = {
     title: '我的便签',
     copy: '复制便签',
     download: '下载便签',
-    filename: 'RainZen 便签.txt',
+    filename: 'Sott 便签.txt',
     restore: '恢复便签',
     clear: '清空便签',
     placeholder: '此刻在想些什么？',
@@ -583,7 +590,7 @@ export const zhCN = {
     logout: '退出登录',
     username: '用户名',
     password: '密码',
-    loginTitle: '登录 RainZen',
+    loginTitle: '登录 Sott',
     registerTitle: '创建账号',
     loginDescription: '把声音组合保存到云端，在任何设备上继续使用。',
     registerDescription: '账号完全可选，其他功能无需登录即可使用。',

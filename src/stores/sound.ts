@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import merge from 'deepmerge';
 
 import { sounds as soundCategories } from '@/data/sounds';
 import { pickMany, random } from '@/helpers/random';
@@ -364,12 +363,47 @@ export const useSoundStore = create<SoundStore>()(
       },
     }),
     {
-      merge: (persisted, current) =>
-        merge(
-          current,
-          // @ts-expect-error
-          persisted,
-        ),
+      merge: (persisted, current) => {
+        if (!persisted || typeof persisted !== 'object') return current;
+        const savedSounds = (persisted as Record<string, unknown>).sounds;
+        if (!savedSounds || typeof savedSounds !== 'object') return current;
+
+        const savedMap = savedSounds as Record<string, unknown>;
+        const sounds: Record<string, SoundValue> = {};
+
+        for (const [id, fallback] of Object.entries(current.sounds)) {
+          const entry = savedMap[id];
+          if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+            sounds[id] = fallback;
+            continue;
+          }
+
+          const raw = entry as Record<string, unknown>;
+          const volume =
+            typeof raw.volume === 'number' && Number.isFinite(raw.volume)
+              ? Math.min(1, Math.max(0, raw.volume))
+              : fallback.volume;
+
+          sounds[id] = {
+            ...fallback,
+            isFavorite:
+              typeof raw.isFavorite === 'boolean'
+                ? raw.isFavorite
+                : fallback.isFavorite,
+            isOscillating:
+              typeof raw.isOscillating === 'boolean'
+                ? raw.isOscillating
+                : fallback.isOscillating,
+            isSelected:
+              typeof raw.isSelected === 'boolean'
+                ? raw.isSelected
+                : fallback.isSelected,
+            volume,
+          };
+        }
+
+        return { ...current, sounds };
+      },
       name: 'moodist-sounds',
       partialize: state => ({
         sounds: state.sounds,

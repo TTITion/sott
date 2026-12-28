@@ -144,6 +144,14 @@ export default defineConfig({
       subsets: ['latin'],
       weights: [400, 500],
     },
+    {
+      cssVariable: '--font-oxanium',
+      name: 'Oxanium',
+      provider: fontProviders.google(),
+      styles: ['normal'],
+      subsets: ['latin'],
+      weights: [500, 600],
+    },
   ],
   integrations: [
     react(),
@@ -151,7 +159,8 @@ export default defineConfig({
     AstroPWAIntegration({
       manifest: {
         background_color: '#080b10',
-        description: 'Natural rain sounds for sleep, meditation and calm.',
+        description:
+          'Sott — Tuned To Quiet. Natural soundscapes for sleep, meditation and calm.',
         lang: 'zh-CN',
         // Keep `standalone` only; never add `display_override: ['fullscreen',
         // ...]`. Chromium then launches the installed PWA in immersive
@@ -161,9 +170,7 @@ export default defineConfig({
         // standalone the status bar stays visible and follows the per-page
         // `theme-color` meta (see THEME_COLORS in src/lib/theme.ts).
         display: 'standalone',
-        // PWA icons intentionally use the light-theme mark (navy inner
-        // strokes) so the browser/launcher renders them on its light tile
-        // with full contrast; the web app itself still defaults to dark.
+        // PWA 默认使用暗色系列图标（白色内芯），与暗色默认主题及启动底色一致。
         icons: [
           ...[128, 192, 256, 512].map(size => ({
             sizes: `${size}x${size}`,
@@ -171,10 +178,10 @@ export default defineConfig({
             type: 'image/png',
           })),
         ],
-        name: 'RainZen 听雨 · 静谧自成',
+        name: 'Sott · Tuned To Quiet',
         orientation: 'any',
         scope: '/',
-        short_name: 'RainZen',
+        short_name: 'Sott',
         start_url: '/',
         // Topbar top color (see THEME_COLORS in src/lib/theme.ts); the
         // per-page theme-color meta overrides it at runtime for light theme.
@@ -183,7 +190,7 @@ export default defineConfig({
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       registerType: 'prompt',
       generateSW: {
-        // Precache the app shell only. The 117 MB audio library is fetched on
+        // Precache the app shell only. The ~104 MB audio library is fetched on
         // demand and cached at runtime as individual sounds get played.
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,ico,webmanifest,json}'],
         globIgnores: [
@@ -205,6 +212,18 @@ export default defineConfig({
               },
               cacheableResponse: { statuses: [0, 200] },
               rangeRequests: true,
+            },
+          },
+          {
+            urlPattern: /\/images\/hero\/.*\.webp$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sott-hero-art-v1',
+              expiration: {
+                maxEntries: 40,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: { statuses: [0, 200] },
             },
           },
         ],

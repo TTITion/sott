@@ -98,7 +98,7 @@ describe('mixes', () => {
     expect(getMix(bob.id, 'mix-1')).toBeNull();
     expect(() =>
       updateMix({ id: 'mix-1', name: 'Stolen', userId: bob.id }),
-    ).toThrowError(AppError);
+    ).toThrow(AppError);
     expect(deleteMix(bob.id, 'mix-1')).toBe(false);
 
     const updated = updateMix({

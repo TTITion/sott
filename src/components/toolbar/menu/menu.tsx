@@ -1,4 +1,11 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { IoMenu, IoClose } from 'react-icons/io5';
 import { DropdownMenu } from 'radix-ui';
 import { useHotkeys } from 'react-hotkeys-hook';
@@ -16,11 +23,6 @@ import {
   ShortcutsItem,
 } from './items';
 import { Divider } from './divider';
-import { ShareLinkModal } from '@/components/modals/share-link';
-import { PresetsModal } from '@/components/modals/presets';
-import { ShortcutsModal } from '@/components/modals/shortcuts';
-import { SettingsModal } from '@/components/modals/settings';
-import { AboutModal } from '@/components/modals/about';
 
 import { fade } from '@/lib/motion';
 import { useSoundStore } from '@/stores/sound';
@@ -35,11 +37,37 @@ import { OPEN_PRESETS, OPEN_TOOL } from '@/constants/events';
 import { switchTab } from '@/lib/tabs';
 import { useT } from '@/contexts/locale';
 
+const ShareLinkModal = lazy(() =>
+  import('@/components/modals/share-link').then(m => ({
+    default: m.ShareLinkModal,
+  })),
+);
+const PresetsModal = lazy(() =>
+  import('@/components/modals/presets').then(m => ({
+    default: m.PresetsModal,
+  })),
+);
+const ShortcutsModal = lazy(() =>
+  import('@/components/modals/shortcuts').then(m => ({
+    default: m.ShortcutsModal,
+  })),
+);
+const SettingsModal = lazy(() =>
+  import('@/components/modals/settings').then(m => ({
+    default: m.SettingsModal,
+  })),
+);
+const AboutModal = lazy(() =>
+  import('@/components/modals/about').then(m => ({ default: m.AboutModal })),
+);
+
 export function Menu() {
   const { t } = useT();
   const [isOpen, setIsOpen] = useState(false);
 
-  const noSelected = useSoundStore(state => state.noSelected());
+  const noSelected = useSoundStore(state =>
+    Object.values(state.sounds).every(sound => !sound.isSelected),
+  );
 
   const initial = useMemo(
     () => ({
@@ -124,8 +152,13 @@ export function Menu() {
             <button
               aria-label={t('menu.menuAria')}
               className={styles.menuButton}
+              type="button"
             >
-              {isOpen ? <IoClose /> : <IoMenu />}
+              {isOpen ? (
+                <IoClose aria-hidden="true" />
+              ) : (
+                <IoMenu aria-hidden="true" />
+              )}
             </button>
           </DropdownMenu.Trigger>
 
@@ -136,7 +169,7 @@ export function Menu() {
                   align="end"
                   asChild
                   collisionPadding={10}
-                  side="top"
+                  side="bottom"
                   sideOffset={12}
                 >
                   <motion.div
@@ -168,17 +201,35 @@ export function Menu() {
         </DropdownMenu.Root>
       </div>
 
-      <ShareLinkModal
-        show={modals.shareLink}
-        onClose={() => close('shareLink')}
-      />
-      <ShortcutsModal
-        show={modals.shortcuts}
-        onClose={() => close('shortcuts')}
-      />
-      <SettingsModal show={modals.settings} onClose={() => close('settings')} />
-      <PresetsModal show={modals.presets} onClose={() => close('presets')} />
-      <AboutModal show={modals.about} onClose={() => close('about')} />
+      <Suspense fallback={null}>
+        {modals.shareLink && (
+          <ShareLinkModal
+            show={modals.shareLink}
+            onClose={() => close('shareLink')}
+          />
+        )}
+        {modals.shortcuts && (
+          <ShortcutsModal
+            show={modals.shortcuts}
+            onClose={() => close('shortcuts')}
+          />
+        )}
+        {modals.settings && (
+          <SettingsModal
+            show={modals.settings}
+            onClose={() => close('settings')}
+          />
+        )}
+        {modals.presets && (
+          <PresetsModal
+            show={modals.presets}
+            onClose={() => close('presets')}
+          />
+        )}
+        {modals.about && (
+          <AboutModal show={modals.about} onClose={() => close('about')} />
+        )}
+      </Suspense>
     </>
   );
 }

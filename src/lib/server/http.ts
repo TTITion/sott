@@ -128,7 +128,13 @@ export function assertSameOrigin(request: Request): void {
     throw new AppError('FORBIDDEN_ORIGIN', 403);
   }
 
-  if (!origin) return;
+  if (!origin) {
+    // 若浏览器明确发送了非同源的 Sec-Fetch-Site，则在缺失 Origin 时也拒绝。
+    if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+      throw new AppError('FORBIDDEN_ORIGIN', 403);
+    }
+    return;
+  }
 
   let normalized: string;
   try {

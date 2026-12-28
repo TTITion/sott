@@ -7,11 +7,14 @@
   --rz-gold: #f5b041;
   --rz-moon: #f1f5f9;
   --rz-accent: #38bdf8;
+  --brand-cyan: var(--rz-accent);
+  --brand-core: var(--rz-moon);
+  --brand-amber: var(--rz-gold);
 
   /* Foreground */
   --color-foreground: #f1f5f9;
   --color-foreground-subtle: #94a3b8;
-  --color-foreground-subtler: #64748b;
+  --color-foreground-subtler: #7c8ea5;
 
   /* Backgrounds and surfaces */
   --color-background: var(--rz-night);
@@ -257,11 +260,14 @@
   --rz-gold: #d97706;
   --rz-moon: #0f172a;
   --rz-accent: #0284c7;
+  --brand-cyan: var(--rz-accent);
+  --brand-core: var(--rz-moon);
+  --brand-amber: var(--rz-gold);
 
   /* Foreground */
   --color-foreground: #0f172a;
   --color-foreground-subtle: #475569;
-  --color-foreground-subtler: #64748b;
+  --color-foreground-subtler: #526071;
 
   /* Backgrounds and surfaces */
   --color-background: #f3f5f8;
@@ -322,7 +328,7 @@
   --color-focus: #0284c7;
 
   /* Semantics: sky accent, warm amber, teal success */
-  --color-accent: #0284c7;
+  --color-accent: #0369a1;
   --color-accent-soft: rgb(2 132 199 / 9%);
   --color-accent-border: rgb(2 132 199 / 24%);
   --color-amber: #d97706;
@@ -334,11 +340,11 @@
   --selected-ring:
     inset 0 1px 0 var(--glass-top-line), 0 0 0 1px var(--color-accent-border);
   --selected-glow: 0 10px 26px var(--color-accent-soft);
-  --color-teal: #0284c7;
+  --color-teal: #0369a1;
   --color-gold: #d97706;
   --color-positive: #0d9488;
   --color-positive-soft: rgb(13 148 136 / 18%);
-  --color-danger: #dc2626;
+  --color-danger: #b91c1c;
 
   /* Overlays and media */
   --color-backdrop: rgb(15 23 42 / 38%);
@@ -365,10 +371,10 @@
     inset 0 1px 0 rgb(255 255 255 / 96%),
     inset 0 0 0 1px rgb(255 255 255 / 44%), 0 18px 40px rgb(15 23 42 / 13%);
 
-  /* Primary actions: solid zen amber */
+  /* Primary actions: solid zen amber with dark text for WCAG AA contrast */
   --color-inverted-background: var(--color-amber);
   --color-inverted-background-hover: #ea8a10;
-  --color-inverted-foreground: #ffffff;
+  --color-inverted-foreground: #111318;
 
   /* Secondary controls: frosted white glass */
   --glass-foreground: #0f172a;

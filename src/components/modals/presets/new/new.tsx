@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type SubmitEvent } from 'react';
 
 import { useT } from '@/contexts/locale';
 import { useSnackbar } from '@/contexts/snackbar';
@@ -14,12 +14,15 @@ export function New({ onSaved }: { onSaved?: () => void }) {
   const [name, setName] = useState('');
   const isSubmitting = useRef(false);
 
-  const noSelected = useSoundStore(state => state.noSelected());
   const sounds = useSoundStore(state => state.sounds);
+  const noSelected = useMemo(
+    () => Object.values(sounds).every(sound => !sound.isSelected),
+    [sounds],
+  );
   const addPreset = usePresetStore(state => state.addPreset);
   const showSnackbar = useSnackbar();
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const label = name.trim();

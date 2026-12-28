@@ -14,7 +14,11 @@ import { categoryLabel, soundLabel } from '@/i18n';
 
 import styles from './sound-search.module.css';
 
-export function SoundSearch() {
+interface SoundSearchProps {
+  initialOpen?: boolean;
+}
+
+export function SoundSearch({ initialOpen = false }: SoundSearchProps) {
   const { t, locale } = useT();
   const categories = useMemo(
     () =>
@@ -28,7 +32,7 @@ export function SoundSearch() {
       })),
     [locale],
   );
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [query, setQuery] = useState('');
   const selectedSounds = useSoundStore(state => state.sounds);
   const select = useSoundStore(state => state.select);

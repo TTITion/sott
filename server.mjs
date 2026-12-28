@@ -146,8 +146,25 @@ function listener(req, res) {
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=()',
   );
+  // 启用强制 CSP：允许内联主题/语言脚本与样式，白名单放行 YouTube nocookie 与 Radio Browser。
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self' https: blob:; connect-src 'self' https://all.api.radio-browser.info; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  );
   if (isHttpsRequest(req)) {
     res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  }
+  if (pathname.startsWith('/_astro/')) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (
+    pathname.startsWith('/sounds/') ||
+    pathname.startsWith('/images/') ||
+    pathname.startsWith('/assets/pwa/')
+  ) {
+    res.setHeader(
+      'Cache-Control',
+      'public, max-age=2592000, stale-while-revalidate=86400',
+    );
   }
 
   try {
@@ -195,9 +212,15 @@ server.listen(port, host, () => {
     timeZone: logger.timeZone,
     logLevel: logger.minLevel,
     trustProxy,
+    secureCookies,
     logFormat: logger.format,
     ...(logger.logFile ? { logFile: logger.logFile.file } : {}),
   });
+  if (!secureCookies) {
+    logger.warn('server.cookie_insecure', {
+      hint: 'HTTPS 反向代理部署请设置 SITE_URL=https://... 或 COOKIE_SECURE=true',
+    });
+  }
 });
 
 process.on('exit', () => {

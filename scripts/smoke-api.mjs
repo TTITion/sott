@@ -87,7 +87,7 @@ const pageEn = await request('/en');
 check(
   pageEn.response.status === 200 &&
     pageEn.text.includes('<html lang="en"') &&
-    pageEn.text.includes('RainZen'),
+    pageEn.text.includes('Sott'),
   'English page is prerendered at /en with lang="en"',
 );
 
@@ -95,7 +95,7 @@ const pageZh = await request('/');
 check(
   pageZh.response.status === 200 &&
     pageZh.text.includes('<html lang="zh-CN"') &&
-    pageZh.text.includes('RainZen 听雨'),
+    pageZh.text.includes('Sott · Tuned To Quiet'),
   'Chinese default page is prerendered at / with lang="zh-CN"',
 );
 

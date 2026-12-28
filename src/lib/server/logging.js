@@ -448,10 +448,19 @@ export function createFileSink(config = {}, hooks = {}) {
   let size = 0;
   let archives = [];
   let broken = false;
+  let pending = [];
+  let flushing = false;
+  let scheduled = null;
+  let closed = false;
 
   function fail(error) {
     if (broken) return;
     broken = true;
+    pending = [];
+    if (scheduled !== null) {
+      clearImmediate(scheduled);
+      scheduled = null;
+    }
     try {
       if (fd !== null) fs.closeSync(fd);
     } catch {}
@@ -497,7 +506,7 @@ export function createFileSink(config = {}, hooks = {}) {
     size = fs.fstatSync(fd).size;
   }
 
-  function close() {
+  function closeFd() {
     try {
       if (fd !== null) fs.closeSync(fd);
     } catch {}
@@ -505,7 +514,7 @@ export function createFileSink(config = {}, hooks = {}) {
   }
 
   function rotate() {
-    close();
+    closeFd();
     try {
       const stamp = archiveTimestamp();
       let target = path.join(dir, `rainzen-${stamp}.log`);
@@ -521,16 +530,91 @@ export function createFileSink(config = {}, hooks = {}) {
     }
   }
 
+  // 把同一事件循环周期内积压的日志行合并成连续批次，仅在单批超出阈值时切分轮转。
+  function takeNextBatch() {
+    if (pending.length === 0) return null;
+    if (size > 0 && size + pending[0].bytes > maxSizeBytes) {
+      rotate();
+      if (broken || fd === null) return null;
+    }
+
+    let total = 0;
+    let count = 0;
+    while (count < pending.length) {
+      const next = pending[count].bytes;
+      if (count > 0 && size + total + next > maxSizeBytes) break;
+      total += next;
+      count += 1;
+    }
+
+    const items = pending.splice(0, count);
+    return {
+      buffer: Buffer.from(items.map(item => item.text).join(''), 'utf8'),
+      bytes: total,
+    };
+  }
+
+  function flushSync() {
+    if (scheduled !== null) {
+      clearImmediate(scheduled);
+      scheduled = null;
+    }
+    while (!broken && fd !== null && pending.length > 0) {
+      const batch = takeNextBatch();
+      if (!batch) break;
+      try {
+        fs.writeSync(fd, batch.buffer);
+        size += batch.bytes;
+      } catch (error) {
+        fail(error);
+        break;
+      }
+    }
+  }
+
+  function flushAsync() {
+    scheduled = null;
+    if (flushing || broken || closed || fd === null || pending.length === 0) {
+      return;
+    }
+    const batch = takeNextBatch();
+    if (!batch) return;
+
+    flushing = true;
+    const currentFd = fd;
+    size += batch.bytes;
+    fs.write(currentFd, batch.buffer, 0, batch.buffer.length, null, error => {
+      flushing = false;
+      if (error) {
+        fail(error);
+        return;
+      }
+      if (closed) {
+        flushSync();
+        closeFd();
+        return;
+      }
+      if (pending.length > 0 && scheduled === null) {
+        scheduled = setImmediate(flushAsync);
+        scheduled.unref?.();
+      }
+    });
+  }
+
+  function close() {
+    closed = true;
+    if (flushing) return;
+    flushSync();
+    closeFd();
+  }
+
   function write(line) {
-    if (broken || fd === null) return;
-    try {
-      const bytes = Buffer.byteLength(line) + 1;
-      if (size > 0 && size + bytes > maxSizeBytes) rotate();
-      if (broken || fd === null) return;
-      fs.writeSync(fd, `${line}\n`);
-      size += bytes;
-    } catch (error) {
-      fail(error);
+    if (broken || closed || fd === null) return;
+    const text = `${line}\n`;
+    pending.push({ bytes: Buffer.byteLength(text), text });
+    if (!flushing && scheduled === null) {
+      scheduled = setImmediate(flushAsync);
+      scheduled.unref?.();
     }
   }
 

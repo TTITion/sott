@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type SubmitEvent } from 'react';
 import {
   FaCheck,
   FaPen,
@@ -8,6 +8,14 @@ import {
   FaTimes,
 } from 'react-icons/fa';
 
+import {
+  Modal,
+  ModalActions,
+  ModalButton,
+  ModalDescription,
+  ModalHeader,
+  ModalTitle,
+} from '@/components/modal';
 import { useT } from '@/contexts/locale';
 import { useSnackbar } from '@/contexts/snackbar';
 import { OPEN_ACCOUNT_EVENT } from '@/constants/events';
@@ -57,8 +65,11 @@ export function CloudMixes({ close }: { close?: () => void }) {
   const remove = useCloudMixesStore(state => state.remove);
 
   const presets = usePresetStore(state => state.presets);
-  const noSelected = useSoundStore(state => state.noSelected());
   const sounds = useSoundStore(state => state.sounds);
+  const noSelected = useMemo(
+    () => Object.values(sounds).every(sound => !sound.isSelected),
+    [sounds],
+  );
   const applyMix = useSoundStore(state => state.applyMix);
   const play = useSoundStore(state => state.play);
   const locked = useSoundStore(state => state.locked);
@@ -69,6 +80,9 @@ export function CloudMixes({ close }: { close?: () => void }) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [importedIds, setImportedIds] = useState<Array<string>>([]);
+  const [confirmDeleteMix, setConfirmDeleteMix] = useState<CloudMix | null>(
+    null,
+  );
 
   useEffect(() => {
     setImportedIds(readImportedPresets());
@@ -89,7 +103,7 @@ export function CloudMixes({ close }: { close?: () => void }) {
     window.dispatchEvent(new CustomEvent(OPEN_ACCOUNT_EVENT));
   };
 
-  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSave = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy || !user) return;
 
@@ -190,8 +204,14 @@ export function CloudMixes({ close }: { close?: () => void }) {
     }
   };
 
-  const handleDelete = async (mix: CloudMix) => {
-    if (!window.confirm(t('cloud.deleteConfirm', { name: mix.name }))) return;
+  const handleDelete = (mix: CloudMix) => {
+    setConfirmDeleteMix(mix);
+  };
+
+  const confirmDelete = async () => {
+    if (!confirmDeleteMix) return;
+    const mix = confirmDeleteMix;
+    setConfirmDeleteMix(null);
 
     try {
       await remove(mix.id);
@@ -387,6 +407,34 @@ export function CloudMixes({ close }: { close?: () => void }) {
           )}
         </>
       )}
+
+      <Modal
+        show={Boolean(confirmDeleteMix)}
+        onClose={() => setConfirmDeleteMix(null)}
+      >
+        <ModalHeader>
+          <div>
+            <ModalTitle>
+              {t('cloud.delete', { name: confirmDeleteMix?.name ?? '' })}
+            </ModalTitle>
+            <ModalDescription>
+              {t('cloud.deleteConfirm', { name: confirmDeleteMix?.name ?? '' })}
+            </ModalDescription>
+          </div>
+        </ModalHeader>
+        <ModalActions>
+          <ModalButton type="button" onClick={() => setConfirmDeleteMix(null)}>
+            {t('common.cancel')}
+          </ModalButton>
+          <ModalButton
+            type="button"
+            variant="primary"
+            onClick={() => void confirmDelete()}
+          >
+            {t('common.delete')}
+          </ModalButton>
+        </ModalActions>
+      </Modal>
     </section>
   );
 }

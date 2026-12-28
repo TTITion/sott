@@ -36,6 +36,48 @@ interface StationRecord {
 const genres = ['ambient', 'chillout', 'lofi', 'jazz', 'classical'];
 const endpoint = 'https://all.api.radio-browser.info/json/stations/search';
 const excludedTags = /\b(news|talk|podcast|sports|religion)\b/i;
+const RADIO_CACHE_KEY = 'sott-radio-stations-v1';
+const RADIO_CACHE_TTL_MS = 15 * 60 * 1000;
+
+let cachedStations: { at: number; stations: Array<Station> } | null = null;
+
+function readCachedStations(): Array<Station> | null {
+  const now = Date.now();
+  if (cachedStations && now - cachedStations.at < RADIO_CACHE_TTL_MS) {
+    return cachedStations.stations;
+  }
+  try {
+    const raw = sessionStorage.getItem(RADIO_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { at?: unknown; stations?: unknown };
+    if (
+      typeof parsed.at !== 'number' ||
+      now - parsed.at >= RADIO_CACHE_TTL_MS ||
+      !Array.isArray(parsed.stations) ||
+      parsed.stations.length === 0
+    ) {
+      return null;
+    }
+    cachedStations = {
+      at: parsed.at,
+      stations: parsed.stations as Array<Station>,
+    };
+    return cachedStations.stations;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedStations(stations: Array<Station>): void {
+  if (stations.length === 0) return;
+  const entry = { at: Date.now(), stations };
+  cachedStations = entry;
+  try {
+    sessionStorage.setItem(RADIO_CACHE_KEY, JSON.stringify(entry));
+  } catch {
+    // 忽略存储限制或隐私模式异常。
+  }
+}
 
 function isHttpsUrl(value: unknown): value is string {
   if (typeof value !== 'string') return false;
@@ -148,6 +190,15 @@ export function RadioTool() {
   useEffect(() => {
     if (!visible || stations.length > 0) return;
 
+    if (retryKey === 0) {
+      const cached = readCachedStations();
+      if (cached) {
+        setStations(cached);
+        setSelectedId(cached[0]?.id ?? '');
+        return;
+      }
+    }
+
     const controller = new AbortController();
     setLoading(true);
     setLoadError(false);
@@ -155,6 +206,7 @@ export function RadioTool() {
     loadStations(controller.signal)
       .then(result => {
         if (controller.signal.aborted) return;
+        writeCachedStations(result);
         setStations(result);
         setSelectedId(result[0]?.id ?? '');
         setLoadError(result.length === 0);

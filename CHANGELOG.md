@@ -1,6 +1,30 @@
 # 更新日志
 
-本文件只记录 RainZen（听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
+本文件只记录 Sott（原 RainZen 听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
+
+## 0.3.9 (2026-12-28)
+
+### ✨ 品牌升级与界面优化
+
+* **全站品牌升级为 Sott（B1 组合方案）**：顶栏改为内联双主题 SVG 组合标识（图标 `48px`、`8px` 间距、`Sott` 与 `Tuned To Quiet`，`o` 高亮琥珀色），通过 Astro 内置 `fonts` 自托管打包 `Oxanium`（`500/600`）字体。页面 `<title>`、`meta`、`manifest.webmanifest`、`apple-mobile-web-app-title`、关于/登录弹窗、便签文件名、媒体会话与 `livePills` 均统一为 `Sott · Tuned To Quiet`。
+* **PWA 图标默认回归暗色系列**：`public/assets/pwa/{128,192,256,512}.png` 改为暗色白芯版，`public/apple-touch-icon.png` 改为 `#080b10` 暗底；`display: standalone`、`#080b10 / #0b1017` 保持不变。
+* **WCAG 对比度与无障碍改进**：深色 `--color-foreground-subtler` 提至 `#7c8ea5`，浅色主按钮文字改 `#111318`，浅色 `--color-accent`/`--color-teal` 调至 `#0369a1`、`--color-danger` 调至 `#b91c1c`、`--color-foreground-subtler` 调至 `#526071`；`Modal` 补齐 `role="dialog"`、`aria-modal="true"`、`aria-labelledby`、关闭按钮 `aria-label` 与引用计数滚动锁；扩大移动端 `Modal` 与 `PlayerDock` 触控热区；放开正文选择、补 `prefers-reduced-motion` 并仅在 `pointer: fine && width > 640px` 启用 `scrollbar-gutter: stable`。
+* **状态胶囊本地化与真实采样率**：`LivePills` 接入中英 i18n，改为在客户端挂载后读取 `Howler.ctx.sampleRate`（避免 SSR 水合不一致）。
+
+### ⚡ 性能与代码质量
+
+* **首屏瘦身与按需加载**：`StoreConsumer` 增加幂等守卫避免重复 `rehydrate()`；`js-confetti` 改为动态导入；`SoundSearch`、菜单 5 个弹窗及 `LofiTool` 内 `react-youtube` 改为 `React.lazy` 按需加载；`MixerPanel` / `SoundLibrary` 改用 `client:visible` 延迟水合；`ChannelCard` 增加 `memo`，多处统计改 `useMemo`；`RadioTool` 增加 15 分钟电台列表缓存；移动端 `HeroAmbient` 模糊半径收窄至 `24px`。
+* **稳定性修复与依赖精简**：移除 `deepmerge`、`uuid`、`workbox-window`（改用 `crypto.randomUUID()`）；为 `todo`/`note`/`settings`/`sound` 持久化 store 补齐字段白名单与范围校验；修复 `AudioEngine` 定时器清理与并发 `FADE_OUT` 竞态；抽离 `brainwave-presets.ts` 修复双耳负频与等时音爆音；睡眠定时器/倒计时改 `endAt` 防后台漂移；日志异步批量落盘；`server.mjs` 显式设置静态资源长效缓存头，Workbox 新增 Hero WebP `CacheFirst`；清理 `FormEvent` / `toThrowError` 等废弃 API hints，并将 `window.confirm` 替换为 `<Modal>` 确认弹窗。
+
+### 🔒 安全与供应链加固
+
+* **强制启用 CSP**：`server.mjs` 与 `middleware.ts` 将 `Content-Security-Policy` 从 Report-Only 切换为强制模式（白名单放行 `youtube-nocookie.com` / `youtube.com` 与 `all.api.radio-browser.info`）。
+* **防枚举与输入加固**：`auth.ts` 对不存在用户执行同 cost dummy bcrypt 校验（SEC-006）；`http.ts` 拒绝缺失 `Origin` 但携带非同源 `Sec-Fetch-Site` 的变更请求；`settings-sync.ts` 校验普通对象原型；`server.start` 在 `secureCookies: false` 时输出提醒；迁移脚本校验 bcrypt 前缀。
+* **CI 与 Docker 供应链固定**：`ci.yml` 与 `docker-publish.yml` 全部 GitHub Actions 固定为完整 commit SHA，并接入 `pnpm audit --prod --audit-level=high`（非阻断）；`Dockerfile` 固定 `node:24-alpine` 多架构 manifest digest。
+
+### ✅ 测试与验证
+
+* `biome check .` 0 error、`astro check` 0 errors / 0 warnings（11 hints）、Vitest 123/123（13 文件，新增 `tests/hardening.test.ts`）、`astro build` 成功（PWA 预缓存 77 项 / 1431.76 KiB）、`smoke-api.mjs` 38/38 通过；无头 Edge 实测深浅主题、中英、移动端 360px、弹窗无障碍、标签页切换与强制 CSP（0 违规、0 `pageErrors`）。
 
 ## 0.3.8 (2026-12-20)
 

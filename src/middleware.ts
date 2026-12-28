@@ -43,6 +43,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     'Permissions-Policy',
     'camera=(), microphone=(), geolocation=()',
   );
+  response.headers.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self' https: blob:; connect-src 'self' https://all.api.radio-browser.info; frame-src https://www.youtube-nocookie.com https://www.youtube.com; worker-src 'self'; manifest-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  );
 
   // HSTS is only emitted for HTTPS deployments: TLS terminated by this
   // process, SITE_URL=https://… / COOKIE_SECURE=true, or a trusted reverse

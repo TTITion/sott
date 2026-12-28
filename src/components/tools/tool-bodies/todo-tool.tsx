@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type SubmitEvent } from 'react';
 import { FaRegTrashAlt } from 'react-icons/fa';
 
 import { Checkbox } from '@/components/checkbox';
@@ -16,9 +16,12 @@ export function TodoTool() {
   const deleteTodo = useTodoStore(state => state.deleteTodo);
   const toggleTodo = useTodoStore(state => state.toggleTodo);
   const editTodo = useTodoStore(state => state.editTodo);
-  const doneCount = useTodoStore(state => state.doneCount());
+  const doneCount = useMemo(
+    () => todos.filter(todo => todo.done).length,
+    [todos],
+  );
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!value.trim().length) return;
     addTodo(value.trim());
