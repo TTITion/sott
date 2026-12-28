@@ -1,32 +1,36 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="RainZen 听雨 — 自然雨声助眠" width="900" />
+  <img src="assets/banner.jpg" alt="Sott — Tuned To Quiet" width="900" />
 </p>
 
 <p align="center">
   <strong>简体中文</strong>（默认） | <a href="README.en.md">English</a>
 </p>
 
-# RainZen 听雨
+# Sott · Tuned To Quiet
+
+> 原名 **RainZen（听雨）**，仓库已更名为 **`TTITion/sott`**（私有）。镜像名、环境变量、卷名、数据库/日志、Cookie、本地存储键与内部标识符已统一为 **`sott`**。
 
 上游项目：[remvze/moodist](https://github.com/remvze/moodist)（基础项目）· [wheesys/moodist](https://github.com/wheesys/moodist)（参考分支）。
 
-RainZen（听雨）是一个**自托管**的自然雨声助眠与冥想声音混音应用，主视觉文案是 **云舒雨落，静谧自成**。它收录 84 个精心挑选的自然与环境声音，采用深邃冷蓝与暖金微光交织的“静谧自成”视觉体系（v0.3.0 起为四标签页：概览 / 混音台 / 声景库 / 工具，双主题轻量玻璃界面 + 无边际主图 + 实时频谱），完整支持英文与简体中文，并可选开启账号，把声音组合与工具卡片布局保存到自己的服务器、在不同设备间使用。它是基于 Maze 的 [Moodist](https://github.com/remvze/moodist) 构建的独立分支；RainZen 品牌、插画与透明图标包是随仓库提供的原创品牌资产（见 `brand/`）。
+**Sott**（*Tuned To Quiet*）是一个**自托管**的自然声景助眠与冥想声音混音应用，默认主视觉文案为 **云舒雨落，静谧自成**。它收录 84 个精心挑选的自然与环境声音，采用深邃曜夜蓝与天青/暖金微光交织的双主题轻量玻璃视觉体系（四标签页：概览 / 混音台 / 声景库 / 工具 + 全幅画报主图 + 实时频谱），完整支持简体中文与英文，并可选开启账号，把声音组合、偏好设置与工具卡片布局保存到自己的服务器、在不同设备间同步。它是基于 Maze 的 [Moodist](https://github.com/remvze/moodist) 构建的独立分支；Sott 品牌、插画与透明图标包是随仓库提供的原创品牌资产（见 `brand/`）。
 
-> **开发者请看 [docs/PROJECT.md](docs/PROJECT.md)**：当前架构、设计 token、场景图文联动接入步骤、工具布局接口、测试与发布流程。
+> **开发者请看 [docs/PROJECT.md](docs/PROJECT.md)**：当前架构、设计 token、场景图文联动接入步骤、工具布局接口、安全策略、测试与发布流程。
 
 ## 品牌视觉
 
-RainZen 的界面视觉使用以下品牌色板：
+Sott 采用 **B1 组合标识**（`48px` 竖条波形图标 + `8px` 间距 + 双行 `Oxanium` 字标 **`Sott`** / **`Tuned To Quiet`**，`o` 高亮琥珀色；字体通过 Astro 自托管打包，无需运行时外连），顶栏采用内联双主题 SVG 随明暗主题即时变色。
 
-| 色值名称 | HEX | 角色 |
-|---|---|---|
-| 深夜微澜 | `#0A1220` | 主背景基底色 |
-| 暮雨幽蓝 | `#16243A` | 卡片、面板等环境层次色 |
-| 禅意水青 | `#407D8C` | 涟漪、辅助声学色 |
-| 禅心暖金 | `#EAA63F` | 主按钮、新月与温暖高光 |
-| 弦月柔白 | `#FFF5E6` | 主标题与可读文本 |
+核心品牌色板（暗色 Obsidian / 亮色 Alabaster）：
 
-默认主题为暗色模式（Obsidian），主题菜单中仍保留浅色（Alabaster）与跟随系统选项。透明图标与 LOGO 源自 `brand/transparent-icon-pack/`：浏览器标签图标（ICO/PNG/SVG）固定使用暗色主题版本（内部白色笔画），不随主题切换；PWA 清单图标（`/assets/pwa/*.png`）与 Apple Touch 图标则使用亮色主题版本（内部深海军蓝笔画；Apple Touch 为 `#f3f5f8` 浅底），让浏览器/启动器在浅色底板上生成对比完整的图标，而网页本身仍默认暗色主题；顶栏 LOGO 仍按当前主题在深/浅色透明 SVG 间切换。`pnpm brand:assets` 会将该图标包同步到 `public/`、生成 180px Apple Touch 图标（亮色版），并从 `assets/hero-art/manga-default.webp` 重新生成 OG 图与 README 横幅；`pnpm hero:art` 把 `assets/hero-art/` 的 16 张母图导出为 `public/images/hero/<skin>/<key>-{960,1440}.webp` 响应式主图。界面另提供「图案风格」切换（日系漫画 / 3D 黏土微缩，默认 `manga`）；浏览器与安装后的 PWA 通过随主题同步的 `theme-color` 让地址栏/状态栏底色与顶栏上缘保持一致。
+| 角色 | 暗色 Obsidian | 亮色 Alabaster | 说明 |
+|---|---|---|---|
+| 页面背景 | `#080B10` | `#F3F5F8` | 主画布基底色 |
+| 面板表层 | `#0F151E` | `#FFFFFF` | 卡片、面板环境层次色 |
+| 品牌天青（`--brand-cyan` / `--color-accent`） | `#38BDF8` | `#0369A1`（标识 `#0284C7`） | 交互主色、涟漪与字标主体 |
+| 品牌琥珀（`--brand-amber` / `--color-amber`） | `#F5B041` | `#D97706` | 主按钮、中心圆点、字母 `o` 与保存/账号语义 |
+| 图标中芯（`--brand-core`） | `#F1F5F9` | `#0F172A` | 波形中列与主标题文字 |
+
+默认主题为暗色模式（Obsidian），主题菜单中仍保留浅色（Alabaster）与跟随系统选项。透明图标源自 `brand/transparent-icon-pack/`：浏览器标签图标（ICO/PNG/SVG）、**PWA 清单图标（`/assets/pwa/*.png`）** 与 **Apple Touch 图标（`#080b10` 暗底 180px）** 均默认使用**暗色系列**（内部白色笔画），与暗色默认主题及启动底色一致。`pnpm brand:assets` 会将该图标包同步到 `public/`、生成暗色 Apple Touch 图标，并从 `assets/hero-art/manga-default.webp` 重新生成 OG 图与 README 横幅；`pnpm hero:art` 把 `assets/hero-art/` 的 16 张母图导出为 `public/images/hero/<skin>/<key>-{960,1440}.webp` 响应式主图。界面另提供「图案风格」切换（日系漫画 / 3D 黏土微缩，默认 `manga`）；浏览器与安装后的 PWA 通过随主题同步的 `theme-color` 让地址栏/状态栏底色与顶栏上缘保持一致。
 
 ## 功能
 
@@ -39,9 +43,9 @@ RainZen 的界面视觉使用以下品牌色板：
 - **工具标签页**：顶部第四标签「工具」以三列网格收纳 9 个静心工具（睡眠定时器、倒计时、便签、待办清单、4-7-8 呼吸引导「圆钮点击启停 + 圆内逐秒倒数」、双耳节拍、等时音、Lofi 音乐播放器、音乐电台），不分组，任意卡片可拖拽自由排序（触屏设备拖拽手柄加大，拖到视口上下边缘会自动滚动列表）、自由增减；游客存本地，登录后通过 `GET/PUT /api/tools-layout` 同步到服务端。工具的开始/停止/添加按钮、电台播放键、滑块与复选框统一为玻璃 + 天青强调色（不再使用金色，运行态为实心强调色）。主菜单精简为语言/主题、预设/随机/分享、设置/快捷键/关于三组。
 - **概览「我的预设」**：快捷声景旁提供「快捷声景 / 我的预设」切换，未登录显示本机保存方案，登录后同时显示云端与本机方案；混音台「添加声轨 / 清空」和「恢复场景」旁均可直接打开保存方案弹窗。
 - **场景图文联动与两套图案风格**：主图、环境光晕、标题与简介由 `scene-images.ts` / `scene-content.ts` 注册表统一解析，切换预设/场景时交叉淡入。未选声轨、经典场景与未显式选择的默认预设使用默认主图「云舒雨落 / 静谧自成」；6 个快捷声景各有专属主图与短标题；自定义混音与已保存方案使用自定义主图「随心混响 / 自在听雨」。16 张母图（漫画 / 黏土两种风格 × 8 主题）导出为 960/1440 两档 WebP，首帧只下载当前风格。
-- **PWA**：支持安装到桌面；Service Worker 仅预缓存应用壳（约 1.35 MB，68 项），约 105 MB 声音库在首次播放时按需获取并按条目缓存；提供深色、浅色、跟随系统主题，主题色同步到地址栏与安装后的状态栏。
+- **PWA**：支持安装到桌面；Service Worker 仅预缓存应用壳（约 1.40 MB，78 项），约 104 MB 声音库与 Hero WebP 图在首次使用时按需获取并按条目缓存；提供深色、浅色、跟随系统主题，主题色同步到地址栏与安装后的状态栏。
 - **单容器自托管**：一个 Node 进程同时提供预渲染页面与运行时 API，数据保存在挂载的 SQLite 数据卷中。
-- **可读日志与自动轮转**：访问日志（IP、方法、路径、状态码、耗时）以及注册/登录/退出和云端混音变更事件输出为便于阅读的单行文本（`LOG_FORMAT=pretty`，日志采集器可改用 `json`）；在 Docker 中日志同时写入挂载卷 `rainzen-logs` 的 `/app/logs/rainzen.log`，并按 `LOG_MAX_SIZE`（单文件轮转大小）与 `LOG_MAX_TOTAL_SIZE`（日志总大小上限）自动轮转、清理最旧的归档；时间戳默认 `Asia/Shanghai`，可通过 `TZ` 调整。
+- **可读日志与自动轮转**：访问日志（IP、方法、路径、状态码、耗时）以及注册/登录/退出和云端混音变更事件输出为便于阅读的单行文本（`LOG_FORMAT=pretty`，日志采集器可改用 `json`）；在 Docker 中日志同时写入挂载卷 `sott-logs` 的 `/app/logs/sott.log`，并按 `LOG_MAX_SIZE`（单文件轮转大小）与 `LOG_MAX_TOTAL_SIZE`（日志总大小上限）自动轮转、清理最旧的归档；时间戳默认 `Asia/Shanghai`，可通过 `TZ` 调整。
 
 ## 本地开发
 
@@ -52,7 +56,7 @@ pnpm install
 pnpm dev
 ```
 
-打开 http://localhost:4321。数据库会自动创建在 `data/rainzen.db`。
+打开 http://localhost:4321。数据库会自动创建在 `data/sott.db`。
 
 生产构建与启动：
 
@@ -67,7 +71,7 @@ HOST=0.0.0.0 PORT=8080 SITE_URL=http://localhost:8080 node ./server.mjs
 
 仓库提供两份 Compose 文件：
 
-- [`docker-compose.example.yml`](docker-compose.example.yml)：推荐用户部署使用，直接拉取 GitHub Container Registry 上预构建的多架构镜像，并把 SQLite 数据与日志分别保存在 `rainzen-data`、`rainzen-logs` 数据卷中。
+- [`docker-compose.example.yml`](docker-compose.example.yml)：推荐用户部署使用，直接拉取 GitHub Container Registry 上预构建的多架构镜像，并把 SQLite 数据与日志分别保存在 `sott-data`、`sott-logs` 数据卷中。
 - [`docker-compose.yml`](docker-compose.yml)：使用当前源码通过 `Dockerfile` 本地构建镜像；需要修改代码或自行写入不同 `SITE_URL` 时使用。
 
 ### 使用预构建镜像部署
@@ -77,40 +81,40 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-打开 `http://localhost:8080`（或你配置的 `SITE_URL`）。可以通过 Compose 同目录下的 `.env` 或导出的环境变量传入配置。`RAINZEN_VERSION`（默认 `0.3.9`，覆盖镜像标签）与 `RAINZEN_PORT`（默认 `8080`，映射到容器 `8080` 的宿主机端口）是 Compose 侧的变量；下表中的所有运行时变量都可以写进 `.env`。停止服务使用 `docker compose -f docker-compose.example.yml down`（只有同时想删除 SQLite 数据卷与日志卷时才加 `-v`）。
+打开 `http://localhost:8080`（或你配置的 `SITE_URL`）。可以通过 Compose 同目录下的 `.env` 或导出的环境变量传入配置。`SOTT_VERSION`（默认 `0.4.0`，覆盖镜像标签）与 `SOTT_PORT`（默认 `8080`，映射到容器 `8080` 的宿主机端口）是 Compose 侧的变量；下表中的所有运行时变量都可以写进 `.env`。停止服务使用 `docker compose -f docker-compose.example.yml down`（只有同时想删除 SQLite 数据卷与日志卷时才加 `-v`）。
 
 ### 预构建镜像（GitHub Container Registry）
 
-镜像按版本标签（tag）发布，当前版本为 **0.3.9**：
+镜像按版本标签（tag）发布，当前版本为 **0.4.0**：
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.3.9
-docker run -d --name rainzen -p 8080:8080 \
+docker pull ghcr.io/ttition/sott:0.4.0
+docker run -d --name sott -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
-  -v rainzen-data:/app/data \
-  -v rainzen-logs:/app/logs \
-  ghcr.io/ttition/rainzen:0.3.9
+  -v sott-data:/app/data \
+  -v sott-logs:/app/logs \
+  ghcr.io/ttition/sott:0.4.0
 ```
 
-每个版本都是面向 **`linux/amd64` 与 `linux/arm64`** 的多架构镜像，`docker pull` 会自动选择与当前主机匹配的架构（适用于 x86_64 服务器、64 位 ARM 服务器、64 位树莓派以及 Apple Silicon 上的 Docker Desktop）。推送 `v*` 标签（例如 `v0.3.9`）后，会在两种架构上运行 CI、构建并冒烟测试镜像，推送为 `ghcr.io/ttition/rainzen:<版本号>`（去掉前缀 `v`，同时更新 `latest`），并创建带自动生成说明与源码归档的 GitHub Release。已发布的标签见[容器包页面](https://github.com/TTITion/RainZen/pkgs/container/rainzen)。
+每个版本都是面向 **`linux/amd64` 与 `linux/arm64`** 的多架构镜像，`docker pull` 会自动选择与当前主机匹配的架构（适用于 x86_64 服务器、64 位 ARM 服务器、64 位树莓派以及 Apple Silicon 上的 Docker Desktop）。推送 `v*` 标签（例如 `v0.4.0`）后，会在两种架构上运行 CI、构建并冒烟测试镜像，推送为 `ghcr.io/ttition/sott:<版本号>`（去掉前缀 `v`，同时更新 `latest`），并创建带自动生成说明与源码归档的 GitHub Release。已发布的标签见[容器包页面](https://github.com/TTITion/sott/pkgs/container/sott)。
 
 发布新版本时，先更新 `package.json` 中的 `version` 并提交，然后打标签推送：
 
 ```bash
-git tag -a v0.3.9 -m "Sott 0.3.9"
-git push origin v0.3.9
+git tag -a v0.4.0 -m "Sott 0.4.0"
+git push origin v0.4.0
 ```
 
 ### 从源码构建并启动（Docker Compose）
 
 ```bash
 cp .env.example .env
-# 把 SITE_URL 设为用户实际访问的地址，例如 https://rainzen.example.com
+# 把 SITE_URL 设为用户实际访问的地址，例如 https://sott.example.com
 docker compose up -d --build
 curl http://localhost:8080/api/health
 ```
 
-这里的 `SITE_URL` 与 `PUBLIC_REPO_URL` 是本地构建参数，修改后需要重新构建镜像。SQLite 数据保存在 `rainzen-data` 卷的 `/app/data` 中，日志文件保存在 `rainzen-logs` 卷的 `/app/logs` 中，重启容器或重建镜像都不会丢失。
+这里的 `SITE_URL` 与 `PUBLIC_REPO_URL` 是本地构建参数，修改后需要重新构建镜像。SQLite 数据保存在 `sott-data` 卷的 `/app/data` 中，日志文件保存在 `sott-logs` 卷的 `/app/logs` 中，重启容器或重建镜像都不会丢失。
 
 ### Docker 镜像参数
 
@@ -118,11 +122,11 @@ curl http://localhost:8080/api/health
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| 镜像 | `ghcr.io/ttition/rainzen:<版本号>` | 按版本标签发布的多架构镜像，例如 `0.3.9` 与 `latest`，支持 `linux/amd64` 和 `linux/arm64`。 |
-| 暴露端口 | `8080`（`PORT`） | 容器内 HTTP 端口，可用 `-p 8080:8080` 或 `RAINZEN_PORT` 映射到宿主机。 |
-| 数据卷 | `/app/data`（`DATA_DIR`） | 保存 `rainzen.db` 以及 SQLite 的 WAL/SHM 文件；请持久化此路径，并且只运行单个副本（SQLite 为本地文件）。 |
-| 日志卷 | `/app/logs`（`LOG_DIR`） | 保存当前日志 `rainzen.log` 与轮转归档 `rainzen-<UTC 时间戳>.log`；compose 示例已挂载 `rainzen-logs` 卷，按 `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE` 自动轮转。 |
-| 运行用户 | `rainzen`（uid `1001`，gid `1001`） | 容器以非 root 用户运行；若改为宿主机目录挂载，宿主机目录需要对 uid `1001` 可写。 |
+| 镜像 | `ghcr.io/ttition/sott:<版本号>` | 按版本标签发布的多架构镜像，例如 `0.4.0` 与 `latest`，支持 `linux/amd64` 和 `linux/arm64`。 |
+| 暴露端口 | `8080`（`PORT`） | 容器内 HTTP 端口，可用 `-p 8080:8080` 或 `SOTT_PORT` 映射到宿主机。 |
+| 数据卷 | `/app/data`（`DATA_DIR`） | 保存 `sott.db` 以及 SQLite 的 WAL/SHM 文件；请持久化此路径，并且只运行单个副本（SQLite 为本地文件）。 |
+| 日志卷 | `/app/logs`（`LOG_DIR`） | 保存当前日志 `sott.log` 与轮转归档 `sott-<UTC 时间戳>.log`；compose 示例已挂载 `sott-logs` 卷，按 `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE` 自动轮转。 |
+| 运行用户 | `sott`（uid `1001`，gid `1001`） | 容器以非 root 用户运行；若改为宿主机目录挂载，宿主机目录需要对 uid `1001` 可写。 |
 | 健康检查 | 每 30 秒请求 `GET /api/health` | 镜像内置健康检查（启动等待 20 秒、超时 5 秒、重试 3 次）；`/api/health` 会检查数据库连通性。 |
 | 运行环境 | Node 24 Alpine + 仅生产依赖 | 启动命令为 `node ./server.mjs`（可读日志/JSON 可选 + 轮转文件日志 + Node 独立服务），镜像内已设置 `NODE_ENV=production`。 |
 
@@ -131,7 +135,7 @@ curl http://localhost:8080/api/health
 | 参数 | 默认值 | 说明 |
 |---|---|---|
 | `SITE_URL` | `http://localhost:8080` | 预渲染中英文 HTML 时写入 canonical、hreflang 与 Open Graph 标签的基础地址；修改后需重新构建镜像或发布新标签。官方发布工作流读取仓库变量 `SITE_URL`，未设置时回退为 `http://localhost:8080`。 |
-| `PUBLIC_REPO_URL` | 空 → 上游 Moodist | “查看源码”链接的目标地址，构建时写入静态页面。官方 GHCR 镜像将其设为 `https://github.com/TTITion/RainZen`。 |
+| `PUBLIC_REPO_URL` | 空 → 上游 Moodist | “查看源码”链接的目标地址，构建时写入静态页面。官方 GHCR 镜像将其设为 `https://github.com/TTITion/sott`。 |
 
 **运行时环境变量**
 
@@ -142,11 +146,11 @@ curl http://localhost:8080/api/health
 | `LOG_LEVEL` | `info` | 日志最低级别：`debug`、`info`、`warn` 或 `error`。`debug` 还会记录 `/api/health` 健康检查；警告和错误在终端写入 stderr。 |
 | `LOG_FORMAT` | `pretty` | 日志格式：`pretty` 为便于人阅读的单行文本（`时间 [标签] 级别 内容`，输出到终端或 `LOG_COLOR=always` 时带颜色）；`json` 为每行一个 JSON 对象，适合日志采集器。 |
 | `LOG_COLOR` | Docker 与 compose 默认 `always`，其余 `auto` | `pretty` 日志的 ANSI 颜色：`auto`（仅 TTY 且未设置 `NO_COLOR`）、`always`（管道输出也着色，便于 `docker logs -f` 查看）、`never`。写入 `LOG_DIR` 的日志文件始终不含 ANSI 转义符。 |
-| `LOG_DIR` | 镜像与 compose 中为 `/app/logs`；未设置时不写文件 | 轮转日志文件的目录。compose 已把 `rainzen-logs` 卷挂载到 `/app/logs`；留空则只输出到 stdout/stderr。目录不可写时自动回退为仅输出到 stdout/stderr。 |
-| `LOG_MAX_SIZE` | `10m` | 单个日志文件的轮转大小：`rainzen.log` 再写入一行就会超过该值时，重命名为 `rainzen-<UTC 时间戳>.log` 并新建文件。接受 `512k`、`10m`、`1g` 或纯字节数（1k = 1024 字节）。 |
+| `LOG_DIR` | 镜像与 compose 中为 `/app/logs`；未设置时不写文件 | 轮转日志文件的目录。compose 已把 `sott-logs` 卷挂载到 `/app/logs`；留空则只输出到 stdout/stderr。目录不可写时自动回退为仅输出到 stdout/stderr。 |
+| `LOG_MAX_SIZE` | `10m` | 单个日志文件的轮转大小：`sott.log` 再写入一行就会超过该值时，重命名为 `sott-<UTC 时间戳>.log` 并新建文件。接受 `512k`、`10m`、`1g` 或纯字节数（1k = 1024 字节）。 |
 | `LOG_MAX_TOTAL_SIZE` | `50m` | 日志目录内（当前文件 + 轮转归档）的总大小上限；超出时从最旧的归档开始删除。小于 `LOG_MAX_SIZE` 时按 `LOG_MAX_SIZE` 处理。 |
 | `DATA_DIR` | `/app/data` | SQLite 数据库所在目录；修改后请把持久化卷挂载到新路径。 |
-| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | 显式指定数据库文件路径，管理脚本同样会读取；修改后请保持在挂载的数据卷内。 |
+| `SOTT_DB_PATH` | `$DATA_DIR/sott.db` | 显式指定数据库文件路径，管理脚本同样会读取；修改后请保持在挂载的数据卷内。 |
 | `HOST` | `0.0.0.0` | 容器内监听地址；保持 `0.0.0.0` 才能通过端口映射访问。 |
 | `PORT` | `8080` | 容器内监听端口；修改后同步调整端口映射（健康检查会自动跟随 `PORT`）。 |
 | `ALLOW_REGISTRATION` | `true` | 是否开放 `POST /api/auth/register`。创建完账号后可设为 `false`（也接受 `0`、`no`、`off`）关闭公开注册，已有账号仍可正常登录。 |
@@ -159,24 +163,24 @@ curl http://localhost:8080/api/health
 | `RATE_LIMIT_LOGIN_USER_MAX` | `10` | 同一用户名（不区分大小写）在 10 分钟滑动窗口内允许的登录失败次数上限。 |
 | `RATE_LIMIT_REGISTER_MAX` | `10` | 同一客户端 IP 每小时允许的注册尝试次数上限。 |
 
-将某个 `RATE_LIMIT_*` 设为 `0`（或负数）可关闭对应限流检查。管理脚本还会读取 `RAINZEN_DB_PATH` 与 `RAINZEN_NEW_PASSWORD`（仅 `reset-password` 使用），运行中的服务不需要它们；`SMOKE_BASE_URL` 只供本地冒烟测试脚本使用。
+将某个 `RATE_LIMIT_*` 设为 `0`（或负数）可关闭对应限流检查。管理脚本还会读取 `SOTT_DB_PATH` 与 `SOTT_NEW_PASSWORD`（仅 `reset-password` 使用），运行中的服务不需要它们；`SMOKE_BASE_URL` 只供本地冒烟测试脚本使用。
 
 使用 HTTPS 时，建议在 Caddy、Nginx 或 Traefik 终止 TLS，转发到容器 `8080` 端口，同时设置 `SITE_URL=https://…` 与 `TRUST_PROXY=true`。反向代理必须设置或覆盖 `X-Forwarded-For`（例如 Nginx 的 `$proxy_add_x_forwarded_for` 追加真实客户端地址，Caddy 默认追加）、`X-Forwarded-Host` 与 `X-Forwarded-Proto: https`；应用取 `X-Forwarded-For` 最后一跳作为客户端 IP，并据此限流与记录日志。HTTPS 部署（`SITE_URL=https://…`、`COOKIE_SECURE=true` 或可信代理传入 `X-Forwarded-Proto: https`）会返回 `Strict-Transport-Security: max-age=15552000`，会话 Cookie 带 `Secure`；纯 HTTP 部署不返回 HSTS。所有响应都会带上 `Permissions-Policy: camera=(), microphone=(), geolocation=()`。使用预构建镜像搭配正式域名时，请先设置仓库变量 `SITE_URL` 再发布标签（或使用 `docker build --build-arg SITE_URL=https://…` 自行构建）；仅在运行时传入 `SITE_URL` 只会影响 Cookie、HSTS 与同源校验，不会改变预渲染页面里的 canonical/OG 地址。
 
 ### 容器日志
 
-默认输出**便于人阅读的单行文本**到 stdout/stderr（`docker logs` / `docker compose logs` 直接可读），同时在镜像与 compose 中写入挂载卷 `rainzen-logs` 里的 `/app/logs/rainzen.log`：
+默认输出**便于人阅读的单行文本**到 stdout/stderr（`docker logs` / `docker compose logs` 直接可读），同时在镜像与 compose 中写入挂载卷 `sott-logs` 里的 `/app/logs/sott.log`：
 
 ```bash
-docker compose -f docker-compose.example.yml logs -f rainzen
-# 或直接查看持久化日志文件（轮转后旧内容在 /app/logs/rainzen-<UTC 时间戳>.log）
-docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rainzen.log
+docker compose -f docker-compose.example.yml logs -f sott
+# 或直接查看持久化日志文件（轮转后旧内容在 /app/logs/sott-<UTC 时间戳>.log）
+docker compose -f docker-compose.example.yml exec sott tail -f /app/logs/sott.log
 ```
 
 日志示例：
 
 ```text
-2026-12-20 09:52:47.120 [SERVER  ] INFO   listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/rainzen.log
+2026-12-20 09:52:47.120 [SERVER  ] INFO   listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/sott.log
 2026-12-20 09:52:49.398 [HTTP    ] INFO   GET /zh 200 · 4ms · 203.0.113.10 · Chrome 159 / Windows
 2026-12-20 09:52:52.789 [AUTH    ] INFO   auth.login.success · ip=203.0.113.10 userId=1 username=alice
 2026-12-20 09:52:54.012 [AUTH    ] WARN   auth.login.failure · ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice
@@ -184,7 +188,7 @@ docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rain
 ```
 
 - 每行结构为 `日期 时间 [标签] 级别 内容`：`[标签]` 为事件分类（`[HTTP    ]`、`[SERVER  ]`、`[AUTH    ]`、`[MIX     ]`、`[TOOLS   ]`、`[SETTINGS]`、`[API     ]`）；级别为 `INFO`、`WARN`、`ERROR` 或 `DEBUG`（警告与错误写入 stderr）。访问日志显示为 `方法 路径 状态码 · 耗时 · 客户端 IP · 浏览器主版本 / 系统`——控制台里的 User-Agent 会被简化（如 `Edge 159 / Android`、`curl 8`），`LOG_FORMAT=json` 与 JSON 字段仍保留原始值。其余事件为 `事件 · key=value` 字段（含空格的值加引号）。颜色（2xx/3xx 绿、4xx/WARN 黄、5xx/ERROR 红以及彩色标签）在终端自动启用，设置 `LOG_COLOR=always` 可强制着色（Docker 镜像默认，`docker logs -f` 直接显示颜色）；写入日志文件的内容与终端一致但不带 ANSI 转义符。
-- **轮转与大小限制**：`LOG_DIR` 下的当前文件为 `rainzen.log`；当再写入一行就会超过 `LOG_MAX_SIZE`（默认 `10m`，轮转大小）时，文件被重命名为 `rainzen-<UTC 时间戳>.log` 并新建 `rainzen.log`。当前文件与全部归档的总大小不超过 `LOG_MAX_TOTAL_SIZE`（默认 `50m`，日志大小上限），超出时自动删除最旧的归档。两项均可在 `.env` 或 compose 的 `environment` 中调整（如 `LOG_MAX_SIZE=5m`、`LOG_MAX_TOTAL_SIZE=30m`），接受 `512k`、`10m`、`1g` 或纯字节数（1k = 1024 字节）。`LOG_MAX_TOTAL_SIZE` 小于 `LOG_MAX_SIZE` 时按 `LOG_MAX_SIZE` 处理（只保留当前文件）。
+- **轮转与大小限制**：`LOG_DIR` 下的当前文件为 `sott.log`；当再写入一行就会超过 `LOG_MAX_SIZE`（默认 `10m`，轮转大小）时，文件被重命名为 `sott-<UTC 时间戳>.log` 并新建 `sott.log`。当前文件与全部归档的总大小不超过 `LOG_MAX_TOTAL_SIZE`（默认 `50m`，日志大小上限），超出时自动删除最旧的归档。两项均可在 `.env` 或 compose 的 `environment` 中调整（如 `LOG_MAX_SIZE=5m`、`LOG_MAX_TOTAL_SIZE=30m`），接受 `512k`、`10m`、`1g` 或纯字节数（1k = 1024 字节）。`LOG_MAX_TOTAL_SIZE` 小于 `LOG_MAX_SIZE` 时按 `LOG_MAX_SIZE` 处理（只保留当前文件）。
 - **JSON 模式**：需要接入日志采集器时设置 `LOG_FORMAT=json`，stdout/stderr 与日志文件都会改为每行一个 JSON 对象（字段即下表各列），例如：
   ```json
   {"time":"2026-12-17T11:32:35.456+08:00","level":"info","event":"http.request","method":"GET","path":"/zh","status":200,"durationMs":5,"ip":"203.0.113.10","userAgent":"Mozilla/5.0 ..."}
@@ -212,17 +216,17 @@ docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rain
 
 - **游客模式**：选择的声音、收藏、本机预设、主题、便签、待办都只保存在浏览器 localStorage，不需要账号，也不会上传到服务器。
 - **可选账号**：服务器 SQLite 只保存用户名、bcrypt 密码哈希、云端混音（`{version: 1, sounds: {…}}`）与会话记录。不收集邮箱，不提供找回密码流程。
-- 登录状态使用随机令牌，放在 `HttpOnly`、`SameSite=Lax` 的 Cookie（`rainzen_session`）中；HTTPS 部署（`SITE_URL=https://…` 或 `COOKIE_SECURE=true`）会附加 `Secure`，并返回 `Strict-Transport-Security`；数据库只保存令牌的 SHA-256 哈希。退出登录会立即吊销当前会话。
+- 登录状态使用随机令牌，放在 `HttpOnly`、`SameSite=Lax` 的 Cookie（`sott_session`）中；HTTPS 部署（`SITE_URL=https://…` 或 `COOKIE_SECURE=true`）会附加 `Secure`，并返回 `Strict-Transport-Security`；数据库只保存令牌的 SHA-256 哈希。退出登录会立即吊销当前会话。
 - 只有在你主动使用相关功能时才会产生外部连接：音乐电台（Radio Browser API、电台音频流与台标）以及 Lofi YouTube 播放器。字体在构建时打包，不依赖运行时外部字体服务。
 
 ### 备份与恢复
 
 ```bash
 # 在源码目录中执行，或在挂载了数据卷的容器内执行
-pnpm backup --db /path/to/rainzen.db --out backups/rainzen-backup.db
+pnpm backup --db /path/to/sott.db --out backups/sott-backup.db
 ```
 
-恢复时先停止服务，用备份文件替换 `rainzen.db`（同时删除旧的 `rainzen.db-wal` 与 `rainzen.db-shm`），再启动服务。
+恢复时先停止服务，用备份文件替换 `sott.db`（同时删除旧的 `sott.db-wal` 与 `sott.db-shm`），再启动服务。
 
 ### 管理脚本
 
@@ -230,21 +234,21 @@ pnpm backup --db /path/to/rainzen.db --out backups/rainzen-backup.db
 
 ```bash
 # 重置某个账号的密码并吊销其全部会话（密码从环境变量读取，不会打印）
-RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='新密码至少8位' pnpm reset:password <用户名>
+SOTT_DB_PATH=./data/sott.db SOTT_NEW_PASSWORD='新密码至少8位' pnpm reset:password <用户名>
 
 # 从 wheesys/moodist 的 SQLite 数据库导入账号与混音
-pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db --dry-run
-pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/sott.db --dry-run
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/sott.db
 ```
 
 在由 `docker-compose.example.yml` 启动的容器内执行示例：
 
 ```bash
-docker compose -f docker-compose.example.yml exec rainzen node scripts/backup-db.mjs --out /app/data/backups/rainzen-backup.db
-docker compose -f docker-compose.example.yml exec -e RAINZEN_NEW_PASSWORD='新密码至少8位' rainzen node scripts/reset-password.mjs <用户名>
+docker compose -f docker-compose.example.yml exec sott node scripts/backup-db.mjs --out /app/data/backups/sott-backup.db
+docker compose -f docker-compose.example.yml exec -e SOTT_NEW_PASSWORD='新密码至少8位' sott node scripts/reset-password.mjs <用户名>
 ```
 
-迁移脚本会保留原密码哈希（下次登录时自动升级到更高成本）、把旧数据中 `0–1` 或 `0–100` 两种音量约定统一归一化、丢弃当前不存在的声音 ID，并且可以重复执行而不会重复导入。导入到全新目标库时会写入 `user_version = 1`，首次启动服务将自动执行 v2（工具布局表）与 v3（云端设置表）迁移；已升级到更高版本的数据库不会被改动。wheesys 的每个声音速度、音调/速率与随机效果字段不在 RainZen 的混音格式内，不会迁移。使用 `--skip-test-users` 可跳过以 `test`、`testuser` 或 `jwt` 开头的测试账号。
+迁移脚本会保留原密码哈希（下次登录时自动升级到更高成本）、把旧数据中 `0–1` 或 `0–100` 两种音量约定统一归一化、丢弃当前不存在的声音 ID，并且可以重复执行而不会重复导入。导入到全新目标库时会写入 `user_version = 1`，首次启动服务将自动执行 v2（工具布局表）与 v3（云端设置表）迁移；已升级到更高版本的数据库不会被改动。wheesys 的每个声音速度、音调/速率与随机效果字段不在 Sott 的混音格式内，不会迁移。使用 `--skip-test-users` 可跳过以 `test`、`testuser` 或 `jwt` 开头的测试账号。
 
 ## 混音格式与 API
 
@@ -276,7 +280,7 @@ API 错误统一返回与语言无关的错误码（如 `INVALID_CREDENTIALS`、
 ## 在线运行与发布
 
 - **GitHub 仓库 + Actions**：GitHub 适合托管代码和持续集成。推送与 Pull Request 会自动执行格式检查、类型检查、单元测试、生产构建与 API 冒烟测试（见 `.github/workflows/ci.yml`）。推送版本标签（`v*`）还会触发 `.github/workflows/docker-publish.yml`，构建、冒烟测试并发布多架构（`linux/amd64`、`linux/arm64`）镜像 `ghcr.io/<owner>/<repo>:<版本号>`，同时创建包含源码归档的 GitHub Release（请先在仓库 Variables 中设置 `SITE_URL` 为公开访问地址）。
-- **完整应用（含账号与云端混音）**：需要常驻 Node 进程以及能够持久化 `rainzen.db` 的数据卷。可将仓库自带的 `Dockerfile` 或 GHCR 镜像部署到支持数据卷的容器平台（小型 VPS、Render、Railway、Fly.io 等），设置 `SITE_URL`，把持久卷挂载到 `/app/data`，并保持单副本运行（除非把 SQLite 换成网络数据库）。
+- **完整应用（含账号与云端混音）**：需要常驻 Node 进程以及能够持久化 `sott.db` 的数据卷。可将仓库自带的 `Dockerfile` 或 GHCR 镜像部署到支持数据卷的容器平台（小型 VPS、Render、Railway、Fly.io 等），设置 `SITE_URL`，把持久卷挂载到 `/app/data`，并保持单副本运行（除非把 SQLite 换成网络数据库）。
 - **GitHub Pages**：Pages 只能托管静态文件，可以用来发布纯展示页，但账号登录与云端混音接口无法工作。完整体验请使用容器部署。
 
 ## 开发命令
@@ -305,14 +309,14 @@ SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 - `src/lib/server/`：SQLite 表结构与迁移（v1–v3）、会话、密码哈希、限流、HTTP 工具与日志。
 - `src/pages/api/`：认证、混音、工具布局与设置接口；`src/pages/index.astro`（中文默认页）、`src/pages/en.astro`（英文页）、`src/pages/zh.astro`（中文别名页）为预渲染页面。
 - `src/components/`：`topbar/`、`hero/`、`scenes/`、`mixer/`、`library/`、`tools/`、`player/`、`account/`、`cloud/`、`toolbar/`、`modals/` 等界面组件；`src/styles/` 为双主题 token 与基础样式。
-- `tests/`：Vitest 单元测试（混音、迁移、鉴权限流、HTTP 安全、设置同步、日志、i18n 一致性等 12 个文件）；`docs/PROJECT.md`：完整开发与部署文档。
+- `tests/`：Vitest 单元测试（混音、迁移、鉴权限流、HTTP 安全、设置同步、日志、加固边界与 i18n 一致性等 13 个文件）；`docs/PROJECT.md`：完整开发与部署文档。
 - `scripts/`：备份、密码重置、wheesys 数据迁移、接口冒烟测试、品牌图与响应式主图生成。
 
 ## 上游跟踪
 
 - 基础项目：`remvze/moodist` v3.1.1，commit `11c0be2200116a3635880d600fd6953899cc51a3`（2026-09-27）
 - 仅作参考的分支：`wheesys/moodist`，commit `a9c38cf529fcd8af88ee180663788cd3d089a578`（2025-11-19）；不作为跟踪分支
-- RainZen 专属工作（品牌识别、双语界面、账号、云端混音、部署）作为基于 v3.1.1 基线的常规提交叠加；RainZen 视觉识别替代了上游演示图与早期品牌素材。
+- Sott（原 RainZen）专属工作（品牌识别、双语界面、账号、云端混音、部署）作为基于 v3.1.1 基线的常规提交叠加；Sott 视觉识别替代了上游演示图与早期品牌素材。
 
 ### 同步上游
 
@@ -329,13 +333,13 @@ git merge upstream/main                                         # 或对特性�
 
 ### 上游与来源声明
 
-RainZen（听雨）是 [remvze/moodist](https://github.com/remvze/moodist) 的独立分支，基于 v3.1.1（commit `11c0be2200116a3635880d600fd6953899cc51a3`，MIT License，Copyright (c) 2023 MAZE）。中文文案与账号云端混音的**思路**参考了 [wheesys/moodist](https://github.com/wheesys/moodist)（commit `a9c38cf529fcd8af88ee180663788cd3d089a578`，同为 MIT 许可）；本仓库不包含该分支的源码文件、数据库内容或凭据，仅参考其翻译文案与数据约定并重新实现了云端功能。
+Sott（原 RainZen 听雨）是 [remvze/moodist](https://github.com/remvze/moodist) 的独立分支，基于 v3.1.1（commit `11c0be2200116a3635880d600fd6953899cc51a3`，MIT License，Copyright (c) 2023 MAZE）。中文文案与账号云端混音的**思路**参考了 [wheesys/moodist](https://github.com/wheesys/moodist)（commit `a9c38cf529fcd8af88ee180663788cd3d089a578`，同为 MIT 许可）；本仓库不包含该分支的源码文件、数据库内容或凭据，仅参考其翻译文案与数据约定并重新实现了云端功能。
 
 双语界面实现、统一混音快照格式、认证与持久化后端、部署文件及 `scripts/` 下的脚本均为本仓库的原创贡献。
 
 ### 品牌资产
 
-RainZen（听雨）名称、应用图标与主图插画（母图见 `assets/hero-art/`，图标源包见 `brand/transparent-icon-pack/`）由项目所有者提供，不属于上游 Moodist。品牌视觉采用「听雨 · 禅意静夜（RainZen）」体系：深夜微澜、暮雨幽蓝、禅意水青、禅心暖金与弦月柔白。上游 Moodist 的演示图片与 Stillgrove 品牌图形已在本项目应用 RainZen 视觉时移除。
+Sott（Tuned To Quiet，原 RainZen 听雨）名称、B1 组合标识、应用图标与主图插画（母图见 `assets/hero-art/`，图标源包见 `brand/transparent-icon-pack/`）由项目所有者提供，不属于上游 Moodist。品牌视觉采用 Obsidian 暗夜 / Alabaster 晨雾双主题色板：曜夜黑、暮雨蓝、天青、暖琥珀与月白。上游 Moodist 的演示图片与 Stillgrove 品牌图形已在本项目应用新视觉时移除。
 
 ### 第三方资产与许可
 
@@ -344,4 +348,4 @@ RainZen（听雨）名称、应用图标与主图插画（母图见 `assets/hero
 
 代码采用 **MIT 许可证**，详见 [LICENSE](LICENSE)。
 
-RainZen 与 Moodist 维护者无从属关系，也未获其背书。
+Sott 与 Moodist 维护者无从属关系，也未获其背书。

@@ -88,7 +88,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
         // is fetched directly (no flash of the other skin).
         let art = 'manga';
         try {
-          if (localStorage.getItem('rainzen-art-style') === 'clay') {
+          if (localStorage.getItem('sott-art-style') === 'clay') {
             art = 'clay';
           }
         } catch {}
@@ -103,7 +103,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
 
         let choice = null;
         try {
-          choice = localStorage.getItem('rainzen-language');
+          choice = localStorage.getItem('sott-language');
         } catch {
           // Storage may be unavailable; fall back to system language.
         }
@@ -111,7 +111,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
         if (choice === 'zh-CN') return;
         if (choice !== 'en') {
           const match = document.cookie.match(
-            /(?:^|; )rainzen_locale=([^;]+)/,
+            /(?:^|; )sott_locale=([^;]+)/,
           );
           if (match?.[1] === 'zh-CN') return;
           if (match?.[1] !== 'en') {
@@ -150,7 +150,7 @@ const ogImage = absoluteUrl(siteUrl, '/og.jpg');
       type="image/png"
     />
     <link
-      href="/brand/rainzen-logo-dark.svg"
+      href="/brand/sott-logo-dark.svg"
       rel="icon"
       type="image/svg+xml"
     />

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve RainZen (听雨).
+Thanks for helping improve Sott (Tuned To Quiet, formerly RainZen).
 
 ## Before you start
 
@@ -32,7 +32,7 @@ SMOKE_BASE_URL=http://127.0.0.1:4321 pnpm smoke:api
 
 ## Visual identity
 
-- Follow the RainZen brand palette defined in `src/styles/variables/color.css` (`#0A1220`, `#16243A`, `#407D8C`, `#EAA63F`, `#FFF5E6`).
+- Follow the Sott brand palette defined in `src/styles/variables/color.css` (dark Obsidian: `#080B10`, `#0F151E`, `#38BDF8`, `#F5B041`, `#F1F5F9`; light Alabaster: `#F3F5F8`, `#FFFFFF`, `#0369A1`/`#0284C7`, `#D97706`, `#0F172A`).
 - Brand source images live in `brand/transparent-icon-pack/` (icons/LOGOS) and `assets/hero-art/` (hero masters). After changing them, run `pnpm brand:assets` (icons, PWA assets, OG image, README banner) and `pnpm hero:art` (responsive hero WebP exports).
 - Default to the night theme; check new UI in both dark and light themes, on desktop and mobile.
 

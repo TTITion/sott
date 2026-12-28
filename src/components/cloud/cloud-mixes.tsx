@@ -28,7 +28,7 @@ import { snapshotFromSoundState } from '@/lib/mix';
 
 import styles from './cloud-mixes.module.css';
 
-const IMPORTED_PRESETS_KEY = 'rainzen-imported-presets';
+const IMPORTED_PRESETS_KEY = 'sott-imported-presets';
 
 function readImportedPresets(): Array<string> {
   try {

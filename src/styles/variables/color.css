@@ -1,6 +1,6 @@
 :root,
 :root[data-theme='dark'] {
-  /* RainZen brand palette · Obsidian night */
+  /* Sott brand palette · Obsidian night */
   --rz-night: #080b10;
   --rz-dusk: #0f151e;
   --rz-teal: #407d8c;
@@ -253,7 +253,7 @@
 }
 
 :root[data-theme='light'] {
-  /* RainZen brand palette · Alabaster dawn */
+  /* Sott brand palette · Alabaster dawn */
   --rz-night: #f3f5f8;
   --rz-dusk: #ffffff;
   --rz-teal: #0284c7;

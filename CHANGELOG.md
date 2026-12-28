@@ -2,6 +2,22 @@
 
 本文件只记录 Sott（原 RainZen 听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
 
+## 0.4.0 (2026-12-29)
+
+### ⚠️ 破坏性变更（Breaking Changes）
+
+* **仓库更名与技术标识全量统一为 `sott`**：仓库由 `TTITion/RainZen` 更名为 `TTITion/sott`（私有），并将镜像名（`ghcr.io/ttition/sott`）、Docker 用户/容器/卷（`sott`、`sott-ci`、`sott-data`、`sott-logs`）、环境变量（`SOTT_DB_PATH`、`SOTT_PORT`、`SOTT_VERSION`、`SOTT_NEW_PASSWORD`、`SOTT_TRUSTED_CLIENT_IP`）、内部请求头（`x-sott-client-ip`）、Cookie（`sott_session`、`sott_locale`）、数据库与日志文件名（`sott.db`、`sott.log`、`sott-<UTC>.log`）、缓存名（`sott-audio-v1`）、本地存储键（`sott-art-style`、`sott-language`、`sott-tools-layout`、`sott-imported-presets`）、自定义事件/构建插件及品牌 SVG 文件名（`sott-logo-*.svg` / `sott_logo_*`）全部统一为 `sott`。
+* **升级提示**：已有实例升级前请备份原 `rainzen.db` 并迁移/重命名为 `sott.db`，同步更新环境变量为 `SOTT_*` 与挂载卷名；既有登录 Cookie 与旧本地偏好键将失效，需重新登录/同步。
+
+### 📝 文档同步
+
+* 全面更新 `README.md`、`README.en.md`、`CONTRIBUTING.md`、`docs/PROJECT.md` 与 `LICENSE` 中的品牌说明、色板、图标说明、目录及部署文档。
+
+### ✅ 测试与验证
+
+* `src/`、`scripts/`、`tests/`、`Dockerfile`、`docker-compose*.yml`、`.env.example`、`.github/workflows/`、`astro.config.mjs`、`server.mjs`、`package.json`、`LICENSE` 中 `rainzen` 零残留。
+* `biome check .` 0 error、`astro check` 0 errors / 0 warnings（11 hints）、Vitest 123/123（13 文件）、`astro build` 成功（PWA 预缓存 78 项 / 1433.08 KiB）、实时服务 `smoke-api.mjs` 38/38 通过并实测生成 `sott.db`、`sott.log` 与返回 `/brand/sott-logo-dark.svg` `200`。
+
 ## 0.3.9 (2026-12-28)
 
 ### ✨ 品牌升级与界面优化

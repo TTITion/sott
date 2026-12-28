@@ -26,8 +26,8 @@ const iconCopies = [
   ['favicon-32x32.png', 'public/favicon-32x32.png'],
   ['favicon-48x48.png', 'public/favicon-48x48.png'],
   ['icon-512x512.png', 'public/brand/icon-512.png'],
-  ['rainzen_logo_dark.svg', 'public/brand/rainzen-logo-dark.svg'],
-  ['rainzen_logo_light.svg', 'public/brand/rainzen-logo-light.svg'],
+  ['sott_logo_dark.svg', 'public/brand/sott-logo-dark.svg'],
+  ['sott_logo_light.svg', 'public/brand/sott-logo-light.svg'],
 ];
 
 for (const [from, to] of iconCopies) {
@@ -101,4 +101,4 @@ const brandFiles = await Promise.all(
   }),
 );
 
-console.log(['RainZen brand assets generated:', ...brandFiles].join('\n  '));
+console.log(['Sott brand assets generated:', ...brandFiles].join('\n  '));

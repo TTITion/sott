@@ -1,6 +1,6 @@
 export type TabId = 'overview' | 'mixer' | 'library' | 'tools';
 
-export const TAB_CHANGE_EVENT = 'rainzen:tabchange';
+export const TAB_CHANGE_EVENT = 'sott:tabchange';
 
 const TAB_IDS: ReadonlyArray<TabId> = ['overview', 'mixer', 'library', 'tools'];
 

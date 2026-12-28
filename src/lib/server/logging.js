@@ -5,7 +5,7 @@ export const DEFAULT_LOG_TIMEZONE = 'Asia/Shanghai';
 export const DEFAULT_LOG_LEVEL = 'info';
 export const DEFAULT_LOG_FORMAT = 'pretty';
 export const DEFAULT_LOG_COLOR = 'auto';
-export const DEFAULT_LOG_FILE_NAME = 'rainzen.log';
+export const DEFAULT_LOG_FILE_NAME = 'sott.log';
 export const DEFAULT_LOG_MAX_SIZE = '10m';
 export const DEFAULT_LOG_MAX_TOTAL_SIZE = '50m';
 
@@ -420,10 +420,10 @@ function archiveTimestamp(date = new Date()) {
   return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}-${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}-${pad(date.getUTCMilliseconds(), 3)}`;
 }
 
-const ARCHIVE_PATTERN = /^rainzen-\d{8}-\d{6}-\d{3}(?:-\d+)?\.log$/;
+const ARCHIVE_PATTERN = /^sott-\d{8}-\d{6}-\d{3}(?:-\d+)?\.log$/;
 
-// Size-based rotating file sink: writes `rainzen.log` inside `dir`, renames it
-// to `rainzen-<UTC timestamp>.log` when it would exceed `maxSizeBytes`, and
+// Size-based rotating file sink: writes `sott.log` inside `dir`, renames it
+// to `sott-<UTC timestamp>.log` when it would exceed `maxSizeBytes`, and
 // deletes the oldest archives so the directory never exceeds `maxTotalBytes`
 // (a full `maxSizeBytes` is always reserved for the active file).
 export function createFileSink(config = {}, hooks = {}) {
@@ -517,9 +517,9 @@ export function createFileSink(config = {}, hooks = {}) {
     closeFd();
     try {
       const stamp = archiveTimestamp();
-      let target = path.join(dir, `rainzen-${stamp}.log`);
+      let target = path.join(dir, `sott-${stamp}.log`);
       for (let n = 1; fs.existsSync(target); n++) {
-        target = path.join(dir, `rainzen-${stamp}-${n}.log`);
+        target = path.join(dir, `sott-${stamp}-${n}.log`);
       }
       if (fs.existsSync(activePath)) fs.renameSync(activePath, target);
       openActive();
@@ -642,7 +642,7 @@ export function createFileSink(config = {}, hooks = {}) {
   return { write, close, info };
 }
 
-const FILE_SINK_SYMBOL = Symbol.for('rainzen.logging.fileSink');
+const FILE_SINK_SYMBOL = Symbol.for('sott.logging.fileSink');
 
 function normalizeFileConfig(config) {
   const maxSizeBytes = parseLogSize(
@@ -678,7 +678,7 @@ function getSharedFileSink(config) {
     onError(error) {
       try {
         process.stderr.write(
-          `[rainzen] file logging disabled (${config.dir}): ${error?.message || error}\n`,
+          `[sott] file logging disabled (${config.dir}): ${error?.message || error}\n`,
         );
       } catch {}
     },
@@ -710,7 +710,7 @@ export function createLogger(options = {}) {
       onError(error) {
         try {
           stderr.write(
-            `[rainzen] file logging disabled (${options.file.dir}): ${error?.message || error}\n`,
+            `[sott] file logging disabled (${options.file.dir}): ${error?.message || error}\n`,
           );
         } catch {}
       },

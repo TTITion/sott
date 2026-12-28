@@ -154,8 +154,8 @@ export function getClientIp(
   request: Request,
   fallbackAddress = 'local',
 ): string {
-  if (process.env.RAINZEN_TRUSTED_CLIENT_IP === '1') {
-    const managedIp = request.headers.get('x-rainzen-client-ip')?.trim();
+  if (process.env.SOTT_TRUSTED_CLIENT_IP === '1') {
+    const managedIp = request.headers.get('x-sott-client-ip')?.trim();
     if (managedIp) return managedIp.slice(0, 100);
   }
 

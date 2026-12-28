@@ -19,7 +19,7 @@ const scriptPath = path.join(root, 'scripts/migrate-wheesys-db.mjs');
 const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rainzen-migrate-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sott-migrate-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -87,7 +87,7 @@ function readUserVersion(file: string): number {
 
 afterEach(() => {
   closeDb();
-  delete process.env.RAINZEN_DB_PATH;
+  delete process.env.SOTT_DB_PATH;
   for (const dir of tempDirs.splice(0)) {
     fs.rmSync(dir, { force: true, recursive: true });
   }
@@ -97,7 +97,7 @@ describe('migrate-wheesys-db.mjs', () => {
   it('records schema version 1 on a fresh target so the app can run migration v2', () => {
     const dir = makeTempDir();
     const source = path.join(dir, 'legacy.db');
-    const target = path.join(dir, 'rainzen.db');
+    const target = path.join(dir, 'sott.db');
     createLegacySource(source);
 
     runMigration(source, target);
@@ -108,7 +108,7 @@ describe('migrate-wheesys-db.mjs', () => {
     expect(readColumns(target, 'mixes')).toContain('snapshot');
 
     // First app start on that database must succeed and apply migration v2.
-    process.env.RAINZEN_DB_PATH = target;
+    process.env.SOTT_DB_PATH = target;
     resetDbForTests();
     expect(getUserForLogin('legacy_user')?.id).toBe(1);
     expect(getToolLayout(1)).toBeNull();
@@ -118,32 +118,32 @@ describe('migrate-wheesys-db.mjs', () => {
     expect(readColumns(target, 'user_settings')).toContain('settings');
     expect(readUserVersion(target)).toBe(3);
     closeDb();
-    delete process.env.RAINZEN_DB_PATH;
+    delete process.env.SOTT_DB_PATH;
   });
 
   it('does not downgrade an existing upgraded database when re-run', () => {
     const dir = makeTempDir();
     const source = path.join(dir, 'legacy.db');
-    const target = path.join(dir, 'rainzen.db');
+    const target = path.join(dir, 'sott.db');
     createLegacySource(source);
     runMigration(source, target);
 
-    process.env.RAINZEN_DB_PATH = target;
+    process.env.SOTT_DB_PATH = target;
     resetDbForTests();
     saveToolLayout(1, ['notepad']);
     expect(readUserVersion(target)).toBe(3);
     closeDb();
-    delete process.env.RAINZEN_DB_PATH;
+    delete process.env.SOTT_DB_PATH;
 
     // Idempotent re-run against a database already upgraded by the app.
     runMigration(source, target);
 
     expect(readUserVersion(target)).toBe(3);
     expect(readColumns(target, 'tool_layouts')).toContain('layout');
-    process.env.RAINZEN_DB_PATH = target;
+    process.env.SOTT_DB_PATH = target;
     resetDbForTests();
     expect(getToolLayout(1)).toEqual(['notepad']);
     closeDb();
-    delete process.env.RAINZEN_DB_PATH;
+    delete process.env.SOTT_DB_PATH;
   });
 });

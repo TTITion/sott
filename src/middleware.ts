@@ -4,8 +4,7 @@ import { getClientIp } from '@/lib/server/auth';
 import { isCookieSecure, isTrustedProxyEnabled } from '@/lib/server/config';
 import { errorDetails, logger, truncate } from '@/lib/server/logger';
 
-const ACCESS_LOG_HANDLED_BY_SERVER =
-  process.env.RAINZEN_TRUSTED_CLIENT_IP === '1';
+const ACCESS_LOG_HANDLED_BY_SERVER = process.env.SOTT_TRUSTED_CLIENT_IP === '1';
 
 function isHttpsRequest(url: URL, request: Request): boolean {
   if (url.protocol === 'https:' || isCookieSecure()) return true;

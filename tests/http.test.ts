@@ -169,11 +169,11 @@ describe('assertSameOrigin', () => {
   }
 
   it('uses SITE_URL as the expected origin and ignores forwarded headers', () => {
-    process.env.SITE_URL = 'https://rainzen.example.com';
+    process.env.SITE_URL = 'https://sott.example.com';
     delete process.env.TRUST_PROXY;
 
     expect(() =>
-      assertSameOrigin(request('https://rainzen.example.com')),
+      assertSameOrigin(request('https://sott.example.com')),
     ).not.toThrow();
 
     expectAppError(
@@ -215,8 +215,8 @@ describe('assertSameOrigin', () => {
 
     expect(() =>
       assertSameOrigin(
-        request('https://rainzen.example.com', {
-          'x-forwarded-host': 'evil.example, rainzen.example.com',
+        request('https://sott.example.com', {
+          'x-forwarded-host': 'evil.example, sott.example.com',
           'x-forwarded-proto': 'http, https',
         }),
       ),
@@ -226,7 +226,7 @@ describe('assertSameOrigin', () => {
       () =>
         assertSameOrigin(
           request('https://evil.example', {
-            'x-forwarded-host': 'rainzen.example.com',
+            'x-forwarded-host': 'sott.example.com',
             'x-forwarded-proto': 'https',
           }),
         ),
@@ -236,7 +236,7 @@ describe('assertSameOrigin', () => {
   });
 
   it('keeps allowing requests without Origin but rejects Sec-Fetch-Site cross-site', () => {
-    process.env.SITE_URL = 'https://rainzen.example.com';
+    process.env.SITE_URL = 'https://sott.example.com';
     expect(() => assertSameOrigin(request(undefined))).not.toThrow();
     expectAppError(
       () =>

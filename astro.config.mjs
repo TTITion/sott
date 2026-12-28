@@ -18,7 +18,7 @@ import { AstroPWAIntegration } from '@vite-pwa/astro';
  */
 function webkitBackdropFilter() {
   return {
-    name: 'rainzen-webkit-backdrop-filter',
+    name: 'sott-webkit-backdrop-filter',
     hooks: {
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);
@@ -80,10 +80,10 @@ function readIconRuntime() {
  */
 function reactIconsEsm() {
   const runtime = readIconRuntime();
-  const PREFIX = '\0rainzen-icons:';
+  const PREFIX = '\0sott-icons:';
 
   return {
-    name: 'rainzen-react-icons-esm',
+    name: 'sott-react-icons-esm',
     enforce: 'pre',
     resolveId(source) {
       const pack = /^react-icons\/([a-z0-9]+)$/.exec(source);
@@ -205,7 +205,7 @@ export default defineConfig({
             urlPattern: /\/sounds\/.*\.(?:mp3|wav)$/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'rainzen-audio-v1',
+              cacheName: 'sott-audio-v1',
               expiration: {
                 maxEntries: 120,
                 maxAgeSeconds: 60 * 60 * 24 * 30,

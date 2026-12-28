@@ -40,5 +40,5 @@ for (const file of files.sort()) {
 }
 
 console.log(
-  `RainZen hero art exported: ${exported} files from ${files.length} masters.`,
+  `Sott hero art exported: ${exported} files from ${files.length} masters.`,
 );

@@ -10,14 +10,14 @@ import {
 import { AppError } from '@/lib/server/http';
 
 beforeEach(() => {
-  process.env.RAINZEN_DB_PATH = ':memory:';
+  process.env.SOTT_DB_PATH = ':memory:';
   process.env.BCRYPT_COST = '4';
   resetDbForTests();
 });
 
 afterAll(() => {
   closeDb();
-  delete process.env.RAINZEN_DB_PATH;
+  delete process.env.SOTT_DB_PATH;
   delete process.env.BCRYPT_COST;
 });
 

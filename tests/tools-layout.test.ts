@@ -10,13 +10,13 @@ import {
 import { DEFAULT_TOOL_LAYOUT, sanitizeToolLayout, TOOL_IDS } from '@/lib/tools';
 
 beforeEach(() => {
-  process.env.RAINZEN_DB_PATH = ':memory:';
+  process.env.SOTT_DB_PATH = ':memory:';
   resetDbForTests();
 });
 
 afterAll(() => {
   closeDb();
-  delete process.env.RAINZEN_DB_PATH;
+  delete process.env.SOTT_DB_PATH;
 });
 
 describe('sanitizeToolLayout', () => {

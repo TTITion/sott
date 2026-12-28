@@ -6,7 +6,7 @@ export type ArtStyle = 'manga' | 'clay';
 export const ART_STYLES: ReadonlyArray<ArtStyle> = ['manga', 'clay'];
 export const DEFAULT_ART_STYLE: ArtStyle = 'manga';
 
-export const ART_STYLE_STORAGE_KEY = 'rainzen-art-style';
+export const ART_STYLE_STORAGE_KEY = 'sott-art-style';
 export const ART_STYLE_EVENT = 'artstylechange';
 
 export type HeroArtKey =

@@ -377,7 +377,7 @@ describe('log file rotation', () => {
   });
 
   it('rotates the active file and caps the total size on disk', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'rainzen-log-'));
+    const dir = mkdtempSync(join(tmpdir(), 'sott-log-'));
     try {
       const maxSizeBytes = 400;
       const maxTotalBytes = 1000;
@@ -389,7 +389,7 @@ describe('log file rotation', () => {
         timeZone: 'UTC',
       });
 
-      expect(logger.logFile?.file).toBe(join(dir, 'rainzen.log'));
+      expect(logger.logFile?.file).toBe(join(dir, 'sott.log'));
       for (let i = 0; i < 40; i++) {
         logger.info('http.request', {
           durationMs: i,
@@ -403,12 +403,12 @@ describe('log file rotation', () => {
       logger.close();
 
       const names = readdirSync(dir).sort();
-      const active = names.filter(name => name === 'rainzen.log');
-      const archives = names.filter(name => name !== 'rainzen.log');
+      const active = names.filter(name => name === 'sott.log');
+      const archives = names.filter(name => name !== 'sott.log');
       expect(active).toHaveLength(1);
       expect(archives.length).toBeGreaterThanOrEqual(2);
       for (const name of archives) {
-        expect(name).toMatch(/^rainzen-\d{8}-\d{6}-\d{3}(?:-\d+)?\.log$/);
+        expect(name).toMatch(/^sott-\d{8}-\d{6}-\d{3}(?:-\d+)?\.log$/);
       }
 
       let totalBytes = 0;
@@ -421,7 +421,7 @@ describe('log file rotation', () => {
       }
       expect(totalBytes).toBeLessThanOrEqual(maxTotalBytes);
 
-      const activeText = readFileSync(join(dir, 'rainzen.log'), 'utf8');
+      const activeText = readFileSync(join(dir, 'sott.log'), 'utf8');
       expect(activeText).toContain('entry-39');
     } finally {
       rmSync(dir, { force: true, recursive: true });
@@ -429,7 +429,7 @@ describe('log file rotation', () => {
   });
 
   it('shares one rotated file between logger instances via LOG_DIR', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'rainzen-shared-log-'));
+    const dir = mkdtempSync(join(tmpdir(), 'sott-shared-log-'));
     const previousDir = process.env.LOG_DIR;
     const previousFormat = process.env.LOG_FORMAT;
     try {
@@ -446,7 +446,7 @@ describe('log file rotation', () => {
         stderr: sink,
         timeZone: 'UTC',
       });
-      expect(first.logFile?.file).toBe(join(dir, 'rainzen.log'));
+      expect(first.logFile?.file).toBe(join(dir, 'sott.log'));
       first.info('server.start', {
         host: '0.0.0.0',
         port: 8080,
@@ -457,7 +457,7 @@ describe('log file rotation', () => {
       second.info('auth.logout', { ip: '127.0.0.1', userId: 1 });
       closeFileSink();
 
-      const lines = readFileSync(join(dir, 'rainzen.log'), 'utf8')
+      const lines = readFileSync(join(dir, 'sott.log'), 'utf8')
         .trim()
         .split('\n');
       expect(lines).toHaveLength(2);

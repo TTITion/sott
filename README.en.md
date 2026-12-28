@@ -1,32 +1,36 @@
 <p align="center">
-  <img src="assets/banner.jpg" alt="RainZen 听雨 — Natural Rain Sounds for Deep Sleep" width="900" />
+  <img src="assets/banner.jpg" alt="Sott — Tuned To Quiet" width="900" />
 </p>
 
 <p align="center">
   <a href="README.md">简体中文</a>（默认） | <strong>English</strong>
 </p>
 
-# RainZen 听雨
+# Sott · Tuned To Quiet
+
+> Formerly **RainZen (听雨)**. The repository has been renamed to **`TTITion/sott`** (private). Image names, environment variables, volume names, database/log files, cookies, localStorage keys and internal identifiers are now unified under **`sott`**.
 
 Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base project) · [wheesys/moodist](https://github.com/wheesys/moodist) (reference fork).
 
-RainZen (听雨) is a self-hosted rain sound sanctuary and ambient mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm night-blue visual identity (since v0.3.0: four tabs — Overview / Mixer / Library / Tools — with lightweight dual-theme glass, edgeless hero artwork and a live FFT spectrum), full English and Simplified Chinese support, and optional account-backed cloud presets and tool layouts. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the RainZen brand, illustration and transparent icon pack are original brand assets included in `brand/`.
+**Sott** (*Tuned To Quiet*) is a self-hosted ambient soundscape sanctuary and mixer built around a simple promise: **clouds drift, rain falls, stillness settles in**. It pairs 84 curated nature and ambient sounds with a calm dual-theme glass visual identity (four tabs — Overview / Mixer / Library / Tools — with full-bleed hero artwork and a live FFT spectrum), full Simplified Chinese and English support, and optional account-backed cloud presets, settings sync, and tool layouts. It is an independent fork built on [Moodist](https://github.com/remvze/moodist) by Maze; the Sott brand, illustration and transparent icon pack are original brand assets included in `brand/`.
 
-> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the current architecture, design tokens, scene media/copy linkage, tools-layout API, testing and release workflow (Chinese).
+> **Developers: see [docs/PROJECT.md](docs/PROJECT.md)** for the current architecture, design tokens, scene media/copy linkage, tools-layout API, security headers, testing and release workflow (Chinese).
 
 ## Visual identity
 
-The RainZen visual system uses the following brand palette:
+Sott uses the **B1 lockup** (`48px` vertical waveform mark + `8px` gap + stacked `Oxanium` wordmark **`Sott`** / **`Tuned To Quiet`** with an amber **`o`**; `Oxanium` is self-hosted via Astro fonts). The topbar renders an inline dual-theme SVG so light/dark switches are instant with zero extra requests.
 
-| Token | HEX | Role |
-|---|---|---|
-| Night Ink | `#0A1220` | Main background |
-| Dusk Blue | `#16243A` | Cards, panels, surfaces |
-| Zen Teal | `#407D8C` | Ripples, secondary accents |
-| Zen Gold | `#EAA63F` | Primary actions, crescent, highlights |
-| Moon White | `#FFF5E6` | Primary text and light edges |
+Core brand palette (Obsidian dark / Alabaster light):
 
-Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons and logos live in `brand/transparent-icon-pack/`. The browser tab icon (ICO/PNG/SVG) is fixed to the dark-theme mark (white inner strokes) for both themes. The PWA manifest icons (`/assets/pwa/*.png`) and the Apple Touch icon use the light-theme mark (navy inner strokes; Apple Touch on the `#f3f5f8` light canvas) so browsers and launchers render them with full contrast on their light tiles, while the site itself still defaults to dark. The topbar LOGO swaps between the dark and light SVGs with the active theme. `pnpm brand:assets` syncs the icon pack into `public/`, builds the 180px Apple Touch icon (light variant), and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`. The UI also offers an artwork style switch (manga / 3D clay diorama, default `manga`); browsers and installed PWAs keep the address/status bar tint in sync with the topbar via the theme-aware `theme-color`.
+| Role | Obsidian (Dark) | Alabaster (Light) | Usage |
+|---|---|---|---|
+| Canvas | `#080B10` | `#F3F5F8` | Main page background |
+| Surface | `#0F151E` | `#FFFFFF` | Cards, panels, surfaces |
+| Brand Cyan (`--brand-cyan` / `--color-accent`) | `#38BDF8` | `#0369A1` (mark `#0284C7`) | Interactive accent, ripples, wordmark |
+| Brand Amber (`--brand-amber` / `--color-amber`) | `#F5B041` | `#D97706` | Primary actions, centre dot, letter `o`, account/save semantics |
+| Mark Core (`--brand-core`) | `#F1F5F9` | `#0F172A` | Centre waveform bar and primary text |
+
+Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons live in `brand/transparent-icon-pack/`: the browser tab icon (ICO/PNG/SVG), **PWA manifest icons (`/assets/pwa/*.png`)**, and **Apple Touch icon (`#080b10` dark canvas, 180px)** all default to the **dark-theme mark** (white inner strokes), matching the dark default theme and splash background. `pnpm brand:assets` syncs the icon pack into `public/`, builds the dark 180px Apple Touch icon, and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`. The UI also offers an artwork style switch (manga / 3D clay diorama, default `manga`); browsers and installed PWAs keep the address/status bar tint in sync with the topbar via the theme-aware `theme-color`.
 
 ## Features
 
@@ -39,9 +43,9 @@ Obsidian dark mode is the default theme; the Alabaster light theme is available 
 - **Tools tab** — a fourth top tab collects nine calm tools as cards (sleep timer, countdown, notepad, todo, 4-7-8 breathing guide with a tap-to-toggle circle and per-second countdown, binaural beats, isochronic tones, Lofi player, music radio) in one ungrouped three-column grid; any card can be dragged anywhere (on touch screens the drag handle is enlarged and holding near a viewport edge auto-scrolls the list), removed and re-added freely; guests persist locally and signed-in accounts sync through `GET/PUT /api/tools-layout`. Tool actions, the radio play key, sliders and checkboxes use the shared glass + sky-accent language (no gold), with solid accent while running. The main menu is trimmed to language/theme, presets/shuffle/share, and settings/shortcuts/about.
 - **Overview “My presets”** — switch between Quick scenes and My presets next to the scenes; guests see local presets, signed-in users also see cloud presets. Save-preset buttons sit next to mixer Add track / Clear and Restore scene.
 - **Scene-linked hero media & copy** — artwork, ambient wash, title and intro are resolved through the `scene-images.ts` / `scene-content.ts` registries and cross-fade when the preset or scene changes. The empty mix, classic scenes and an untouched default preset use the default artwork with “Clouds drift, rain falls, stillness settles in”; the six quick scenes each have their own artwork and short title; custom mixes and saved schemes use the custom artwork with “Mix Your Way, Listen at Ease”. Sixteen masters (manga / clay × eight themes) are exported at 960w and 1440w and only the active skin is fetched first.
-- **PWA** — installable with an app-shell precache (~1.35 MB, 68 entries); the ~105 MB sound library is fetched on demand and cached per sound at runtime. Dark/light/system themes, with the theme color synced to the address bar and installed-app status bar.
+- **PWA** — installable with an app-shell precache (~1.40 MB, 78 entries); the ~104 MB sound library and hero WebP artwork are fetched on demand and cached at runtime. Dark/light/system themes, with the theme color synced to the address bar and installed-app status bar.
 - **Single-container self-hosting** — one Node process serves prerendered pages and the runtime API; data lives in a mounted SQLite volume.
-- **Readable logs with automatic rotation** — HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes are written as human-readable single lines (`LOG_FORMAT=pretty`; set `json` for log collectors). In Docker they are also stored in the mounted `rainzen-logs` volume at `/app/logs/rainzen.log` and rotated by `LOG_MAX_SIZE` (per-file rotation size) and `LOG_MAX_TOTAL_SIZE` (total size cap, oldest archives removed first); timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
+- **Readable logs with automatic rotation** — HTTP access (IP, method, path, status, duration), registration/login/logout and cloud mix changes are written as human-readable single lines (`LOG_FORMAT=pretty`; set `json` for log collectors). In Docker they are also stored in the mounted `sott-logs` volume at `/app/logs/sott.log` and rotated by `LOG_MAX_SIZE` (per-file rotation size) and `LOG_MAX_TOTAL_SIZE` (total size cap, oldest archives removed first); timestamps default to `Asia/Shanghai` and can be changed with `TZ`.
 
 ## Quick start (local development)
 
@@ -52,7 +56,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:4321. The database is created automatically at `data/rainzen.db`.
+Open http://localhost:4321. The database is created automatically at `data/sott.db`.
 
 Production build:
 
@@ -67,7 +71,7 @@ The production entrypoint `server.mjs` serves the built app and writes readable 
 
 Two compose files are provided:
 
-- [`docker-compose.example.yml`](docker-compose.example.yml) — recommended user deployment. It pulls the prebuilt multi-architecture image from GitHub Container Registry and stores SQLite and logs in the `rainzen-data` and `rainzen-logs` volumes.
+- [`docker-compose.example.yml`](docker-compose.example.yml) — recommended user deployment. It pulls the prebuilt multi-architecture image from GitHub Container Registry and stores SQLite and logs in the `sott-data` and `sott-logs` volumes.
 - [`docker-compose.yml`](docker-compose.yml) — builds the image from this checkout using `Dockerfile`; use it when you want to modify the code or bake a different `SITE_URL` yourself.
 
 ### Deploy the prebuilt image
@@ -77,40 +81,40 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `RAINZEN_VERSION` (default `0.3.9`, overrides the image tag) and `RAINZEN_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `SOTT_VERSION` (default `0.4.0`, overrides the image tag) and `SOTT_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.3.9**:
+Releases are driven by version tags. The current version is **0.4.0**:
 
 ```bash
-docker pull ghcr.io/ttition/rainzen:0.3.9
-docker run -d --name rainzen -p 8080:8080 \
+docker pull ghcr.io/ttition/sott:0.4.0
+docker run -d --name sott -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
-  -v rainzen-data:/app/data \
-  -v rainzen-logs:/app/logs \
-  ghcr.io/ttition/rainzen:0.3.9
+  -v sott-data:/app/data \
+  -v sott-logs:/app/logs \
+  ghcr.io/ttition/sott:0.4.0
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.3.9` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/rainzen:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/RainZen/releases). See the [container package](https://github.com/TTITion/RainZen/pkgs/container/rainzen) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.4.0` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/sott:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/sott/releases). See the [container package](https://github.com/TTITion/sott/pkgs/container/sott) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.3.9 -m "Sott 0.3.9"
-git push origin v0.3.9
+git tag -a v0.4.0 -m "Sott 0.4.0"
+git push origin v0.4.0
 ```
 
 ### Build from source with Docker Compose
 
 ```bash
 cp .env.example .env
-# Set SITE_URL to the address your users open, e.g. https://rainzen.example.com
+# Set SITE_URL to the address your users open, e.g. https://sott.example.com
 docker compose up -d --build
 curl http://localhost:8080/api/health
 ```
 
-`SITE_URL` and `PUBLIC_REPO_URL` are build args for the local build, so rebuild the image after changing them. SQLite data is stored in the `rainzen-data` volume at `/app/data` and log files in the `rainzen-logs` volume at `/app/logs`; both survive container restarts and rebuilds.
+`SITE_URL` and `PUBLIC_REPO_URL` are build args for the local build, so rebuild the image after changing them. SQLite data is stored in the `sott-data` volume at `/app/data` and log files in the `sott-logs` volume at `/app/logs`; both survive container restarts and rebuilds.
 
 ### Docker image parameters
 
@@ -118,11 +122,11 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/rainzen:<version>` | Multi-architecture release tags such as `0.3.9` and `latest`, built for `linux/amd64` and `linux/arm64`. |
-| Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `RAINZEN_PORT`. |
-| Data volume | `/app/data` (`DATA_DIR`) | Holds `rainzen.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
-| Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `rainzen.log` and rotated archives `rainzen-<UTC timestamp>.log`; the example compose file mounts the `rainzen-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |
-| Runtime user | `rainzen` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
+| Image | `ghcr.io/ttition/sott:<version>` | Multi-architecture release tags such as `0.4.0` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `SOTT_PORT`. |
+| Data volume | `/app/data` (`DATA_DIR`) | Holds `sott.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
+| Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `sott.log` and rotated archives `sott-<UTC timestamp>.log`; the example compose file mounts the `sott-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |
+| Runtime user | `sott` (uid `1001`, gid `1001`) | The container runs as non-root; a bind-mounted host directory must be writable by uid `1001`. |
 | Healthcheck | `GET /api/health` every 30s | Built-in check with a 20s start period, 5s timeout and 3 retries; `/api/health` verifies database connectivity. |
 | Runtime | Node 24 Alpine + production-only dependencies | Entrypoint `node ./server.mjs` (readable or JSON logs + rotated file logging + Node standalone server); `NODE_ENV=production` is set in the image. |
 
@@ -131,7 +135,7 @@ curl http://localhost:8080/api/health
 | Argument | Default | Description |
 |---|---|---|
 | `SITE_URL` | `http://localhost:8080` | Base URL embedded in prerendered HTML for canonical, hreflang and Open Graph tags. Rebuild or publish a new tag to change it. The official publish workflow reads the repository variable `SITE_URL` and falls back to `http://localhost:8080` when unset. |
-| `PUBLIC_REPO_URL` | empty → upstream Moodist | Target of "View source" links, baked into static pages. Official GHCR releases set it to `https://github.com/TTITion/RainZen`. |
+| `PUBLIC_REPO_URL` | empty → upstream Moodist | Target of "View source" links, baked into static pages. Official GHCR releases set it to `https://github.com/TTITion/sott`. |
 
 **Runtime environment variables**
 
@@ -142,11 +146,11 @@ curl http://localhost:8080/api/health
 | `LOG_LEVEL` | `info` | Minimum log level: `debug`, `info`, `warn` or `error`. `debug` also logs `/api/health` checks; warnings and errors go to stderr on the terminal. |
 | `LOG_FORMAT` | `pretty` | Log format: `pretty` writes human-readable single lines (`time [TAG] LEVEL message`, colored when stdout is a terminal or `LOG_COLOR=always`); `json` writes one JSON object per line for log collectors. |
 | `LOG_COLOR` | `always` in Docker/compose; `auto` otherwise | ANSI colors for `pretty`: `auto` (only TTYs without `NO_COLOR`), `always` (also when piped, so `docker logs -f` renders colors) or `never`. Files written to `LOG_DIR` never contain ANSI codes. |
-| `LOG_DIR` | `/app/logs` in the image and compose; unset = no files | Directory for rotated log files. Compose mounts the `rainzen-logs` volume at `/app/logs`; leave empty to log to stdout/stderr only. If the directory is not writable the server falls back to stdout/stderr only. |
-| `LOG_MAX_SIZE` | `10m` | Per-file rotation size: once the next line would push `rainzen.log` past this size it is renamed to `rainzen-<UTC timestamp>.log` and a fresh file is started. Accepts byte counts or `512k`, `10m`, `1g` (1k = 1024 bytes). |
+| `LOG_DIR` | `/app/logs` in the image and compose; unset = no files | Directory for rotated log files. Compose mounts the `sott-logs` volume at `/app/logs`; leave empty to log to stdout/stderr only. If the directory is not writable the server falls back to stdout/stderr only. |
+| `LOG_MAX_SIZE` | `10m` | Per-file rotation size: once the next line would push `sott.log` past this size it is renamed to `sott-<UTC timestamp>.log` and a fresh file is started. Accepts byte counts or `512k`, `10m`, `1g` (1k = 1024 bytes). |
 | `LOG_MAX_TOTAL_SIZE` | `50m` | Total size cap for every log file in `LOG_DIR` (active file plus rotated archives); the oldest archives are deleted first. Values below `LOG_MAX_SIZE` are treated as `LOG_MAX_SIZE`. |
 | `DATA_DIR` | `/app/data` | Directory containing the SQLite database. If changed, mount the persistent volume at the new path. |
-| `RAINZEN_DB_PATH` | `$DATA_DIR/rainzen.db` | Explicit database file path override; also honoured by the admin scripts. Keep it inside the mounted volume if changed. |
+| `SOTT_DB_PATH` | `$DATA_DIR/sott.db` | Explicit database file path override; also honoured by the admin scripts. Keep it inside the mounted volume if changed. |
 | `HOST` | `0.0.0.0` | Bind address inside the container. Keep `0.0.0.0` so published ports work. |
 | `PORT` | `8080` | Internal listen port; update the port mapping if changed (the healthcheck follows `PORT` automatically). |
 | `ALLOW_REGISTRATION` | `true` | Enables `POST /api/auth/register`. Set to `false` (`0`, `no`, `off` also accepted) after creating accounts to close public registration; existing accounts can still log in. |
@@ -159,24 +163,24 @@ curl http://localhost:8080/api/health
 | `RATE_LIMIT_LOGIN_USER_MAX` | `10` | Maximum failed login attempts per username (case-insensitive) in a rolling 10-minute window. |
 | `RATE_LIMIT_REGISTER_MAX` | `10` | Maximum registration attempts per client IP per hour. |
 
-Set a `RATE_LIMIT_*` variable to `0` (or a negative value) to disable that specific check. Admin scripts additionally read `RAINZEN_DB_PATH` and, for `reset-password`, `RAINZEN_NEW_PASSWORD`; they are never needed by the running server. `SMOKE_BASE_URL` is only used by the local smoke-test script.
+Set a `RATE_LIMIT_*` variable to `0` (or a negative value) to disable that specific check. Admin scripts additionally read `SOTT_DB_PATH` and, for `reset-password`, `SOTT_NEW_PASSWORD`; they are never needed by the running server. `SMOKE_BASE_URL` is only used by the local smoke-test script.
 
 For HTTPS, terminate TLS at a reverse proxy (Caddy, Nginx, Traefik), forward to container port `8080`, and set `SITE_URL=https://…` plus `TRUST_PROXY=true`. The proxy must set or overwrite `X-Forwarded-For` (for example Nginx `$proxy_add_x_forwarded_for`, which appends the real client address; Caddy does this by default), `X-Forwarded-Host` and `X-Forwarded-Proto: https`. The app reads the last `X-Forwarded-For` entry as the client IP for rate limiting and logs. HTTPS deployments (`SITE_URL=https://…`, `COOKIE_SECURE=true` or a trusted proxy sending `X-Forwarded-Proto: https`) receive `Strict-Transport-Security: max-age=15552000` and `Secure` session cookies; plain HTTP deployments do not send HSTS. Every response carries `Permissions-Policy: camera=(), microphone=(), geolocation=()`. To use a custom domain with the prebuilt image, set the repository variable `SITE_URL` before publishing a tag (or build yourself with `docker build --build-arg SITE_URL=https://…`); passing runtime `SITE_URL` alone only updates runtime cookie/HSTS/origin behaviour, not the prerendered canonical/OG URLs.
 
 ### Container logs
 
-By default logs are written as **human-readable single lines** to stdout/stderr (so `docker logs` and `docker compose logs` are easy to read) and, in the Docker image and compose files, also to `/app/logs/rainzen.log` inside the mounted `rainzen-logs` volume:
+By default logs are written as **human-readable single lines** to stdout/stderr (so `docker logs` and `docker compose logs` are easy to read) and, in the Docker image and compose files, also to `/app/logs/sott.log` inside the mounted `sott-logs` volume:
 
 ```bash
-docker compose -f docker-compose.example.yml logs -f rainzen
-# or read the persisted file directly (older content moves to /app/logs/rainzen-<UTC timestamp>.log)
-docker compose -f docker-compose.example.yml exec rainzen tail -f /app/logs/rainzen.log
+docker compose -f docker-compose.example.yml logs -f sott
+# or read the persisted file directly (older content moves to /app/logs/sott-<UTC timestamp>.log)
+docker compose -f docker-compose.example.yml exec sott tail -f /app/logs/sott.log
 ```
 
 Example lines:
 
 ```text
-2026-12-20 09:52:47.120 [SERVER  ] INFO   listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/rainzen.log
+2026-12-20 09:52:47.120 [SERVER  ] INFO   listening on http://0.0.0.0:8080 · timezone Asia/Shanghai · level info · trust proxy off · logFormat=pretty logFile=/app/logs/sott.log
 2026-12-20 09:52:49.398 [HTTP    ] INFO   GET /zh 200 · 4ms · 203.0.113.10 · Chrome 159 / Windows
 2026-12-20 09:52:52.789 [AUTH    ] INFO   auth.login.success · ip=203.0.113.10 userId=1 username=alice
 2026-12-20 09:52:54.012 [AUTH    ] WARN   auth.login.failure · ip=203.0.113.10 reason=INVALID_CREDENTIALS username=alice
@@ -184,7 +188,7 @@ Example lines:
 ```
 
 - Each line reads `date time [TAG] LEVEL message`: `[TAG]` is the event category (`[HTTP    ]`, `[SERVER  ]`, `[AUTH    ]`, `[MIX     ]`, `[TOOLS   ]`, `[SETTINGS]`, `[API     ]`); levels are `INFO`, `WARN`, `ERROR` or `DEBUG` (warnings/errors go to stderr). Access logs show `METHOD path status · duration · client IP · browser major / OS` — the User-Agent is condensed for console readability (e.g. `Edge 159 / Android`, `curl 8`) while `LOG_FORMAT=json` and the JSON fields keep the raw value. Other events are `event · key=value` pairs (values containing spaces are quoted). Colors (green 2xx/3xx, yellow 4xx/WARN, red 5xx/ERROR, colored tags) are enabled on TTYs, or always with `LOG_COLOR=always` (the Docker image default, so `docker logs -f` stays colored); the log file always gets the same lines without ANSI codes.
-- **Rotation and size limits**: the active file in `LOG_DIR` is `rainzen.log`; when the next line would push it past `LOG_MAX_SIZE` (default `10m`, rotation size) it is renamed to `rainzen-<UTC timestamp>.log` and a fresh `rainzen.log` is opened. The active file plus all archives never exceed `LOG_MAX_TOTAL_SIZE` (default `50m`, total size cap); the oldest archives are deleted first. Both can be set in `.env` or compose `environment` (for example `LOG_MAX_SIZE=5m`, `LOG_MAX_TOTAL_SIZE=30m`) and accept `512k`, `10m`, `1g` or plain byte counts (1k = 1024 bytes). A `LOG_MAX_TOTAL_SIZE` below `LOG_MAX_SIZE` is treated as `LOG_MAX_SIZE` (active file only).
+- **Rotation and size limits**: the active file in `LOG_DIR` is `sott.log`; when the next line would push it past `LOG_MAX_SIZE` (default `10m`, rotation size) it is renamed to `sott-<UTC timestamp>.log` and a fresh `sott.log` is opened. The active file plus all archives never exceed `LOG_MAX_TOTAL_SIZE` (default `50m`, total size cap); the oldest archives are deleted first. Both can be set in `.env` or compose `environment` (for example `LOG_MAX_SIZE=5m`, `LOG_MAX_TOTAL_SIZE=30m`) and accept `512k`, `10m`, `1g` or plain byte counts (1k = 1024 bytes). A `LOG_MAX_TOTAL_SIZE` below `LOG_MAX_SIZE` is treated as `LOG_MAX_SIZE` (active file only).
 - **JSON mode**: set `LOG_FORMAT=json` for log collectors; stdout/stderr and the log file switch to one JSON object per line (fields as listed in the table below), for example:
   ```json
   {"time":"2026-12-17T11:32:35.456+08:00","level":"info","event":"http.request","method":"GET","path":"/zh","status":200,"durationMs":5,"ip":"203.0.113.10","userAgent":"Mozilla/5.0 ..."}
@@ -212,17 +216,17 @@ Example lines:
 
 - **Guest mode**: selecting sounds, favorites, local presets, theme, notes, and todos stay in your browser's local storage. No account is required and no data is sent to the server.
 - **Optional account**: only a username, a bcrypt password hash, saved mixes (`{version: 1, sounds: {…}}`), and session records are stored in your self-hosted SQLite database. No email address is collected and there is no password-recovery flow.
-- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie (`rainzen_session`); HTTPS deployments (`SITE_URL=https://…` or `COOKIE_SECURE=true`) add `Secure` and send `Strict-Transport-Security`. The database stores only the token's SHA-256 hash. Logging out revokes the session.
+- Sessions use a random token in an `HttpOnly`, `SameSite=Lax` cookie (`sott_session`); HTTPS deployments (`SITE_URL=https://…` or `COOKIE_SECURE=true`) add `Secure` and send `Strict-Transport-Security`. The database stores only the token's SHA-256 hash. Logging out revokes the session.
 - External connections happen only when you use them: music radio (Radio Browser API and station streams/favicons) and the Lofi YouTube player. Fonts are bundled at build time.
 
 ### Backups and restore
 
 ```bash
 # Run from a checkout, or inside the container if the volume is mounted
-pnpm backup --db /path/to/rainzen.db --out backups/rainzen-backup.db
+pnpm backup --db /path/to/sott.db --out backups/sott-backup.db
 ```
 
-Restore by stopping the service, replacing `rainzen.db` with the backup (remove stale `rainzen.db-wal` and `rainzen.db-shm` files first), and starting it again.
+Restore by stopping the service, replacing `sott.db` with the backup (remove stale `sott.db-wal` and `sott.db-shm` files first), and starting it again.
 
 ### Admin scripts
 
@@ -230,21 +234,21 @@ Run these from a checkout with pnpm, or inside the runtime container with `node`
 
 ```bash
 # Reset a password and revoke that user's sessions (password is read from env, never printed)
-RAINZEN_DB_PATH=./data/rainzen.db RAINZEN_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
+SOTT_DB_PATH=./data/sott.db SOTT_NEW_PASSWORD='a-new-password' pnpm reset:password <username>
 
 # Import accounts and mixes from a wheesys/moodist SQLite database
-pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db --dry-run
-pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/rainzen.db
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/sott.db --dry-run
+pnpm migrate:wheesys --source /path/to/wheesys/data/users.db --target ./data/sott.db
 ```
 
 Inside a container started from `docker-compose.example.yml`, for example:
 
 ```bash
-docker compose -f docker-compose.example.yml exec rainzen node scripts/backup-db.mjs --out /app/data/backups/rainzen-backup.db
-docker compose -f docker-compose.example.yml exec -e RAINZEN_NEW_PASSWORD='a-new-password' rainzen node scripts/reset-password.mjs <username>
+docker compose -f docker-compose.example.yml exec sott node scripts/backup-db.mjs --out /app/data/backups/sott-backup.db
+docker compose -f docker-compose.example.yml exec -e SOTT_NEW_PASSWORD='a-new-password' sott node scripts/reset-password.mjs <username>
 ```
 
-The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Fresh target databases are stamped with `user_version = 1` so the first server start applies migration v2 (tool-layout table) and v3 (cloud settings table); databases already at a newer version are left untouched. Speed, pitch/rate, and random-effect settings from wheesys are not part of RainZen's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
+The migration script keeps existing password hashes (they are rehashed on the next login), normalises legacy volumes stored as `0–1` or `0–100`, drops unknown sound IDs, and is idempotent. Fresh target databases are stamped with `user_version = 1` so the first server start applies migration v2 (tool-layout table) and v3 (cloud settings table); databases already at a newer version are left untouched. Speed, pitch/rate, and random-effect settings from wheesys are not part of Sott's mix format and are not migrated. Use `--skip-test-users` to skip usernames starting with `test`, `testuser`, or `jwt`.
 
 ## Mix format and API
 
@@ -276,8 +280,8 @@ API errors are language-neutral codes (for example `INVALID_CREDENTIALS`, `INVAL
 ## Running online (GitHub and beyond)
 
 - **GitHub repository + Actions**: GitHub is a good home for the code and CI. Pushes and pull requests run formatting, type checks, unit tests, the production build and the API smoke test (see `.github/workflows/ci.yml`). Version tags (`v*`) additionally trigger `.github/workflows/docker-publish.yml`, which builds, smoke-tests and publishes multi-architecture (`linux/amd64`, `linux/arm64`) images as `ghcr.io/<owner>/<repo>:<version>` and creates a GitHub Release with source archives (set the repository variable `SITE_URL` to your public URL first).
-- **Full app (with accounts and cloud mixes)**: this needs a long-lived Node process and a persistent disk for `rainzen.db`. Deploy the included `Dockerfile` or the published GHCR image to any container host that supports volumes (a small VPS, Render, Railway, Fly.io, etc.). Set `SITE_URL`, mount a volume at `/app/data`, and keep only one replica unless you move SQLite to a networked database.
-- **GitHub Pages**: Pages only serves static files. It can host a read-only/static showcase, but account login and cloud mix APIs will not work there. Use a container deployment for the complete RainZen experience.
+- **Full app (with accounts and cloud mixes)**: this needs a long-lived Node process and a persistent disk for `sott.db`. Deploy the included `Dockerfile` or the published GHCR image to any container host that supports volumes (a small VPS, Render, Railway, Fly.io, etc.). Set `SITE_URL`, mount a volume at `/app/data`, and keep only one replica unless you move SQLite to a networked database.
+- **GitHub Pages**: Pages only serves static files. It can host a read-only/static showcase, but account login and cloud mix APIs will not work there. Use a container deployment for the complete Sott experience.
 
 ## Development scripts
 
@@ -307,14 +311,14 @@ SMOKE_BASE_URL=http://127.0.0.1:8080 pnpm smoke:api
 - `src/lib/server/` — SQLite schema/migrations (v1–v3), sessions, password hashing, rate limiting, HTTP helpers and logging.
 - `src/pages/api/` — auth, mix, tools-layout and settings endpoints; `src/pages/index.astro` (Chinese default), `src/pages/en.astro` (English) and `src/pages/zh.astro` (Chinese alias) are prerendered.
 - `src/components/` — `topbar/`, `hero/`, `scenes/`, `mixer/`, `library/`, `tools/`, `player/`, `account/`, `cloud/`, `toolbar/`, `modals/` and other UI; `src/styles/` holds the dual-theme tokens and base styles.
-- `tests/` — Vitest unit tests (12 files covering mixes, migration, auth/rate limits, HTTP security, settings sync, logging and i18n parity); `docs/PROJECT.md` — full development and deployment notes (Chinese).
+- `tests/` — Vitest unit tests (13 files covering mixes, migration, auth/rate limits, HTTP security, settings sync, logging, hardening boundaries and i18n parity); `docs/PROJECT.md` — full development and deployment notes (Chinese).
 - `scripts/` — backup, password reset, wheesys migration, API smoke test, brand and responsive hero asset generation.
 
 ## Upstream tracking
 
 - Base project: `remvze/moodist` v3.1.1, commit `11c0be2200116a3635880d600fd6953899cc51a3` (2026-09-27)
 - Reference-only fork: `wheesys/moodist`, commit `a9c38cf529fcd8af88ee180663788cd3d089a578` (2025-11-19); not tracked as a branch
-- RainZen-specific work (brand identity, bilingual UI, accounts, cloud mixes, deployment) is applied as normal commits on top of the v3.1.1 baseline. The RainZen visual identity replaces the upstream demo imagery and earlier brand assets.
+- Sott-specific (formerly RainZen) work (brand identity, bilingual UI, accounts, cloud mixes, deployment) is applied as normal commits on top of the v3.1.1 baseline. The Sott visual identity replaces the upstream demo imagery and earlier brand assets.
 
 ### Staying in sync
 
@@ -331,13 +335,13 @@ Upstream changes that touch UI copy will usually conflict with our i18n extracti
 
 ### Upstream and attribution
 
-RainZen (听雨) is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) v3.1.1 (commit `11c0be2200116a3635880d600fd6953899cc51a3`, MIT License, Copyright (c) 2023 MAZE). The Chinese copy and the cloud-mix concept were informed by [wheesys/moodist](https://github.com/wheesys/moodist) (commit `a9c38cf529fcd8af88ee180663788cd3d089a578`, also MIT); no source files, database contents or credentials from that fork are included in this repository — its translation strings and data conventions were used as reference and the cloud feature was reimplemented.
+Sott (formerly RainZen / 听雨) is an independent fork of [remvze/moodist](https://github.com/remvze/moodist) v3.1.1 (commit `11c0be2200116a3635880d600fd6953899cc51a3`, MIT License, Copyright (c) 2023 MAZE). The Chinese copy and the cloud-mix concept were informed by [wheesys/moodist](https://github.com/wheesys/moodist) (commit `a9c38cf529fcd8af88ee180663788cd3d089a578`, also MIT); no source files, database contents or credentials from that fork are included in this repository — its translation strings and data conventions were used as reference and the cloud feature was reimplemented.
 
-The bilingual UI implementation, unified mix snapshot format, authentication and persistence backend, deployment files and scripts in this repository are original contributions by RainZen contributors.
+The bilingual UI implementation, unified mix snapshot format, authentication and persistence backend, deployment files and scripts in this repository are original contributions by Sott contributors.
 
 ### Brand assets
 
-The RainZen (听雨) name, app icon and hero illustrations (source masters in `assets/hero-art/`, icon pack in `brand/transparent-icon-pack/`) were provided by the project owner and are not part of upstream Moodist. The brand uses the “听雨 · 禅意静夜 (RainZen)” visual system: deep night navy, dusk blue, zen teal, warm gold and moon white. Upstream Moodist demo images and Stillgrove brand graphics were removed when the RainZen visual identity was applied.
+The Sott (Tuned To Quiet, formerly RainZen) name, B1 lockup, app icon and hero illustrations (source masters in `assets/hero-art/`, icon pack in `brand/transparent-icon-pack/`) were provided by the project owner and are not part of upstream Moodist. The brand uses the Obsidian dark / Alabaster light palette: obsidian night, dusk blue, sky cyan, warm amber and moon white. Upstream Moodist demo images and Stillgrove brand graphics were removed when the new visual identity was applied.
 
 ### Third-party assets and licenses
 
@@ -346,4 +350,4 @@ The RainZen (听雨) name, app icon and hero illustrations (source masters in `a
 
 Code is licensed under the **MIT License** — see [LICENSE](LICENSE).
 
-RainZen is not affiliated with or endorsed by the Moodist maintainers.
+Sott is not affiliated with or endorsed by the Moodist maintainers.

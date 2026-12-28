@@ -86,7 +86,7 @@ if (requestedTimeZone !== timeZone) {
 
 // Must be set before importing the Astro entry so it does not auto-listen.
 process.env.ASTRO_NODE_AUTOSTART = 'disabled';
-process.env.RAINZEN_TRUSTED_CLIENT_IP = '1';
+process.env.SOTT_TRUSTED_CLIENT_IP = '1';
 
 const { handler } = await import('./dist/server/entry.mjs');
 
@@ -104,8 +104,8 @@ function listener(req, res) {
 
   // Always overwrite any client-supplied internal header; app-side event logs
   // and rate limiting read this verified value from the wrapper.
-  delete req.headers['x-rainzen-client-ip'];
-  req.headers['x-rainzen-client-ip'] = clientIp;
+  delete req.headers['x-sott-client-ip'];
+  req.headers['x-sott-client-ip'] = clientIp;
 
   const userAgent =
     typeof req.headers['user-agent'] === 'string'

@@ -96,7 +96,7 @@ describe('authenticate unknown user handling', () => {
 
   beforeAll(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sott-auth-test-'));
-    process.env.RAINZEN_DB_PATH = path.join(tmpDir, 'test.db');
+    process.env.SOTT_DB_PATH = path.join(tmpDir, 'test.db');
     process.env.NODE_ENV = 'test';
     resetDbForTests();
   });
@@ -104,7 +104,7 @@ describe('authenticate unknown user handling', () => {
   afterAll(() => {
     closeDb();
     fs.rmSync(tmpDir, { force: true, recursive: true });
-    delete process.env.RAINZEN_DB_PATH;
+    delete process.env.SOTT_DB_PATH;
   });
 
   it('rejects non-existent users with INVALID_CREDENTIALS', async () => {

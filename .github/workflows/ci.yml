@@ -40,7 +40,7 @@ jobs:
 
       - name: API smoke test against the built server
         run: |
-          DATA_DIR="$RUNNER_TEMP/rainzen-data" \
+          DATA_DIR="$RUNNER_TEMP/sott-data" \
           SITE_URL="http://127.0.0.1:4321" \
           HOST="127.0.0.1" \
           PORT="4321" \
@@ -70,8 +70,8 @@ jobs:
 
       - name: Check JSON log mode and rotated log file
         run: |
-          DATA_DIR="$RUNNER_TEMP/rainzen-json-data" \
-          LOG_DIR="$RUNNER_TEMP/rainzen-json-logs" \
+          DATA_DIR="$RUNNER_TEMP/sott-json-data" \
+          LOG_DIR="$RUNNER_TEMP/sott-json-logs" \
           SITE_URL="http://127.0.0.1:4322" \
           HOST="127.0.0.1" \
           PORT="4322" \
@@ -90,9 +90,9 @@ jobs:
           grep -q '+08:00"' server-json.log
           grep -q '"event":"http.request"' server-json.log
           grep -q '"path":"/api/health"' server-json.log
-          test -s "$RUNNER_TEMP/rainzen-json-logs/rainzen.log"
-          grep -q '"event":"server.start"' "$RUNNER_TEMP/rainzen-json-logs/rainzen.log"
-          grep -q '"path":"/api/health"' "$RUNNER_TEMP/rainzen-json-logs/rainzen.log"
+          test -s "$RUNNER_TEMP/sott-json-logs/sott.log"
+          grep -q '"event":"server.start"' "$RUNNER_TEMP/sott-json-logs/sott.log"
+          grep -q '"path":"/api/health"' "$RUNNER_TEMP/sott-json-logs/sott.log"
 
   docker:
     runs-on: ubuntu-latest
@@ -111,19 +111,19 @@ jobs:
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
       - name: Build image (${{ matrix.platform }})
-        run: docker buildx build --platform ${{ matrix.platform }} --load --build-arg SITE_URL=http://localhost:8080 -t rainzen:ci .
+        run: docker buildx build --platform ${{ matrix.platform }} --load --build-arg SITE_URL=http://localhost:8080 -t sott:ci .
 
       - name: Run container (${{ matrix.platform }})
         run: |
-          docker run -d --name rainzen-ci --platform ${{ matrix.platform }} -p 8080:8080 \
+          docker run -d --name sott-ci --platform ${{ matrix.platform }} -p 8080:8080 \
             -e SITE_URL=http://localhost:8080 \
             -e BCRYPT_COST=4 \
-            rainzen:ci
+            sott:ci
           for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:8080/api/health > /dev/null; then exit 0; fi
             sleep 2
           done
-          docker logs rainzen-ci
+          docker logs sott-ci
           exit 1
 
       - name: API smoke test against the container
@@ -133,4 +133,4 @@ jobs:
 
       - name: Container logs
         if: always()
-        run: docker logs rainzen-ci || true
+        run: docker logs sott-ci || true

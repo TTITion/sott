@@ -21,7 +21,7 @@ import {
 } from '@/lib/server/db';
 
 function setup() {
-  process.env.RAINZEN_DB_PATH = ':memory:';
+  process.env.SOTT_DB_PATH = ':memory:';
   process.env.MAX_MIXES_PER_USER = '5';
 }
 
@@ -32,7 +32,7 @@ beforeEach(() => {
 
 afterAll(() => {
   closeDb();
-  delete process.env.RAINZEN_DB_PATH;
+  delete process.env.SOTT_DB_PATH;
   delete process.env.MAX_MIXES_PER_USER;
 });
 

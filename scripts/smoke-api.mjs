@@ -59,8 +59,8 @@ async function request(path, options = {}) {
 
 function sessionCookie(response) {
   const raw = response.headers.get('set-cookie') || '';
-  const match = /rainzen_session=([^;]+)/.exec(raw);
-  return match ? `rainzen_session=${match[1]}` : null;
+  const match = /sott_session=([^;]+)/.exec(raw);
+  return match ? `sott_session=${match[1]}` : null;
 }
 
 const suffix = `${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;

@@ -13,13 +13,13 @@ import {
 } from '@/lib/settings-sync';
 
 beforeEach(() => {
-  process.env.RAINZEN_DB_PATH = ':memory:';
+  process.env.SOTT_DB_PATH = ':memory:';
   resetDbForTests();
 });
 
 afterAll(() => {
   closeDb();
-  delete process.env.RAINZEN_DB_PATH;
+  delete process.env.SOTT_DB_PATH;
 });
 
 describe('synced settings validation', () => {

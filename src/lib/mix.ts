@@ -183,7 +183,7 @@ export function legacyVolumesToSnapshot(
 /**
  * Encodes a snapshot for the `?share=` query parameter.
  * Volume-only mixes keep the compact legacy object shape so links stay short
- * and remain readable by older Moodist/RainZen builds. Mixes using Swell
+ * and remain readable by older Moodist/Sott builds. Mixes using Swell
  * are encoded as a versioned snapshot.
  */
 export function encodeShare(snapshot: MixSnapshot): string {

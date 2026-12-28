@@ -52,18 +52,18 @@ ENV LOG_MAX_TOTAL_SIZE=50m
 
 RUN apk add --no-cache tzdata \
   && addgroup -S -g 1001 nodejs \
-  && adduser -S -u 1001 -G nodejs rainzen \
+  && adduser -S -u 1001 -G nodejs sott \
   && mkdir -p /app/data /app/logs /app/node_modules/.astro/sessions /app/src/lib/server \
-  && chown -R rainzen:nodejs /app/data /app/logs /app/node_modules /app/src
+  && chown -R sott:nodejs /app/data /app/logs /app/node_modules /app/src
 
-COPY --from=prod-deps --chown=rainzen:nodejs /app/node_modules ./node_modules
-COPY --from=build --chown=rainzen:nodejs /app/dist ./dist
-COPY --from=build --chown=rainzen:nodejs /app/scripts/backup-db.mjs /app/scripts/migrate-wheesys-db.mjs /app/scripts/reset-password.mjs ./scripts/
-COPY --from=build --chown=rainzen:nodejs /app/server.mjs ./server.mjs
-COPY --from=build --chown=rainzen:nodejs /app/src/data/sound-ids.ts ./src/data/sound-ids.ts
-COPY --from=build --chown=rainzen:nodejs /app/src/lib/server/logging.js ./src/lib/server/logging.js
+COPY --from=prod-deps --chown=sott:nodejs /app/node_modules ./node_modules
+COPY --from=build --chown=sott:nodejs /app/dist ./dist
+COPY --from=build --chown=sott:nodejs /app/scripts/backup-db.mjs /app/scripts/migrate-wheesys-db.mjs /app/scripts/reset-password.mjs ./scripts/
+COPY --from=build --chown=sott:nodejs /app/server.mjs ./server.mjs
+COPY --from=build --chown=sott:nodejs /app/src/data/sound-ids.ts ./src/data/sound-ids.ts
+COPY --from=build --chown=sott:nodejs /app/src/lib/server/logging.js ./src/lib/server/logging.js
 
-USER rainzen
+USER sott
 
 EXPOSE 8080
 VOLUME ["/app/data", "/app/logs"]

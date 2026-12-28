@@ -1,7 +1,7 @@
 {
-  "name": "rainzen",
+  "name": "sott",
   "type": "module",
-  "version": "0.3.9",
+  "version": "0.4.0",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

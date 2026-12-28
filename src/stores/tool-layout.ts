@@ -89,7 +89,7 @@ export const useToolLayoutStore = create<ToolLayoutStore>()(
 
         return layout ? { ...current, layout } : current;
       },
-      name: 'rainzen-tools-layout',
+      name: 'sott-tools-layout',
       partialize: state => ({ layout: state.layout }),
       skipHydration: true,
       storage: createJSONStorage(() => localStorage),

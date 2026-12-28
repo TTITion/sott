@@ -14,7 +14,7 @@ function arg(name) {
 
 const dataDir = process.env.DATA_DIR || path.join(process.cwd(), 'data');
 const source =
-  arg('db') || process.env.RAINZEN_DB_PATH || path.join(dataDir, 'rainzen.db');
+  arg('db') || process.env.SOTT_DB_PATH || path.join(dataDir, 'sott.db');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const destination =
   arg('out') || path.join(process.cwd(), 'backups', `moodist-${stamp}.db`);
