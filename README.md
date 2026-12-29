@@ -8,7 +8,7 @@
 
 # Sott · Tuned To Quiet
 
-> 原名 **RainZen（听雨）**，仓库已更名为 **`TTITion/sott`**（私有）。镜像名、环境变量、卷名、数据库/日志、Cookie、本地存储键与内部标识符已统一为 **`sott`**。
+> 原名 **RainZen（听雨）**，仓库已更名为 **`TTITion/sott`**（公开）。镜像名、环境变量、卷名、数据库/日志、Cookie、本地存储键与内部标识符已统一为 **`sott`**。
 
 上游项目：[remvze/moodist](https://github.com/remvze/moodist)（基础项目）· [wheesys/moodist](https://github.com/wheesys/moodist)（参考分支）。
 
@@ -18,19 +18,21 @@
 
 ## 品牌视觉
 
-Sott 采用 **B1 组合标识**（`48px` 竖条波形图标 + `8px` 间距 + 双行 `Oxanium` 字标 **`Sott`** / **`Tuned To Quiet`**，`o` 高亮琥珀色；字体通过 Astro 自托管打包，无需运行时外连），顶栏采用内联双主题 SVG 随明暗主题即时变色。
+- **名称与标语**：**Sott**（缩写 `ST`）源自意大利语音乐术语 *sotto voce*（轻声、压低音量），隐喻在嘈杂的数字生活里把外界音量缓缓调低；中文名**素听**取“素净、纯粹、无冗杂修饰”之意；标语 **Tuned To Quiet**（调谐至静谧）将自然雨声与环境音视作精密调音的过程。
+- **图形与组合标识**：主标识由 **5 列垂直圆角柱体**构成对称菱形（无拟物高光与复杂渐变，`16×16` 到大图均清晰）：左右次列反向“上长下短 / 上短下长”切分模拟雨滴与声波节奏，中心主柱断开嵌入一枚暖琥珀圆点（呼应播放胶囊居中暖金圆点）。顶栏采用 **B1 组合标识**（`48px` 内联双主题 SVG + `8px` 间距 + 双行 `Oxanium` 字标 **`Sott`** / **`Tuned To Quiet`**，`o` 高亮琥珀色）。
+- **交互与排版**：未播放时频谱保持静止基线，播放后由真实 Web Audio FFT 频段能量驱动圆点跳动并自然回落；悬浮栏与播放胶囊采用 `backdrop-filter` 磨砂玻璃配合柔和环境光晕（页内卡片使用轻量半透玻璃以保持性能）；品牌字标自托管 `Oxanium`，正文采用 `Inter` / 系统中文无衬线体，数字采用 `JetBrains Mono` 等宽字体。
 
 核心品牌色板（暗色 Obsidian / 亮色 Alabaster）：
 
-| 角色 | 暗色 Obsidian | 亮色 Alabaster | 说明 |
+| 语义角色 | 暗色 · Obsidian Dark | 亮色 · Alabaster Light | 用途说明 |
 |---|---|---|---|
-| 页面背景 | `#080B10` | `#F3F5F8` | 主画布基底色 |
-| 面板表层 | `#0F151E` | `#FFFFFF` | 卡片、面板环境层次色 |
-| 品牌天青（`--brand-cyan` / `--color-accent`） | `#38BDF8` | `#0369A1`（标识 `#0284C7`） | 交互主色、涟漪与字标主体 |
-| 品牌琥珀（`--brand-amber` / `--color-amber`） | `#F5B041` | `#D97706` | 主按钮、中心圆点、字母 `o` 与保存/账号语义 |
-| 图标中芯（`--brand-core`） | `#F1F5F9` | `#0F172A` | 波形中列与主标题文字 |
+| Background | `#080B10` | `#F3F5F8` | 页面主背景 |
+| Surface | `#0F151E` | `#FFFFFF` | 卡片、顶栏与胶囊基底 |
+| Brand Cyan（`--brand-cyan` / `--color-accent`） | `#38BDF8` | `#0369A1`（标识 `#0284C7`） | 雨束副柱、激活态与高亮 |
+| Core Structure（`--brand-core`） | `#F1F5F9` | `#0F172A` | 中心主柱与主标题文字 |
+| Focal Amber（`--brand-amber` / `--color-amber`） | `#F5B041` | `#D97706` | 标识中心圆点、字母 `o` 与主按钮/保存语义 |
 
-默认主题为暗色模式（Obsidian），主题菜单中仍保留浅色（Alabaster）与跟随系统选项。透明图标源自 `brand/transparent-icon-pack/`：浏览器标签图标（ICO/PNG/SVG）、**PWA 清单图标（`/assets/pwa/*.png`）** 与 **Apple Touch 图标（`#080b10` 暗底 180px）** 均默认使用**暗色系列**（内部白色笔画），与暗色默认主题及启动底色一致。`pnpm brand:assets` 会将该图标包同步到 `public/`、生成暗色 Apple Touch 图标，并从 `assets/hero-art/manga-default.webp` 重新生成 OG 图与 README 横幅；`pnpm hero:art` 把 `assets/hero-art/` 的 16 张母图导出为 `public/images/hero/<skin>/<key>-{960,1440}.webp` 响应式主图。界面另提供「图案风格」切换（日系漫画 / 3D 黏土微缩，默认 `manga`）；浏览器与安装后的 PWA 通过随主题同步的 `theme-color` 让地址栏/状态栏底色与顶栏上缘保持一致。
+默认主题为暗色模式（Obsidian），主题菜单保留浅色（Alabaster）与跟随系统选项。透明图标源自 `brand/transparent-icon-pack/`：浏览器标签图标（ICO/PNG/SVG）、**PWA 清单图标（`/assets/pwa/*.png`）** 与 **Apple Touch 图标（`#080b10` 暗底 180px）** 均默认使用**暗色系列**（内部白色笔画）。`pnpm brand:assets` 同步图标到 `public/` 并重生成 OG 图与 README 横幅；`pnpm hero:art` 将 `assets/hero-art/` 的 16 张母图导出为 `public/images/hero/<skin>/<key>-{960,1440}.webp`。界面另提供「图案风格」切换（日系漫画 / 3D 黏土微缩，默认 `manga`），并通过 `theme-color` 让地址栏/状态栏底色随主题同步。
 
 ## 功能
 

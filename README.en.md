@@ -8,7 +8,7 @@
 
 # Sott · Tuned To Quiet
 
-> Formerly **RainZen (听雨)**. The repository has been renamed to **`TTITion/sott`** (private). Image names, environment variables, volume names, database/log files, cookies, localStorage keys and internal identifiers are now unified under **`sott`**.
+> Formerly **RainZen (听雨)**. The repository has been renamed to **`TTITion/sott`** (public). Image names, environment variables, volume names, database/log files, cookies, localStorage keys and internal identifiers are now unified under **`sott`**.
 
 Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base project) · [wheesys/moodist](https://github.com/wheesys/moodist) (reference fork).
 
@@ -18,19 +18,21 @@ Upstream projects: [remvze/moodist](https://github.com/remvze/moodist) (base pro
 
 ## Visual identity
 
-Sott uses the **B1 lockup** (`48px` vertical waveform mark + `8px` gap + stacked `Oxanium` wordmark **`Sott`** / **`Tuned To Quiet`** with an amber **`o`**; `Oxanium` is self-hosted via Astro fonts). The topbar renders an inline dual-theme SVG so light/dark switches are instant with zero extra requests.
+- **Name & tagline**: **Sott** (`ST`) comes from the Italian musical direction *sotto voce* ("quietly, lowering the voice"), a quiet metaphor for turning down the noise of digital life. The Chinese name **素听** ("pure listening") drops ornate traditional phrasing to match the minimal interface, and **Tuned To Quiet** frames ambient soundscapes as careful tuning.
+- **Mark & lockup**: The icon is a **symmetric diamond of 5 vertical rounded bars** with no skeuomorphic gloss or complex gradients so it stays crisp from `16×16` favicons to large artwork. Opposing splits on the flanking bars suggest falling rain and acoustic rhythm; the split centre bar holds a warm amber focal dot that echoes the centre dot inside the Hero play capsule. The topbar renders the **B1 lockup** (`48px` inline dual-theme SVG + `8px` gap + stacked `Oxanium` wordmark **`Sott`** / **`Tuned To Quiet`** with an amber **`o`**).
+- **Motion & typography**: The spectrum stays completely still when idle and reacts to live Web Audio FFT energy with natural spring-gravity return while playing. Floating bars and capsules use `backdrop-filter` frosted glass with subtle ambient glow (in-page cards use lightweight translucent glass without blur). `Oxanium` is self-hosted for the wordmark, `Inter` / system CJK sans for UI copy, and `JetBrains Mono` for tabular numerals.
 
 Core brand palette (Obsidian dark / Alabaster light):
 
-| Role | Obsidian (Dark) | Alabaster (Light) | Usage |
+| Role | Obsidian Dark | Alabaster Light | Usage |
 |---|---|---|---|
-| Canvas | `#080B10` | `#F3F5F8` | Main page background |
-| Surface | `#0F151E` | `#FFFFFF` | Cards, panels, surfaces |
-| Brand Cyan (`--brand-cyan` / `--color-accent`) | `#38BDF8` | `#0369A1` (mark `#0284C7`) | Interactive accent, ripples, wordmark |
-| Brand Amber (`--brand-amber` / `--color-amber`) | `#F5B041` | `#D97706` | Primary actions, centre dot, letter `o`, account/save semantics |
-| Mark Core (`--brand-core`) | `#F1F5F9` | `#0F172A` | Centre waveform bar and primary text |
+| Background | `#080B10` | `#F3F5F8` | Main page background |
+| Surface | `#0F151E` | `#FFFFFF` | Cards, topbar and capsules |
+| Brand Cyan (`--brand-cyan` / `--color-accent`) | `#38BDF8` | `#0369A1` (mark `#0284C7`) | Rain bars, active states and accents |
+| Core Structure (`--brand-core`) | `#F1F5F9` | `#0F172A` | Centre bar and primary headings |
+| Focal Amber (`--brand-amber` / `--color-amber`) | `#F5B041` | `#D97706` | Focal dot, letter `o`, primary/save semantics |
 
-Obsidian dark mode is the default theme; the Alabaster light theme is available from the theme switch. Transparent icons live in `brand/transparent-icon-pack/`: the browser tab icon (ICO/PNG/SVG), **PWA manifest icons (`/assets/pwa/*.png`)**, and **Apple Touch icon (`#080b10` dark canvas, 180px)** all default to the **dark-theme mark** (white inner strokes), matching the dark default theme and splash background. `pnpm brand:assets` syncs the icon pack into `public/`, builds the dark 180px Apple Touch icon, and regenerates the OG image and banner from `assets/hero-art/manga-default.webp`; `pnpm hero:art` exports the responsive hero WebP variants (`public/images/hero/<skin>/<key>-{960,1440}.webp`) from the sixteen masters in `assets/hero-art/`. The UI also offers an artwork style switch (manga / 3D clay diorama, default `manga`); browsers and installed PWAs keep the address/status bar tint in sync with the topbar via the theme-aware `theme-color`.
+Obsidian dark mode is the default theme; Alabaster light and system modes remain available. Transparent icons live in `brand/transparent-icon-pack/`: the browser tab icon (ICO/PNG/SVG), **PWA manifest icons (`/assets/pwa/*.png`)**, and **Apple Touch icon (`#080b10` dark canvas, 180px)** all default to the **dark-theme mark** (white inner strokes). `pnpm brand:assets` syncs icons into `public/` and regenerates the OG image and banner; `pnpm hero:art` exports `public/images/hero/<skin>/<key>-{960,1440}.webp` from the sixteen masters in `assets/hero-art/`. The UI also provides an artwork style switch (manga / 3D clay diorama, default `manga`) and keeps the browser/PWA `theme-color` aligned with the topbar.
 
 ## Features
 

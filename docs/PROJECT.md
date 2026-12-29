@@ -5,7 +5,7 @@
 ## 1. 项目定位与现状
 
 - **产品**：Sott（*Tuned To Quiet*，原 RainZen 听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
-- **仓库**：https://github.com/TTITion/sott （私有，默认分支 `main`；全部技术标识已统一为 `sott` / `SOTT_*`）
+- **仓库**：https://github.com/TTITion/sott （公开，默认分支 `main`；全部技术标识已统一为 `sott` / `SOTT_*`）
 - **当前版本**：`0.4.0`（tag `v0.4.0`；上一发布版 `v0.3.9`）
 - **统一文案**：网站标题、PWA 名称与媒体会话标题均为 `Sott · Tuned To Quiet`，媒体歌手 `Sott`；界面主标题「云舒雨落 / 静谧自成」；顶栏 B1 标识 `Sott` / `Tuned To Quiet`（`Oxanium` 字体）。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
@@ -100,7 +100,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - **顶栏 B1 组合标识（v0.3.9 启用）**：`topbar.astro` 使用内联 `<svg>` 绑定 `--brand-cyan` / `--brand-core` / `--brand-amber` 随主题即时变色（无额外请求、无闪烁）；桌面端 `48px` 图标 + **`8px` 间距** + 居中双行 `Oxanium` 字标（`Sott` `25.5px/600`，`o` 琥珀色；`Tuned To Quiet` `9.5px/500`，`margin-top: 4.5px`），`≤640px` 缩放至 `40px`、`≤360px` 缩放至 `36px`。
 
 ### 4.4 版式与断点
-- 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面：品牌锁排 34px logo + 3px 间距 + 34px 高双行签名（`.brand-text` 为 flex 列 `justify-content: center; gap: 1.5px; width: max-content; height: 34px; transform: translateY(2px)`，签名整体较 logo 中线再下移 2px，让「听雨」更贴近图形水平中心、RAINZEN 底边仍落在图形高度内：听雨 14px / 行高 1、RAINZEN 7px / 行高 1 / 字距 0.04em / 颜色 `--color-foreground-subtler` / `margin-left: -0.16em` 使英文与听雨水平居中对齐（听雨位置不动，仅英文左移 1.12px）；`≤640px` 听雨 13px、RAINZEN 6.5px；品牌按钮宽 67.3px / ≤640px 65.1px，原先 `≤380px` 隐藏文字的规则已移除，360/320 宽仍显示完整「LOGO + 听雨/RAINZEN」（360 宽品牌 65.1px，距右侧按钮组 108.9px；320 宽余量 72.9px）），导航胶囊内边距 3px、标签 5px 12px（高约 36px），实时/方案胶囊高 32px（padding 0 10px、字号 10.5px），顶栏整体高约 57px；`≤1120px` 隐藏 `48 kHz` 次要读数以保证 4 个标签不被挤压，`≤960px` 实时胶囊独立成行，`≤560px` 三行（390px 实测顶栏约 132px）。
+- 顶栏 4 标签（概览 / 混音台 / 声景库 / 工具）。桌面采用 §4.3 的 **B1 组合标识**（`48px` 内联 SVG + `8px` 间距 + `Oxanium` 双行字标 `Sott` / `Tuned To Quiet`），`≤640px` 缩至 `40px`、`≤560px` 缩至 `36px`。导航胶囊内边距 `3px`、标签 `5px 12px`（高约 `36px`），实时/方案胶囊高 `32px`（`padding 0 10px`、字号 `10.5px`），顶栏桌面 `1280px` 实测高 `65px`、`768px` 平板两行高 `103px`；`≤1120px` 隐藏采样率读数防挤压，`≤960px` 实时胶囊独立成行，**`≤560px` 折叠隐藏实时胶囊并收紧内边距（`6px 0`、`row-gap: 6px`）**——手机端 `320–560px` 两行布局实测高 **`90.6px`**（原三行约 `132px`），播放状态与声景名由底部播放条承担。
 - 弹窗 ≤640px 收窄内边距（`modal.module.css`）；快捷声景/声景库卡片网格：桌面 3 列、≤960px 2 列、≤620px 1 列；工具页卡片网格：桌面 3 列、≤900px 2 列、≤620px 1 列；混音台声轨 rack：桌面 3 列、≤1120px 2 列、≤640px 1 列。
 - **声景库标题与工具行（2026-12-20 修订）**：`.top` 用一个 CSS Grid + `.head/.controls { display: contents }` 重排——桌面端标题/副标题占上两行，第三行为「分类 chip（左）/ 已选 N 轨胶囊 + 清空按钮（中）/ 搜索框（右）」；≤640px 网格改为 `title selection / subtitle / cats / search`，把「已选 N 轨」胶囊（`library.selectedCount`，accent-soft 底 + accent 边/字，`useAudibleCount()`）与移植自混音台的「清空」按钮（`.clearBtn`，`data-library-clear`，空态禁用、细指针 hover 红、触屏 `:active` 红；`unselectAll()` + `mixer.toastClear`）移到「自然声景库 84 / 84」标题同一行右侧，分类与搜索各占整行。计数改为 `.count`（inline-flex、`gap: .16em–.2em`，各数字 `min-width: 2ch` 等宽占位，避免 5→10 或筛选时抖动），标题文字 `.titleText` 以省略号兜底但不换行、不压住按钮；≤640px 标题/计数 15px、≤380px 14.5px/14px 并收紧胶囊内边距与间距（≤340px 隐藏清空图标），320–390px 中文/英文实测不换行、不溢出、无截断（英文标题精简为 `Sound Library`）。
 - Hero 播放胶囊：桌面 `min(416px, 100%) × 62px`（`minmax(0,1fr) 112px 46px`，标签列固定 112px）；≤440px 高 56px / 标签列 92px / 播放键 42px / 标签 12.5px；≤380px 标签列 88px / 标签 12px。固定标签列让空闲与播放两态的胶囊、频谱槽、21 点布局完全一致（桌面槽 212px / 画布 184px；390 宽槽 167.5px；360 宽槽 147.5px）。
@@ -153,7 +153,7 @@ data/                            84 声音 8 分类（图标改从 `react-icons/
 - **react-icons 构建插件**：`astro.config.mjs` 的 `reactIconsEsm()` 将 `react-icons/<pack>` 解析为虚拟 ESM 模块（内联 `iconContext/iconBase` 运行时代码，去掉对 `../lib` 的无扩展名目录导入），使 dev/build SSR 与客户端摇树都正常。
 - **Docker / CI**：`Dockerfile`、`docker-compose*.yml`、`.github/workflows/ci.yml`、`docker-publish.yml`（行为不变）。
 
-### 6.1 安全与反向代理部署（v0.3.0 审计修复）
+### 6.1 安全与反向代理部署（v0.3.0 起，v0.3.9 加固）
 
 - **客户端 IP 与 `TRUST_PROXY`**：默认 `false`，直接暴露时忽略所有转发头并取 socket 地址；仅在反向代理后显式设为 `true`。开启后 `resolveClientIp`（`lib/server/logging.js`）取 `X-Forwarded-For` **最后一个**非空条目（代理追加的真实来源），缺失时回退 `X-Real-IP`；`server.mjs` 会把结果写入内部头 `x-sott-client-ip`（先删除客户端自带的同名头），限流与日志共用该受信值。反向代理必须设置或覆盖 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto`（Nginx：`$proxy_add_x_forwarded_for` / `$host` / `$scheme`；Caddy 默认追加）。
 - **同源校验（`assertSameOrigin`，`lib/server/http.ts`）**：写接口（7 个方法：register/login/logout/mixes POST/mixes PATCH/mixes DELETE/tools-layout PUT）均先调用。预期来源优先取 `SITE_URL`（origin）；未设置且 `TRUST_PROXY=true` 时取代理转发的最后一个 `X-Forwarded-Host` + `X-Forwarded-Proto`（仅接受 http/https，缺省 https）；否则取请求自身 origin。缺失 `Origin` 时放行（SameSite=Lax + 强制 JSON 已挡住跨站表单，兼容非浏览器客户端），`Sec-Fetch-Site: cross-site` 直接拒绝。
@@ -198,14 +198,14 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **验证**：`biome check .` 0 issue、`astro check` 0 errors / 0 warnings、Vitest 116/116（12 文件）、`astro build` 成功（PWA 预缓存 68 项 / 1386.23 KiB）、`smoke-api` 38/38；无头 Edge 实测移动端 320–1440（移动/桌面上下文）、明暗、中英、clay、6 个快捷场景共 25 用例 0 问题（主图 mask=none 且 16:9 几何正确、ambient 范围 = hero ±(-140/+220) 且 mask/opacity/filter/scale 正确、顶栏/快捷声景/CTA 命中测试通过、CTA 切换正常、无横向溢出、>960 桌面不变）；PWA 图标在 dev/prod 双端 HTTP 校验字节一致、像素抽样为亮色版深海军蓝内芯、favicon 仍为白色内芯，全新浏览器上下文默认 `data-theme=dark` / `theme-color #0b1017`。
 
 
-## 8.1 v0.3.7 主要变更（2026-12-20）
+## 8.2 v0.3.7 主要变更（2026-12-20）
 
 - **PWA 状态栏修复（回退 fullscreen）**：manifest 删除 `display_override: ['fullscreen', 'standalone']`，只保留 `display: 'standalone'`。Chromium 会以 `display_override` 数组首个受支持模式启动已安装 PWA；`fullscreen` 下状态栏图标被隐藏、状态栏/导航栏与屏幕挖孔区被强制涂成纯黑且 `theme_color` 被忽略，导致 Android 安装后顶部出现一条不可读的纯黑区域（亮色主题也不变色）。改回 `standalone` 后状态栏恢复显示并跟随 `meta[name="theme-color"]`（暗 `#0b1017` / 亮 `#fcfcfd`）。`layout.astro` 的 apple metas 与 `lib/theme.ts` 的 `applyTheme()` 不变；已安装的旧 PWA 需卸载重装（或等 WebAPK 后台刷新清单）才会生效。
 - **账号入口已登录态还原为小圆点**：撤销 v0.3.6 的「整体琥珀填充」样式，恢复 v0.3.5 的玻璃圆钮 + 右上角 7px 琥珀圆点（`account-button.module.css` `.dot`：`--color-amber` 底、`--color-background` 描边、`--color-amber-soft` 外圈）；`account-button.tsx` 去掉 `styles.signedIn`，恢复登录后条件渲染圆点；弹窗内用户名与退出按钮保持琥珀。
 - **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.7`。
 - **验证**：`biome check .` 0 issue、`astro check` 0 errors / 0 warnings、Vitest 116/116（12 文件）、`astro build` 成功（PWA 预缓存 68 项 / 1392 KiB）、`smoke-api` 38/38；构建产物与运行中服务的 `manifest.webmanifest` 仅 `"display":"standalone"`、无 `display_override` / `fullscreen`；无头 Edge 390×844 实测登录后账号按钮仍为玻璃底、仅多出 7×7px 琥珀圆点，点击亮色后 `meta[name="theme-color"]` `#0b1017 → #fcfcfd`。
 
-## 8.2 v0.3.6 主要变更（2026-12-20）
+## 8.3 v0.3.6 主要变更（2026-12-20）
 
 - **账号入口已登录态**：已登录时账号按钮整体改为琥珀色（`--color-amber` / `--color-amber-soft` / `--color-amber-border`，带柔光外圈），并移除右上角状态圆点（v0.3.7 已回退为玻璃圆钮 + 琥珀小圆点）。
 - **PWA 全屏与状态栏**：manifest 增加 `display_override: ['fullscreen', 'standalone']`（Android 全屏隐藏状态栏；v0.3.7 因 fullscreen 导致顶部黑条与 `theme_color` 失效已移除，只保留 `standalone`）；补充 `mobile-web-app-capable`、`apple-mobile-web-app-capable`、`apple-mobile-web-app-title` 与 `apple-mobile-web-app-status-bar-style` meta，暗色 `black-translucent` 让顶栏背景延伸到状态栏下方，亮色通过首帧脚本与 `applyTheme()` 切为 `default`。
@@ -215,7 +215,7 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **控制台 preload 告警**：`preload ... request credentials mode does not match` 来自 Cloudflare Rocket Loader 对 ES module 脚本的改写，已在 Cloudflare 后台关闭 Rocket Loader，代码侧不保留绕过钩子。
 - **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.6`。
 
-## 8.3 v0.3.5 主要变更（2026-12-20）
+## 8.4 v0.3.5 主要变更（2026-12-20）
 
 - **移动端状态栏与顶栏底色统一**：`THEME_COLORS` 改为顶栏上缘实际颜色（暗 `#0b1017` / 亮 `#fcfcfd`），首帧内联脚本与 `applyTheme()` 同步更新 `theme-color`，manifest `theme_color` 一致；保留 `viewport-fit=cover`、顶栏 `env(safe-area-inset-top)` 延伸与 `html` 主题背景。安装后的 PWA 状态栏与顶栏无缝同色；普通浏览器标签页的系统状态栏无法由网页绘制（平台限制，仅能通过 `theme-color` 让地址栏/工具栏同色）。
 - **声景库移动端标题行**：`≤640px` 网格为 `title selection / subtitle / cats / search`，「已选 N 轨」胶囊 + 「清空」按钮移到「自然声景库 84 / 84」同行右侧；计数采用 `min-width: 2ch` 等宽占位、标题不换行省略兜底；320–390px 中英文实测不换行、不溢出、无截断；英文标题精简为 `Sound Library`。
@@ -224,7 +224,7 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **CHANGELOG 重写**：仅保留 RainZen 0.2.0 以来版本记录（中文），删除上游 Moodist 历史日志。
 - **版本**：`package.json`、`src/lib/site.ts`、`.env.example`、`docker-compose.example.yml`、README 版本号统一为 `0.3.5`。
 
-## 8.4 v0.3.2 主要变更（2026-12-20）
+## 8.5 v0.3.2 主要变更（2026-12-20）
 
 - **场景图文联动 + 两套图案风格**：16 张新主图（日系漫画 / 3D 黏土微缩）导出 960/1440 webp；默认/经典场景/未显式选择的 SC-01 → 默认主图 +「云舒雨落 / 静谧自成」；6 个快捷声景 → 各自场景图 + 专属短标题；自定义混音与已保存方案 → 自定义混音主图 +「随心混响 / 自在听雨」。设置弹窗与主菜单新增「图案风格」切换（默认日系漫画），`<html data-art-style>` 首帧前写入 + CSS 变量换图，首帧即目标风格且只下载当前风格；`og.jpg`/`banner` 用新默认主图重生成。
 - **云端设置同步**：DB migration v3 `user_settings` + `GET/PUT /api/settings`；登录后音量/主题/图案风格/语言随账号同步，未登录保存在本地。
@@ -237,12 +237,12 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 - **本轮后续修订（2026-12-20 晚，未发版）**：`THEME_COLORS` 暗 `#0b1017` / 亮 `#fcfcfd` 同步 `theme-color` 与 manifest `theme_color`（原 `#080b10` / `#f3f5f8` 与顶栏上缘不完全一致）；声景库移动端把已选/清空移到标题行右侧（桌面版式不变），计数等宽占位并收紧窄屏，英文标题改为 `Sound Library`；`README.md` 改为默认中文（英文 `README.en.md`），合并 `UPSTREAM.md` 与 `NOTICE.md` 后删除旧文件，删除未引用的 `src/hooks/use-local-storage.ts`，修正 README 过期描述（场景图文、PWA 68 项/1.35 MB、声音库约 105 MB、`/api/settings`、migration v3、目录结构）。
 - **资源清理与镜像瘦身**：删除无引用的 `public/sounds/binaural/*.wav`（5 个，13.2MB，旧双耳节拍遗留；现双耳/等时音由 Web Audio 生成）、旧品牌文件 `brand/rainzen-hero.jpg` / `brand/rainzen-brand-guidelines.pdf`、未引用图标 `public/favicon-64x64.png` / `brand/icon-128/192/256.png` / `brand/logo-1024×2`（同步精简 `generate-brand-assets.mjs`）；`.dockerignore` 排除 `brand/ assets/ docs/ .husky/ .vscode/ audit/ worklogs/`；运行镜像只复制 `backup-db.mjs` / `migrate-wheesys-db.mjs` / `reset-password.mjs`，不再携带 `smoke-api.mjs` 与生成脚本。
 
-## 8.5 v0.3.1 主要变更（在 v0.3.0 基础上）
+## 8.6 v0.3.1 主要变更（在 v0.3.0 基础上）
 
 - **可读日志与轮转落盘**：默认 `LOG_FORMAT=pretty` 单行可读日志（`LOG_FORMAT=json` 可切回）；`LOG_DIR` 下落盘 `sott.log` 并按 `LOG_MAX_SIZE`（默认 10m）轮转、`LOG_MAX_TOTAL_SIZE`（默认 50m）限制总量；Dockerfile/compose 新增 `/app/logs` 与 `sott-logs` 卷；CI 同步校验 pretty、json 与文件日志。
 - **LOGO 锁排与移动端**：文字标志整体下移 2px（听雨更贴近图形中线）；移除 `≤380px` 隐藏文字规则（360/320 宽显示完整 LOGO + 听雨/RAINZEN）；全站 `-webkit-tap-highlight-color: transparent` 消除移动端点击选中方框。
 
-## 8.6 v0.3.0 主要变更
+## 8.7 v0.3.0 主要变更
 
 - **安全加固（发布前代码审计修复）**：`TRUST_PROXY` 默认 `false`，开启时 `X-Forwarded-For` 仅取代理追加的最后一跳（回退 `X-Real-IP`）；`assertSameOrigin` 优先 `SITE_URL`，转发头仅在 `TRUST_PROXY=true` 时采信；`readJsonObject` 流式读取并硬限制 64 KB（分块上传超限立即 413）；登录限流改为 bcrypt 前同步预占（并发突发无法超额），成功登录释放 IP 预占并清空用户名失败记录；`Permissions-Policy` 全站、HTTPS 下输出 HSTS（`max-age=15552000`），`server.mjs` 为预渲染 HTML/静态资源补齐安全头；关闭 Astro 内置 `security.checkOrigin`（反代 HTTPS 下会误拒无请求体的同源 logout/DELETE），由应用层 `assertSameOrigin` 统一防护；`migrate-wheesys-db.mjs` 为新库写入 `user_version = 1`。详见 §6.1。
 - **工具标签页 + 菜单重构**：9 张工具卡片（单一 3 列网格、无分组、任意拖拽排序、增删、云端持久化）、`/api/tools-layout` + `tool_layouts` 表、关于弹窗、快捷键跳转卡片；删除心流计时全部代码与词条；混音台侧栏工具卡片（WidgetRail、相关 store/lib/i18n/样式与呼吸 store）全部删除，工具统一在「工具」页。
@@ -257,9 +257,9 @@ pnpm hero:art      # 由 assets/hero-art/ 母图重新导出 32 个 hero webp
 
 ## 9. 已知事项 / 下一步建议
 
-1. **场景主图扩展**：8 个混音台经典场景暂无专属主图（统一用默认主图）；如需可再补图并注册到 `resolveHeroScene`。
-2. **移动端顶栏高度**：390px 下顶栏三行约 132px（已收紧品牌、标签与胶囊），如需可折叠实时胶囊或滚动隐藏。
-3. **旧 i18n 词条**：清理旧组件后仍有部分未被引用的键（如 `menu.source`、`about.*` 等），不影响构建与测试；`widgets.*`、`tools.categories.*` 已随本轮删除。
+1. **场景主图扩展（下一步计划）**：8 个混音台经典场景暂无专属主图（统一用默认主图）；后续补图并注册到 `resolveHeroScene`。
+2. **移动端顶栏高度（已完成）**：`≤560px` 折叠隐藏与底部播放条重复的第三行实时状态胶囊，改为两行布局并收紧内边距（`320–560px` 无头 Edge 实测 `90.6px`，原三行约 `132px`）。
+3. **旧 i18n 词条（已清理）**：2026-12-29 已移除 `src/i18n/{zh-CN,en}.ts` 中 104 个未引用的旧键（字典由 604 项精简至 500 项）。
 4. **旧品牌文档/主图**：`brand/rainzen-hero.jpg` 与 `brand/rainzen-brand-guidelines.pdf` 已在 v0.3.2 清理时从当前版本删除，并在 v0.3.5 重写 git 历史时从全部旧提交中移除；图标源包保留在 `brand/transparent-icon-pack/`，主图母图保留在 `assets/hero-art/`。
 5. **PWA 缓存**：`registerType: 'prompt'`，发版后旧客户端会触发 `Reload` 提示；调试样式异常先清 Service Worker / 强刷；首次播放某声音需联网，之后由 SW 运行时缓存。
 6. **旧本地缓存键**：`sott-tools-layout` 正常沿用；旧侧栏模块的本地存储键（若曾写入）已不再读取，可忽略。

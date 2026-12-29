@@ -348,22 +348,6 @@ const tabs = [
     }
   }
 
-  @media (width <= 360px) {
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-    }
-
-    .brand-en {
-      font-size: 19.5px;
-    }
-
-    .brand-sub {
-      margin-top: 3px;
-      font-size: 8px;
-    }
-  }
-
   /* Tablet and below: the live readouts no longer fit beside the tabs, so
      they drop onto their own centred row under the brand/tabs/actions bar. */
   @media (width <= 960px) {
@@ -405,13 +389,33 @@ const tabs = [
     .topbar-inner {
       grid-template-areas:
         'brand right'
-        'tabs tabs'
-        'live live';
+        'tabs tabs';
       grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 6px;
+      padding: 6px 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+    }
+
+    .brand-en {
+      font-size: 19.5px;
+    }
+
+    .brand-sub {
+      margin-top: 3px;
+      font-size: 8px;
     }
 
     .nav-tabs {
       margin: 0;
+    }
+
+    /* 手机端由底部播放条承担当前声景与播放状态展示，折叠第三行实时胶囊以释放首屏高度 */
+    .topbar-inner :global([data-topbar-live]) {
+      display: none;
     }
   }
 </style>
