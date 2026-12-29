@@ -2,6 +2,23 @@
 
 本文件只记录 Sott（原 RainZen 听雨）自身的版本变更。上游 [remvze/moodist](https://github.com/remvze/moodist) 的历史日志已移除，请前往其仓库查看。
 
+## 0.4.1 (2026-12-29)
+
+### ✨ 改进与瘦身
+
+* **移动端顶栏两行折叠**：`≤560px` 隐藏与底部播放条重复的第三行实时状态胶囊，收紧内边距（`6px 0`、`row-gap: 6px`）与标识尺寸（`36px`），并移除冗余 `≤360px` 规则；无头 Edge 实测 `320–560px` 顶栏高 **`90.6px`**（原约 `132px`，节省约 `41px`）。
+* **清理未引用 i18n 词条**：移除 `src/i18n/zh-CN.ts` 与 `src/i18n/en.ts` 中 104 个无引用旧键（字典 604 → 500 项，精简 263 行），PWA 预缓存由 `1433.28 KiB` 降至 **`1412.76 KiB`**（78 项）。
+
+### 📝 文档与工程修复
+
+* **品牌说明补充**：中英文 `README` 融入简化版品牌与标识说明（**Sott** / *sotto voce* / **素听** / *Tuned To Quiet*、5 列垂直圆角柱对称菱形标识、双主题色板、FFT 交互与字体约定），并同步仓库公开可见性说明。
+* **文档冲突修正**：更新 `docs/PROJECT.md` §4.4 为当前 B1 规范与实测顶栏高度，修正重复 `## 8.1` 编号及 §6.1 标题。
+* **Husky 钩子跨平台修复**：`.husky/pre-commit` 与 `.husky/commit-msg` 改为直接调用 `node ./node_modules/lint-staged/bin/lint-staged.js` 与 `node ./node_modules/@commitlint/cli/cli.js --edit "$1"`，修复 Windows + Node 24 下 `npx` 路径拼接异常。
+
+### ✅ 测试与验证
+
+* `biome check .` 0 issue（247 文件）、`astro check` 0 errors / 0 warnings（11 hints）、Vitest 123/123（13 文件）、`astro build` 成功（PWA 预缓存 78 项 / 1412.76 KiB）、`smoke-api.mjs` 38/38 通过；无头 Edge 实测 `320–1280px` 零 JS 异常、零横向溢出。
+
 ## 0.4.0 (2026-12-29)
 
 ### ⚠️ 破坏性变更（Breaking Changes）

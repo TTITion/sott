@@ -1,5 +1,5 @@
 export const SITE_NAME = 'Sott';
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.4.1';
 export const UPSTREAM_URL = 'https://github.com/remvze/moodist';
 export const PROJECT_URL = 'https://github.com/TTITion/sott';
 

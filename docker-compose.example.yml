@@ -22,7 +22,7 @@ name: sott
 
 services:
   sott:
-    image: ghcr.io/ttition/sott:${SOTT_VERSION:-0.4.0}
+    image: ghcr.io/ttition/sott:${SOTT_VERSION:-0.4.1}
     container_name: sott
     restart: unless-stopped
     ports:

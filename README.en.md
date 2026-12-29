@@ -83,28 +83,28 @@ docker compose -f docker-compose.example.yml up -d
 curl http://localhost:8080/api/health
 ```
 
-Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `SOTT_VERSION` (default `0.4.0`, overrides the image tag) and `SOTT_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
+Then open `http://localhost:8080` (or your configured `SITE_URL`). Configuration can be supplied through a `.env` file next to the compose file or exported environment variables. `SOTT_VERSION` (default `0.4.1`, overrides the image tag) and `SOTT_PORT` (default `8080`, host port mapped to container port `8080`) are host-side compose substitutions; every runtime variable in the table below can also be set in `.env`. Stop the service with `docker compose -f docker-compose.example.yml down` (add `-v` only if you also want to delete the SQLite and log volumes).
 
 ### Prebuilt image (GitHub Container Registry)
 
-Releases are driven by version tags. The current version is **0.4.0**:
+Releases are driven by version tags. The current version is **0.4.1**:
 
 ```bash
-docker pull ghcr.io/ttition/sott:0.4.0
+docker pull ghcr.io/ttition/sott:0.4.1
 docker run -d --name sott -p 8080:8080 \
   -e SITE_URL=http://localhost:8080 \
   -v sott-data:/app/data \
   -v sott-logs:/app/logs \
-  ghcr.io/ttition/sott:0.4.0
+  ghcr.io/ttition/sott:0.4.1
 ```
 
-Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.4.0` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/sott:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/sott/releases). See the [container package](https://github.com/TTITion/sott/pkgs/container/sott) for published tags.
+Each release is a multi-architecture image for **`linux/amd64` and `linux/arm64`** (Docker automatically pulls the matching architecture, including 64-bit ARM servers, 64-bit Raspberry Pi, and Apple Silicon Docker Desktop). Pushing a tag such as `v0.4.1` runs CI on both architectures, builds and smoke-tests the image, pushes it as `ghcr.io/ttition/sott:<version>` (the leading `v` is dropped; `latest` is also updated), and creates a GitHub Release with generated notes and [source archives](https://github.com/TTITion/sott/releases). See the [container package](https://github.com/TTITion/sott/pkgs/container/sott) for published tags.
 
 To cut a new release, bump `version` in `package.json`, commit, then tag and push:
 
 ```bash
-git tag -a v0.4.0 -m "Sott 0.4.0"
-git push origin v0.4.0
+git tag -a v0.4.1 -m "Sott 0.4.1"
+git push origin v0.4.1
 ```
 
 ### Build from source with Docker Compose
@@ -124,7 +124,7 @@ curl http://localhost:8080/api/health
 
 | Parameter | Default | Description |
 |---|---|---|
-| Image | `ghcr.io/ttition/sott:<version>` | Multi-architecture release tags such as `0.4.0` and `latest`, built for `linux/amd64` and `linux/arm64`. |
+| Image | `ghcr.io/ttition/sott:<version>` | Multi-architecture release tags such as `0.4.1` and `latest`, built for `linux/amd64` and `linux/arm64`. |
 | Exposed port | `8080` (`PORT`) | Internal HTTP port; publish it with `-p 8080:8080` or `SOTT_PORT`. |
 | Data volume | `/app/data` (`DATA_DIR`) | Holds `sott.db` plus SQLite WAL/SHM files. Persist this path and run a single replica because SQLite is local to one container. |
 | Log volume | `/app/logs` (`LOG_DIR`) | Holds the active `sott.log` and rotated archives `sott-<UTC timestamp>.log`; the example compose file mounts the `sott-logs` volume and rotation follows `LOG_MAX_SIZE` / `LOG_MAX_TOTAL_SIZE`. |

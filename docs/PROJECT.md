@@ -1,4 +1,4 @@
-# Sott 项目文档（v0.4.0）
+# Sott 项目文档（v0.4.1）
 
 > 面向后续开发会话的完整技术交接文档。更新于 2026-12-29。
 
@@ -6,7 +6,7 @@
 
 - **产品**：Sott（*Tuned To Quiet*，原 RainZen 听雨）— 自托管自然声景混音 / 助眠 / 专注 Web 应用，基于 [remvze/moodist](https://github.com/remvze/moodist) 独立分支。
 - **仓库**：https://github.com/TTITion/sott （公开，默认分支 `main`；全部技术标识已统一为 `sott` / `SOTT_*`）
-- **当前版本**：`0.4.0`（tag `v0.4.0`；上一发布版 `v0.3.9`）
+- **当前版本**：`0.4.1`（tag `v0.4.1`；上一发布版 `v0.4.0`）
 - **统一文案**：网站标题、PWA 名称与媒体会话标题均为 `Sott · Tuned To Quiet`，媒体歌手 `Sott`；界面主标题「云舒雨落 / 静谧自成」；顶栏 B1 标识 `Sott` / `Tuned To Quiet`（`Oxanium` 字体）。
 - **默认语言**：中文 `/`（别名 `/zh`），英文 `/en`；`/` 会按浏览器语言在未显式选择语言时跳到 `/en`。
 - **本地开发**：`pnpm dev` 默认 4321；本工作区用 `astro dev --host 127.0.0.1 --port 4343`。
@@ -65,7 +65,7 @@ lib/
   mix.ts / mix-identity.ts       混音快照、方案识别、HUD 名称截断
   audio-analyser.ts              Howler masterGain AnalyserNode
   tabs.ts                        overview | mixer | library | tools
-  theme.ts / modal.ts / motion.ts / event.ts / site.ts（SITE_NAME `Sott`、APP_VERSION `0.4.0`、REPO_URL 默认项目仓库）
+  theme.ts / modal.ts / motion.ts / event.ts / site.ts（SITE_NAME `Sott`、APP_VERSION `0.4.1`、REPO_URL 默认项目仓库）
   server/                        auth/config/db（migration v1–v3: users/sessions/mixes/auth_attempts/tool_layouts/user_settings）/http/logger/logging/mixes/session
 hooks/                           use-is-playing、use-mix-identity、use-scene-content、use-sound（卸载时 unload）、use-sound-effect 等
 i18n/                            zh-CN.ts / en.ts（键集合保持一致，由测试校验）
